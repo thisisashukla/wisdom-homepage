@@ -97,7 +97,9 @@ export const EVENTS = {
   NextStepClicked: 'Next Step Clicked',
   DownloadClicked: 'Download Clicked',
   GitaBridgeClicked: 'Gita Bridge Clicked',
+  // Wisdom videos, from components/site/VideoFigure via trackVideo only: played on the page, or opened on YouTube.
   VideoPlayed: 'Video Played',
+  VideoOpened: 'Video Opened',
 
   // ── Funnel-specific interactions (one place each) ────────────────────────
   // Hanuman Chalisa

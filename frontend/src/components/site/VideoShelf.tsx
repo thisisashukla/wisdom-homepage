@@ -1,18 +1,16 @@
 'use client'
 
 /**
- * A series of Wisdom YouTube videos: one player (VideoFigure) with the episodes listed under it.
- * Tapping an episode swaps it into the player and starts it. Renders VideoObject schema for
- * every episode. Event: Video Played { item_id, item_type: 'video', location: <location>_ep_<n> }
- * (the first play of the opening episode comes from VideoFigure as <location>).
+ * A list of Wisdom YouTube videos: one player (VideoFigure) with the videos listed under it.
+ * Tapping a row swaps that video into the player and starts it. Renders VideoObject schema for
+ * every video. Tracking lives in VideoFigure: a row tap arrives as Video Played
+ * { trigger: 'list', position }, a thumbnail play as { trigger: 'thumbnail' }.
  * With numbered={false} it lists separate videos (verse pages) instead of a series.
  *
  *   <VideoShelf videos={MANAS_SERIES} location="ramayana_compare_manas" lang="hi" />
  */
 
 import { useState } from 'react'
-import { EVENTS } from '@/lib/analytics/events'
-import { trackEvent } from '@/lib/mixpanel'
 import { captionFor, shortTitle, VIDEOS, type Video, type VideoKey, videoLd, youtubeThumbSmall } from '@/lib/videos'
 import JsonLd from './JsonLd'
 import VideoFigure from './VideoFigure'
@@ -36,20 +34,28 @@ const minutes = (iso: string) => {
 
 export default function VideoShelf({ videos, location, lang = 'en', numbered = true, className }: VideoShelfProps) {
   const [current, setCurrent] = useState(0)
-  const [picked, setPicked] = useState(false)
+  // Bumped on each row tap so the player remounts and starts the chosen video.
+  const [plays, setPlays] = useState(0)
   const epLabel = lang === 'hi' ? 'एपिसोड' : 'Episode'
   const langLabel = { en: 'English', hi: lang === 'hi' ? 'हिंदी' : 'Hindi' }
 
   const pick = (i: number) => {
-    const v: Video = VIDEOS[videos[i]]
+    if (i === current && plays > 0) return
     setCurrent(i)
-    setPicked(true)
-    trackEvent(EVENTS.VideoPlayed, { item_id: v.id, item_type: 'video', location: `${location}_ep_${i + 1}` })
+    setPlays((n) => n + 1)
   }
 
   return (
     <div className={['sx-vshelf', className].filter(Boolean).join(' ')}>
-      <VideoFigure key={videos[current]} video={videos[current]} location={location} caption={captionFor(videos[current], lang)} ld={false} autoPlay={picked} />
+      <VideoFigure
+        key={`${videos[current]}_${plays}`}
+        video={videos[current]}
+        location={location}
+        position={current + 1}
+        caption={captionFor(videos[current], lang)}
+        ld={false}
+        autoPlay={plays > 0}
+      />
       <ol className="sx-vshelf-list" lang={lang}>
         {videos.map((key, i) => {
           const v: Video = VIDEOS[key]

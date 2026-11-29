@@ -164,6 +164,36 @@ export function trackLinkClick(page: string | null, location: string, href: stri
   send(isAppStore ? EVENTS.AppStoreButtonClicked : EVENTS.LinkClicked, { ...(page ? { page } : {}), location, href, is_app_store: isAppStore, ...extra }, true)
 }
 
+/** The lib/videos fields a video event carries. */
+export type TrackedVideo = { key: string; id: string; title: string; lang: string; duration: string }
+
+/**
+ * Every video tap on the site goes through here, and only components/site/VideoFigure calls it.
+ *   played: the video started on the page (trigger 'thumbnail', or 'list' from a VideoShelf row)
+ *   opened: the reader left for YouTube (trigger 'youtube_link'); sent as a beacon
+ * Props: item_id (YouTube id), item_type 'video', video_key, video_title, video_lang,
+ * video_duration (ISO 8601), location, trigger, position (1-based row in a shelf).
+ */
+export function trackVideo(
+  action: 'played' | 'opened',
+  video: TrackedVideo,
+  props: { location: string; trigger: 'thumbnail' | 'list' | 'youtube_link'; position?: number },
+) {
+  send(
+    action === 'played' ? EVENTS.VideoPlayed : EVENTS.VideoOpened,
+    {
+      item_id: video.id,
+      item_type: 'video',
+      video_key: video.key,
+      video_title: video.title,
+      video_lang: video.lang,
+      video_duration: video.duration,
+      ...props,
+    },
+    action === 'opened',
+  )
+}
+
 /** @deprecated Use trackLinkClick which auto-detects App Store vs internal links. */
 export function trackAppStoreClick(page: string, location: string, href: string) {
   trackLinkClick(page, location, href)

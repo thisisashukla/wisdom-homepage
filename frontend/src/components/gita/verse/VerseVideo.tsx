@@ -6,7 +6,8 @@
  *   <VerseVideo chapter={6} verse={5} lang="en" />
  *
  * Server component; renders nothing for verses no video cites.
- * Event: Video Played { location: verse_<c>_<v>_video[_ep_<n>] | verse_hi_<c>_<v>_video[_ep_<n>] }.
+ * Events come from VideoFigure (Video Played / Video Opened), location verse_<c>_<v>_video or
+ * verse_hi_<c>_<v>_video, with position for the row in a list.
  */
 import VideoFigure from '@/components/site/VideoFigure'
 import VideoShelf from '@/components/site/VideoShelf'
