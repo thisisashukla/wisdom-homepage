@@ -42,6 +42,7 @@ import VerseExplain, { type ExplainBlock } from '@/components/gita/verse/VerseEx
 import VerseBridge from '@/components/gita/verse/VerseBridge'
 import VerseNextCard from '@/components/gita/verse/VerseNextCard'
 import VerseEssays from '@/components/gita/verse/VerseEssays'
+import VerseVideo from '@/components/gita/verse/VerseVideo'
 import VerseRelated, { type ThemeLink } from '@/components/gita/verse/VerseRelated'
 import VerseStickyNav from '@/components/gita/verse/VerseStickyNav'
 
@@ -373,6 +374,8 @@ export default async function VersePageHi({ params }: { params: Params }) {
         moreLabel="पूरी व्याख्या पढ़ें"
         credit={<>{credit} <a href="/methodology">कैसे बनता है</a></>}
       />
+
+      <VerseVideo chapter={c} verse={v} lang="hi" />
 
       <VerseWordByWord
         words={words}

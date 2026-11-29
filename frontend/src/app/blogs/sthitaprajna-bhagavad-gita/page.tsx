@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import BlogTracker from '@/components/BlogTracker'
+import VideoFigure from '@/components/site/VideoFigure'
 import FeedbackWidget from '@/components/FeedbackWidget'
 import ShlokaCard from '@/components/gita/ShlokaCard'
 import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
@@ -496,7 +497,7 @@ const schemas = [
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Wisdom", "item": "https://wisdomquotes.in/" },
-      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wisdomquotes.in/blogs/" },
+      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wisdomquotes.in/blogs" },
       { "@type": "ListItem", "position": 3, "name": "Sthitaprajna: The Bhagavad Gita's 18-Verse Portrait of an Unshakeable Mind", "item": "https://wisdomquotes.in/blogs/sthitaprajna-bhagavad-gita" }
     ]
   },
@@ -672,6 +673,8 @@ export default function SthitaprajnaPage() {
         <div className="pull-quote">
           The tortoise keeps its limbs and puts them out when it chooses. That separates the sthitaprajna from someone who is numb or disconnected.
         </div>
+
+        <VideoFigure video="judgment" location="blog_sthitaprajna_video" />
 
         <h2>The Cascade</h2>
         <p>

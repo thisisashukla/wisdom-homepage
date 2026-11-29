@@ -28,6 +28,8 @@ import LinkCards from '@/components/site/LinkCards'
 import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
 import BlogTracker from '@/components/BlogTracker'
 import FeedbackWidget from '@/components/FeedbackWidget'
+import VideoFigure from '@/components/site/VideoFigure'
+import { captionFor, chapterVideo } from '@/lib/videos'
 
 type Params = { chapter: string }
 
@@ -220,6 +222,11 @@ export default async function ChapterPageHi({ params }: { params: Params }) {
           />
         </section>
       )}
+
+      {(() => {
+        const video = chapterVideo(ch.number, 'hi')
+        return video ? <VideoFigure video={video} location={`chapter_hi_${ch.number}_video`} caption={captionFor(video, 'hi')} /> : null
+      })()}
 
       {/* ── FIRST VERSE INLINE ── */}
       {firstVerse && (

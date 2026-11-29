@@ -477,7 +477,7 @@ const schemas = [
       "@type": "ListItem",
       "position": 2,
       "name": "Blog",
-      "item": "https://wisdomquotes.in/blogs/"
+      "item": "https://wisdomquotes.in/blogs"
     },
     {
       "@type": "ListItem",
@@ -661,7 +661,7 @@ export default function CompleteStructurePage() {
         />
 
         <p>
-          With the metaphysical foundation in place, Krishna moves to the practical. Chapter 2 gives us <a href="/blogs/bhagavad-gita-2-47-karmanye-vadhikaraste" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">2.47</a>, one of the Gita&apos;s best-known verses. It comes after the atman teaching, and it leans on it: if you are not the outcome, you can act without clinging to it.
+          With the metaphysical foundation in place, Krishna moves to the practical. Chapter 2 gives us <a href="/gita/chapter/2/verse/47" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">2.47</a>, one of the Gita&apos;s best-known verses. It comes after the atman teaching, and it leans on it: if you are not the outcome, you can act without clinging to it.
         </p>
 
                 <ShlokaCard

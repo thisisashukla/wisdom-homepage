@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import BlogTracker from '@/components/BlogTracker'
+import VideoFigure from '@/components/site/VideoFigure'
 import FeedbackWidget from '@/components/FeedbackWidget'
 import ShlokaCard from '@/components/gita/ShlokaCard'
 import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
@@ -591,7 +592,7 @@ const schemas = [
       "@type": "ListItem",
       "position": 2,
       "name": "Blog",
-      "item": "https://wisdomquotes.in/blogs/"
+      "item": "https://wisdomquotes.in/blogs"
     },
     {
       "@type": "ListItem",
@@ -1034,6 +1035,8 @@ export default function ChapterTwoPage() {
         </div>
 
         {/* SECTION 8: ALL VERSES TABLE */}
+        <VideoFigure video="chapter2Hi" location="blog_ch2_video" caption="Watch in Hindi: Chapter 2 as Krishna’s answer in five steps" />
+
         <h2 id="all-verses">All 72 Shlokas at a Glance</h2>
 
         <table className="verse-table">
@@ -1444,7 +1447,7 @@ export default function ChapterTwoPage() {
           <div className="faq-item">
             <div className="faq-q">What is the best-known verse in Chapter 2?</div>
             <div className="faq-a">
-              The best known is 2.47, &quot;<a href="/blogs/bhagavad-gita-2-47-karmanye-vadhikaraste" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">karmany evadhikaras te ma phaleshu kadachana</a>&quot;, often translated as &quot;you have a right to work, not to the fruits of work.&quot; But 2.20 (the atman is unborn and eternal) and 2.56 (the description of the sthitaprajna) are equally central to the chapter's argument.
+              The best known is 2.47, &quot;<a href="/gita/chapter/2/verse/47" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">karmany evadhikaras te ma phaleshu kadachana</a>&quot;, often translated as &quot;you have a right to work, not to the fruits of work.&quot; But 2.20 (the atman is unborn and eternal) and 2.56 (the description of the sthitaprajna) are equally central to the chapter's argument.
             </div>
           </div>
           <div className="faq-item">

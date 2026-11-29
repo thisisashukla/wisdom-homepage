@@ -181,7 +181,7 @@ const schemas = [
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Wisdom", "item": "https://wisdomquotes.in/" },
-      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wisdomquotes.in/blogs/" },
+      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wisdomquotes.in/blogs" },
       { "@type": "ListItem", "position": 3, "name": "Bhagwat Geeta Saar — The Essence of the Bhagavad Gita", "item": "https://wisdomquotes.in/blogs/bhagwat-geeta-saar" }
     ]
   },
@@ -597,7 +597,7 @@ export default function BhagwatGeetaSaarPage() {
         <h2>Three Common Misreadings</h2>
         <h3>Misreading 1: &ldquo;The Gita teaches passivity&rdquo;</h3>
         <p>
-          <a href="/blogs/bhagavad-gita-2-47-karmanye-vadhikaraste" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">BG 2.47</a> is often quoted as though it teaches indifference to results. The verse contains four instructions, and in the fourth, which warns against attachment to inaction, Krishna blocks the passivity reading. The Gita is a book delivered on a battlefield to a soldier who wanted to leave. Its message is: act, act fully, but release the craving.
+          <a href="/gita/chapter/2/verse/47" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">BG 2.47</a> is often quoted as though it teaches indifference to results. The verse contains four instructions, and in the fourth, which warns against attachment to inaction, Krishna blocks the passivity reading. The Gita is a book delivered on a battlefield to a soldier who wanted to leave. Its message is: act, act fully, but release the craving.
         </p>
 
         <h3>Misreading 2: &ldquo;Whatever happens is for the good&rdquo;</h3>

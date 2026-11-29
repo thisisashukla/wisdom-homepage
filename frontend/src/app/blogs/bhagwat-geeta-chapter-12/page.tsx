@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import BlogTracker from '@/components/BlogTracker'
+import VideoFigure from '@/components/site/VideoFigure'
 import FeedbackWidget from '@/components/FeedbackWidget'
 import ShlokaCard from '@/components/gita/ShlokaCard'
 import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
@@ -721,6 +722,8 @@ export default function ChapterPage12() {
           insight="Nectar (amṛta) is the substance of immortality in Indian mythology. The Gita calls this teaching nectar of dharma, and the verse promises that anyone who follows it with faith is exceedingly dear to Krishna."
           essence="Those who follow this nectar of dharma with faith, holding me highest, are exceedingly dear to me."
         />
+
+        <VideoFigure video="judgment" location="blog_ch12_video" />
 
         {/* DIVIDER */}
         <div className="section-divider">

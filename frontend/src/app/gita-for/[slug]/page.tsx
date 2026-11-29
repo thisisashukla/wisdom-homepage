@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import BlogTracker from '@/components/BlogTracker'
 import Nav from '@/components/Nav'
 import SiteFooter from '@/components/SiteFooter'
-import { Actions, JsonLd, LinkCards, PageHero, Section, VerseCard, VerseList } from '@/components/site'
+import { Actions, JsonLd, LinkCards, PageHero, Section, VerseCard, VerseList, VideoFigure } from '@/components/site'
 import PlanFine from '@/components/plan/PlanFine'
 import { planAction } from '@/components/plan/planAction'
 import { GITA_FOR, gitaForBySlug } from '@/lib/gitaFor'
@@ -11,6 +11,7 @@ import { getVerse, verseUrl } from '@/lib/gita'
 import { appStoreUrl } from '@/lib/app'
 import { THEME_SLUGS, themePlanBySlug } from '@/lib/themePlans'
 import { themePlanMetadata } from '@/lib/themePlanMeta'
+import { THEME_VIDEO } from '@/lib/videos'
 import ThemePlanPage from './ThemePlanPage'
 import '../gita-for.css'
 
@@ -99,6 +100,7 @@ export default async function GitaForPage({ params }: { params: { slug: string }
         />
 
         <Section id="verses" title={`${verses.length} verses from the Gita`} width="narrow">
+          {THEME_VIDEO[page.slug] && <VideoFigure video={THEME_VIDEO[page.slug]!} location={`gita_for_${page.slug}_video`} />}
           <VerseList>
             {verses.map(({ ref, data }) => (
               <li key={`${ref.chapter}.${ref.verse}`} className="gf-item rv">

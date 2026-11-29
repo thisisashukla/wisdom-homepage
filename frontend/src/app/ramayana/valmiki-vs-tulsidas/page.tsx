@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 import PageTracker from '@/components/BlogTracker'
-import { Faq, GitaBridge, JsonLd, NextStep, PageHero, Section, VerseCard } from '@/components/site'
+import { Faq, GitaBridge, JsonLd, NextStep, PageHero, Section, VerseCard, VideoShelf } from '@/components/site'
 import { MethodEn } from '@/components/funnels/ramayana/Method'
 import { NEXT_COPY } from '@/components/funnels/ramayana/copy'
 import { getLine, lineView } from '@/lib/funnels/ramayana/data'
 import { PATHS } from '@/lib/funnels/ramayana/paths'
 import { articleLd, ramayanaMeta } from '@/lib/funnels/ramayana/seo'
 import { lineOriginal } from '@/lib/funnels/ramayana/verse'
+import { MANAS_SERIES } from '@/lib/videos'
 
 const DESC = 'Valmiki Ramayana vs Ramcharitmanas: language, shape, how each tells Ram and Sita, scene by scene, and what the Ramayana: Part 1 film draws on.'
 
@@ -202,6 +203,10 @@ export default function ComparePage() {
           </a>
         </p>
         </div>
+      </Section>
+
+      <Section id="manas-videos" title="Tulsidas, episode by episode" intro="Sit with the opening of Bal Kand in seven short Hindi episodes, from Tulsidas's first prayers to the story of Sati.">
+        <VideoShelf videos={MANAS_SERIES} location="ramayana_compare_manas" lang="hi" />
       </Section>
 
       <Section id="reading" tone="band" title="Reading them alongside the Gita">

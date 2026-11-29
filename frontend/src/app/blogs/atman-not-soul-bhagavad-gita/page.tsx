@@ -360,7 +360,7 @@ const schemas = [
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Wisdom', item: 'https://wisdomquotes.in/' },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://wisdomquotes.in/blogs/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://wisdomquotes.in/blogs' },
       { '@type': 'ListItem', position: 3, name: 'Atman vs Soul: The Distinction the Bhagavad Gita Draws', item: 'https://wisdomquotes.in/blogs/atman-not-soul-bhagavad-gita' },
     ],
   },

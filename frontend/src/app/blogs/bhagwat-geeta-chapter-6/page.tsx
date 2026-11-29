@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import BlogTracker from '@/components/BlogTracker'
+import VideoFigure from '@/components/site/VideoFigure'
 import FeedbackWidget from '@/components/FeedbackWidget'
 import ShlokaCard from '@/components/gita/ShlokaCard'
 import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
@@ -613,6 +614,8 @@ export default function ChapterPage6() {
           In 6.34 Arjuna objects that the mind is as hard to hold as the wind. Krishna agrees that it is restless, and says it is held by abhyāsa and vairāgya, practice and detachment (6.35): coming back again and again, while caring less about the result.
         </p>
 
+        <VideoFigure video="overthinking" location="blog_ch6_video_overthinking" />
+
         <p>
           Ready to try it? Start with <a href="https://dhyaan.wisdomquotes.in/learn/dhyana" data-mp-location="blog_ch6_dhyaan_dhyana">what dhyana means in yoga and the Gita</a>, then <a href="https://dhyaan.wisdomquotes.in/learn/silent-meditation" data-mp-location="blog_ch6_dhyaan_silent_meditation">sit in silence the way 6.10 to 6.14 describe</a>.
         </p>
@@ -668,6 +671,8 @@ export default function ChapterPage6() {
             <strong>What if you fall short:</strong> Many people quit a practice because it doesn&apos;t seem to be working. In 6.37–39 Arjuna asks what happens to someone who tries and falls away. Krishna answers that no one who does good comes to a bad end (6.40), and that such a person later regains the understanding they had and strives again (6.43).
           </p>
         </div>
+
+        <VideoFigure video="givingUp" location="blog_ch6_video_giving_up" />
 
         {/* DIVIDER */}
         <div className="section-divider">

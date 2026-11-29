@@ -406,3 +406,8 @@ body[data-vp-leaving="right"] main { transform: translateX(28px); }
 @media (prefers-reduced-motion: reduce) {
   body[data-vp-leaving] main { transition: none; transform: none; }
 }
+
+/* VerseVideo */
+.vp-video { margin-top: 40px; }
+.vp-video .sx-video { margin: 12px 0 0; }
+.vp-video .sx-vshelf { margin: 12px 0 0; }

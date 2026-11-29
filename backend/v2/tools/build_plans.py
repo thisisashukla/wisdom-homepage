@@ -32,7 +32,7 @@ OVERRIDES = {
     ("gratitude", 1): "bh.vairagya.82", ("gratitude", 2): "up_taittiriya.146",
     ("gratitude", 4): "mbh.3.314.75", ("gratitude", 5): "mbh.12.172.20",  # 5 was 3.13, flagged reproach
     ("new-beginnings", 1): "vr.4.1.101",
-    ("losing-hope", 2): "viv.5.bob_up_soon",  # was 2.3, a rebuke that dismisses fear, in a crisis plan
+    ("losing-hope", 2): "vr.5.12.10",  # was 2.3, a rebuke that dismisses fear, in a crisis plan
     ("grief", 5): "yv.2.16.8",  # was 2.28 "why lament?", the stop-grieving verse banned in week 1
 }
 
@@ -65,13 +65,13 @@ LATE_TEXT = re.compile(r"^((dheesh|shakti|shambhu|surya|vishnu)_gita|up_narayana
 # slug: (title, [(verse_id, heading)] * 6, story_id, day1 alternatives)
 NEW_PLANS = {
     "running-on-empty": ("Running on empty", [
-        ("yv.5.22.34", "The same day, again"), ("viv.1.misery_attachment", "What really wears you out"),
+        ("yv.5.22.34", "The same day, again"), ("bg.5.12", "What really wears you out"),
         ("bh.vairagya.61", "Stop running for approval"), ("up_mundaka.3.1.4", "Busy, and still at rest"),
         ("bg.6.17", "Food, sleep, work, rest"), ("up_isha.2", "Work that doesn't cling")],
         "st.bhakti.sur_danced_enough", ["bh.vairagya.44", "yv.5.66.34"]),
     "work-feels-unsafe": ("When work feels unsafe", [
         ("bg.1.29", "Fear in the body"), ("yv.5.11.6", "How worry grows"),
-        ("vr.4.7.9", "Think it through"), ("viv.4.hold_on_brave_heart", "Hold on a while"),
+        ("vr.4.7.9", "Think it through"), ("hans_gita.21", "Hold on a while"),
         ("mbh.5.136.1", "Don't let fear decide"), ("rcm.2.163.doha.1", "Do what today asks")],
         "st.mbh.three_fish", ["vishnu_gita.1.60"]),
     "passed-over": ("Passed over, not seen", [
@@ -83,7 +83,7 @@ NEW_PLANS = {
         ("mbh.12.81.6", "Words that keep burning"), ("vr.6.21.6", "When kindness is read as weakness"),
         ("mbh.3.28.6", "You don't have to forgive yet"), ("mbh.14.53.15", "You can't force peace"),
         ("up_brihadaranyak.86", "Stand on what is right"), ("vr.3.72.7", "You don't carry this alone")],
-        "st.rcm.vibhishan_tongue_among_teeth", ["vr.2.19.6", "viv.3.dares_to_differ"]),
+        "st.rcm.vibhishan_tongue_among_teeth", ["vr.2.19.6"]),
     "someone-left": ("When someone leaves", [
         ("rcm.5.13.chaupai.3", "No one to tell"), ("mbh.12.27.12", "Where this pain comes from"),
         ("bh.niti.87", "The moon fills again"), ("yv.2.16.8", "Keep good company"),
@@ -97,12 +97,12 @@ NEW_PLANS = {
     "raising-kids": ("Raising kids, running thin", [
         ("yv.5.66.34", "The list that never ends"), ("ashtavakra.16.3", "Everyone is straining"),
         ("up_aitareya.33", "Born a second time"), ("shambhu_gita.4.83", "Help before punishing"),
-        ("up_aitareya.31", "Nourish the one who nourishes"), ("viv.2.child_teaches_himself", "Make room, remove obstacles")],
-        "st.viv.boy_gopala_and_his_mother", ["viv.7.want_a_bit_of_peace", "mbh.12.81.11"]),
+        ("up_aitareya.31", "Nourish the one who nourishes"), ("up_taittiriya.127", "Let them find it themselves")],
+        "st.vr.dasharatha_lets_ram_go_with_vishvamitra", ["mbh.12.81.11"]),
     "cant-get-started": ("Can't get started", [
         ("yv.1.16.22", "Pounce, then drop it"), ("up_chhandogya.582", "We act where we find joy"),
         ("rcm.4.15.chaupai.4", "Drop by drop"), ("bg.18.37", "Bitter first, sweet later"),
-        ("bg.3.8", "Doing something beats nothing"), ("viv.6.one_thing_at_a_time", "One thing at a time")],
+        ("bg.3.8", "Doing something beats nothing"), ("mbh.5.33.31", "Decide, then begin")],
         "st.bg.if_you_cannot_then", ["bg.6.37"]),
     "wanting-more": ("Wanting that never settles", [
         ("bh.vairagya.18", "We know, and still"), ("mbh.12.178.26", "Fire fed with more wood"),
@@ -118,12 +118,12 @@ NEW_PLANS = {
         ("rcm.1.141.chaupai.3", "Afraid to ask"), ("vishnu_gita.1.98", "Every gain brings a fear"),
         ("bh.niti.106", "The flame still rises"), ("mbh.3.32.58", "Never look down on yourself"),
         ("yv.2.9.33", "Raise your mind like a child"), ("vr.6.22.42", "I can build this")],
-        "st.viv.lion_among_sheep", ["rcm.3.7.chaupai.3"]),
+        "st.vr.jambavan_wakes_hanuman", ["rcm.3.7.chaupai.3"]),
     "keeping-a-resolve": ("Keeping a resolve", [
         ("mbh.3.297.7", "Begun with determination"), ("up_brihadaranyak.477", "As your will, so you become"),
         ("vr.5.12.10", "Refuse to lose heart"), ("rcm.6.79.chaupai.3", "Courage and patience are the wheels"),
         ("yv.2.7.17", "Effort bears fruit"), ("bh.niti.81", "Past the poison to the nectar")],
-        "st.vr.bhagiratha_finishes_what_three_generations_could_not", ["viv.5.ridicule_opposition"]),
+        "st.vr.bhagiratha_finishes_what_three_generations_could_not", []),
     "first-week-with-the-gita": ("Your first week with the Gita", [
         ("bg.7.16", "All four are welcome"), ("bg.2.7", "Arjuna asks to be taught"),
         ("bg.2.14", "What comes and goes"), ("bg.2.47", "Your work, not its results"),
@@ -132,7 +132,7 @@ NEW_PLANS = {
     # safety plans: chosen by risk, never by matching, and never with a model call
     "too-heavy": ("When everything is too heavy", [
         ("yv.1.12.22", "Heavy as stone"), ("up_mundaka.3.1.2", "The calm one beside you"),
-        ("viv.5.bob_up_soon", "Waiting for the next turn"), ("bh.niti.87", "The moon fills again"),
+        ("vr.5.34.5", "Joy can still find you"), ("bh.niti.87", "The moon fills again"),
         ("yv.2.16.8", "Don't let go of good company"), ("vr.3.72.7", "You won't get through this alone")],
         "st.vr.kabandha_find_one_who_has_lost_the_same", []),
     "someone-hurting-you": ("When someone is hurting you", [

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import BlogTracker from '@/components/BlogTracker'
+import VideoFigure from '@/components/site/VideoFigure'
 import FeedbackWidget from '@/components/FeedbackWidget'
 import ShlokaCard from '@/components/gita/ShlokaCard'
 import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
@@ -599,6 +600,8 @@ export default function KarmaMeaningPage() {
             The same action binds when done with attachment to results and frees when done as an offering. The difference lies inside the person acting.
         </p>
 
+        <VideoFigure video="quitting" location="blog_karma_meaning_video" />
+
         <h2>Past Karma and the Fire of Knowledge</h2>
         <p>
             The Gita does say actions have consequences. Past actions shape present circumstances, and in 18.12 Krishna says the fruits of action follow those who have not renounced them, even after death.
@@ -715,7 +718,7 @@ export default function KarmaMeaningPage() {
         <div className="faq-item">
             <strong>What does the Bhagavad Gita say about karma?</strong>
             <p>
-                The best-known karma teaching is <a href="/blogs/bhagavad-gita-2-47-karmanye-vadhikaraste" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">verse 2.47</a>: "You have a right to perform your prescribed duties, but not to the fruits of your actions." This is the basis of karma yoga, the practice of acting without attachment to outcomes. Act fully, and don't let the expected fruit be your motive.
+                The best-known karma teaching is <a href="/gita/chapter/2/verse/47" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">verse 2.47</a>: "You have a right to perform your prescribed duties, but not to the fruits of your actions." This is the basis of karma yoga, the practice of acting without attachment to outcomes. Act fully, and don't let the expected fruit be your motive.
             </p>
         </div>
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import PageTracker from '@/components/BlogTracker'
-import { Faq, Figure, GitaBridge, JsonLd, LinkCards, NextStep, PageHero, ScriptToggle, Section } from '@/components/site'
+import { Faq, Figure, GitaBridge, JsonLd, LinkCards, NextStep, PageHero, ScriptToggle, Section, VideoFigure } from '@/components/site'
 import IosTip from '@/components/funnels/hanuman-chalisa/IosTip'
 import Mala from '@/components/funnels/hanuman-chalisa/Mala'
 import { MeaningTracker, PrintButton } from '@/components/funnels/hanuman-chalisa/Trackers'
@@ -353,6 +353,7 @@ export default function HanumanChalisaHub() {
           location="hub_gita_1_20"
           className="rv"
         />
+        <VideoFigure video="givingUp" location="hub_hanuman_giving_up_video" />
       </Section>
 
       <Section id="hc-more" tone="band" title="Reciting it" className="hc-noprint">

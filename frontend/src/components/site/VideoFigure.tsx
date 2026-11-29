@@ -11,7 +11,7 @@
 import { useState } from 'react'
 import { EVENTS } from '@/lib/analytics/events'
 import { trackEvent } from '@/lib/mixpanel'
-import { VIDEOS, type VideoKey, videoLd, youtubeEmbedUrl, youtubeThumb, youtubeWatchUrl } from '@/lib/videos'
+import { VIDEOS, type Video, type VideoKey, videoLd, youtubeEmbedUrl, youtubeThumb, youtubeWatchUrl } from '@/lib/videos'
 import JsonLd from './JsonLd'
 import './site.css'
 
@@ -25,12 +25,14 @@ export type VideoFigureProps = {
   ld?: boolean
   /** Load the thumbnail eagerly when the video sits near the top of the page */
   priority?: boolean
+  /** Start with the player open (a shelf switching to this video after a tap) */
+  autoPlay?: boolean
   className?: string
 }
 
-export default function VideoFigure({ video, location, caption, ld = true, priority = false, className }: VideoFigureProps) {
-  const v = VIDEOS[video]
-  const [playing, setPlaying] = useState(false)
+export default function VideoFigure({ video, location, caption, ld = true, priority = false, autoPlay = false, className }: VideoFigureProps) {
+  const v: Video = VIDEOS[video]
+  const [playing, setPlaying] = useState(autoPlay)
 
   const play = () => {
     setPlaying(true)
@@ -58,7 +60,7 @@ export default function VideoFigure({ video, location, caption, ld = true, prior
         )}
       </div>
       <figcaption>
-        <span>{caption ?? v.caption}</span>
+        <span lang={!caption || caption === v.caption ? v.lang : undefined}>{caption ?? v.caption}</span>
         <a href={youtubeWatchUrl(v.id)} target="_blank" rel="noopener" data-mp-location={`${location}_youtube`}>
           YouTube ↗
         </a>

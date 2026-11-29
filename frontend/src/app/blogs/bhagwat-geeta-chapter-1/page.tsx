@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import BlogTracker from '@/components/BlogTracker'
+import VideoFigure from '@/components/site/VideoFigure'
 import FeedbackWidget from '@/components/FeedbackWidget'
 import ShlokaCard from '@/components/gita/ShlokaCard'
 import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
@@ -599,7 +600,7 @@ const schemas = [
       "@type": "ListItem",
       "position": 2,
       "name": "Blog",
-      "item": "https://wisdomquotes.in/blogs/"
+      "item": "https://wisdomquotes.in/blogs"
     },
     {
       "@type": "ListItem",
@@ -1184,6 +1185,8 @@ export default function ChapterOnePage() {
           <div className="section-divider-line"></div>
         </div>
 
+        <VideoFigure video="chapter1Hi" location="blog_ch1_video" caption="Watch in Hindi: the whole of Chapter 1, from despair to yoga" />
+
         <h2 id="all-verses">
           Bhagwat Geeta Adhyay 1, All 47 Shlokas at a Glance
         </h2>
@@ -1396,7 +1399,7 @@ export default function ChapterOnePage() {
             What is the most famous shloka in Bhagavad Gita Chapter 1?
           </div>
           <div className="faq-a">
-            Chapter 2 holds the verses people cite most often, such as <a href="/blogs/bhagavad-gita-2-47-karmanye-vadhikaraste" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">2.47</a>. From Chapter 1, commonly quoted shlokas include 1.1 (the opening question), 1.29–1.30 (Arjuna's
+            Chapter 2 holds the verses people cite most often, such as <a href="/gita/chapter/2/verse/47" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">2.47</a>. From Chapter 1, commonly quoted shlokas include 1.1 (the opening question), 1.29–1.30 (Arjuna's
             physical symptoms), and 1.32, "I do not desire victory, nor
             kingdom, nor pleasures." Verse 1.47, where Arjuna sets down his bow, closes the chapter and is often quoted too.
           </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import BlogTracker from '@/components/BlogTracker'
+import VideoFigure from '@/components/site/VideoFigure'
 import FeedbackWidget from '@/components/FeedbackWidget'
 import ShlokaCard from '@/components/gita/ShlokaCard'
 import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
@@ -468,7 +469,7 @@ const schemas = [
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Wisdom", "item": "https://wisdomquotes.in/" },
-      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wisdomquotes.in/blogs/" },
+      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wisdomquotes.in/blogs" },
       { "@type": "ListItem", "position": 3, "name": "Nishkama Karma: Selfless Action in the Bhagavad Gita", "item": "https://wisdomquotes.in/blogs/nishkama-karma-bhagavad-gita" }
     ]
   },
@@ -687,12 +688,14 @@ export default function NishkamaKarmaPage() {
           </p>
         </div>
 
+        <VideoFigure video="quitting" location="blog_nishkama_video" />
+
         <h2>The Modern Problem It Addresses</h2>
         <p>
           Much of the anxiety people describe at work comes from outcome-dependence. You work on something and the whole time your mind runs a parallel thread: will this work? What if it doesn&apos;t? What will people think? What does it say about me if it fails? That thread consumes attention, degrades the quality of the work, and delivers suffering regardless of whether the outcome arrives, because the anxiety is present before the result is known.
         </p>
         <p>
-          <a href="/blogs/bhagavad-gita-2-47-karmanye-vadhikaraste" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">BG 2.47</a> separates the work from its result: the work is yours, the result is not.
+          <a href="/gita/chapter/2/verse/47" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">BG 2.47</a> separates the work from its result: the work is yours, the result is not.
         </p>
         <p>
           BG 3.9 comes at it from the other side. Krishna says that work done as yajña, as an offering, does not bind; work done for any other purpose binds.

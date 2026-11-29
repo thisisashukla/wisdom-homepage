@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import BlogTracker from '@/components/BlogTracker'
+import VideoFigure from '@/components/site/VideoFigure'
 import FeedbackWidget from '@/components/FeedbackWidget'
 import ShlokaCard from '@/components/gita/ShlokaCard'
 import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
@@ -566,7 +567,7 @@ const schemas = [
       "@type": "ListItem",
       "position": 2,
       "name": "Blog",
-      "item": "https://wisdomquotes.in/blogs/"
+      "item": "https://wisdomquotes.in/blogs"
     },
     {
       "@type": "ListItem",
@@ -831,6 +832,8 @@ export default function ChapterThreePage() {
           <cite>Bhagavad Gita 3.5</cite>
         </div>
 
+        <VideoFigure video="quitting" location="blog_ch3_video_quitting" />
+
         {/* DIVIDER */}
         <div className="section-divider">
           <div className="section-divider-line"></div>
@@ -990,6 +993,8 @@ export default function ChapterThreePage() {
         <p>
           In 3.39 Krishna calls desire a fire that is never satisfied, and in 3.40 he says it lives in the senses, the mind and the intellect.
         </p>
+
+        <VideoFigure video="procrastination" location="blog_ch3_video_procrastination" />
 
         {/* DIVIDER */}
         <div className="section-divider">

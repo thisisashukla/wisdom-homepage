@@ -5,17 +5,17 @@ import { appStoreUrl } from '@/lib/app'
 
 import SiteFooter from '@/components/SiteFooter'
 export const metadata: Metadata = {
-  title: "Blog \u2014 Bhagavad Gita, Sanskrit Shlokas &amp; Hindu Philosophy",
+  title: "Blog \u2014 Bhagavad Gita, Sanskrit Shlokas & Hindu Philosophy",
   description: "Deep readings of the Bhagavad Gita \u2014 chapter by chapter, shloka by shloka. Sanskrit text, IAST, meaning, and modern relevance. Written for the intellectually curious.",
   keywords: "",
   openGraph: {
-    title: "Blog \u2014 Bhagavad Gita &amp; Hindu Philosophy | Wisdom",
+    title: "Blog \u2014 Bhagavad Gita & Hindu Philosophy | Wisdom",
     description: "Deep readings of the Bhagavad Gita \u2014 chapter by chapter. Sanskrit, meaning, and modern relevance.",
     type: 'website',
-    url: "https://wisdomquotes.in/blogs/",
+    url: "https://wisdomquotes.in/blogs",
     siteName: 'Wisdom',
   },
-  alternates: { canonical: "https://wisdomquotes.in/blogs/" },
+  alternates: { canonical: "https://wisdomquotes.in/blogs" },
 }
 
 const pageCSS = `

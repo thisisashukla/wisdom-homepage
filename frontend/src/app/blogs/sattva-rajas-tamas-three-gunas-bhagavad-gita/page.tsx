@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import BlogTracker from '@/components/BlogTracker'
+import VideoFigure from '@/components/site/VideoFigure'
 import FeedbackWidget from '@/components/FeedbackWidget'
 import ShlokaCard from '@/components/gita/ShlokaCard'
 import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
@@ -444,7 +445,7 @@ const schemas = [
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Wisdom", "item": "https://wisdomquotes.in/" },
-      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wisdomquotes.in/blogs/" },
+      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://wisdomquotes.in/blogs" },
       { "@type": "ListItem", "position": 3, "name": "Sattva, Rajas, Tamas — The Three Gunas of the Bhagavad Gita", "item": "https://wisdomquotes.in/blogs/sattva-rajas-tamas-three-gunas-bhagavad-gita" }
     ]
   },
@@ -655,6 +656,8 @@ export default function ThreeGunasPage() {
       <p>
         A heavily rajasic day has a particular texture: you feel busy, slightly agitated, productive in bursts, but with a background hum of anxiety. You get things done but the satisfaction doesn&apos;t quite arrive. You finish one thing and immediately move to the next.
       </p>
+
+      <VideoFigure video="procrastination" location="blog_gunas_video" />
 
       <h2>Tamas: Inertia, Delusion, Heaviness</h2>
       <p>

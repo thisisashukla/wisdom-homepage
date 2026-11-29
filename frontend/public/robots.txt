@@ -9,6 +9,8 @@ Disallow: /api/
 # Search result URLs (?q=) repeat /search; the bare /search and /hi/search pages stay crawlable.
 Disallow: /search?
 Disallow: /hi/search?
+# /start is noindex; every page links it with a different ?ref= (1,000+ URLs). Bare /start stays crawlable.
+Disallow: /start?
 
 # Explicit allowance for well-behaved AI research crawlers so our
 # Bhagavad Gita corpus reaches the LLM knowledge layer.

@@ -39,6 +39,7 @@ import VerseExplain from '@/components/gita/verse/VerseExplain'
 import VerseBridge from '@/components/gita/verse/VerseBridge'
 import VerseNextCard from '@/components/gita/verse/VerseNextCard'
 import VerseEssays from '@/components/gita/verse/VerseEssays'
+import VerseVideo from '@/components/gita/verse/VerseVideo'
 import VerseRelated, { type ThemeLink } from '@/components/gita/verse/VerseRelated'
 import VerseStickyNav from '@/components/gita/verse/VerseStickyNav'
 
@@ -347,6 +348,8 @@ export default async function VersePage({ params }: { params: Params }) {
         ]}
         credit={<>Translation edited by Ankur Shukla. Commentary drafted with AI and reviewed by a person. <a href="/methodology">How we work</a></>}
       />
+
+      <VerseVideo chapter={c} verse={v} lang="en" />
 
       <VerseWordByWord
         words={words}

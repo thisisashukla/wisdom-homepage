@@ -2,7 +2,7 @@ import React from 'react'
 import ScriptToggle from '@/components/site/ScriptToggle'
 import SanskritText from './SanskritText'
 import VerseAudioPlayer from './VerseAudioPlayer'
-import { getVerseAudio, verseUrl } from '@/lib/gita'
+import { getChapter, getVerseAudio, verseUrl } from '@/lib/gita'
 
 export interface ShlokaCardProps {
   /** Verse reference, e.g. "Bhagavad Gita 7.3". When it contains "X.Y" and the
@@ -64,10 +64,15 @@ export default function ShlokaCard({
   showReadMore = true,
   mpLocation,
 }: ShlokaCardProps) {
-  // Parse "Bhagavad Gita X.Y" → chapter, verse for audio lookup and deep-link
-  const refMatch = verseRef.match(/(\d+)\.(\d+)/)
-  const ch = refMatch ? Number(refMatch[1]) : undefined
-  const vs = refMatch ? Number(refMatch[2]) : undefined
+  // Parse "Bhagavad Gita X.Y" → chapter, verse for audio lookup and deep-link.
+  // Only Gita refs ("Bhagavad Gita 2.47", "BG 2.47", "गीता 2.47", bare "2.47") that exist in
+  // chapters.json count: "Rig Veda 3.62.10", "Mundaka Upanishad 3.1.6" or "Ashtavakra Gita 1.2"
+  // used to link to /gita/chapter/3/verse/62 (a redirect) or to the wrong Bhagavad Gita verse.
+  const isGitaRef = /bhagavad\s*gita|\bbg\b|भगवद्\s*गीता/i.test(verseRef) || /^\s*\d+\.\d+\s*$/.test(verseRef)
+  const refMatch = isGitaRef ? verseRef.match(/(\d+)\.(\d+)(?!\.\d)/) : null
+  const exists = refMatch ? getChapter(Number(refMatch[1]))?.verses.includes(Number(refMatch[2])) : false
+  const ch = exists ? Number(refMatch![1]) : undefined
+  const vs = exists ? Number(refMatch![2]) : undefined
   const audio = ch && vs ? getVerseAudio(ch, vs) : null
 
   // ── Auto-derived deep-link to the full verse page. Blogs use ShlokaCard as

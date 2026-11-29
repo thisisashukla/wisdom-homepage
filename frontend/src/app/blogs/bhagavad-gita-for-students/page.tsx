@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import BlogTracker from '@/components/BlogTracker'
+import VideoFigure from '@/components/site/VideoFigure'
 import FeedbackWidget from '@/components/FeedbackWidget'
 import ShlokaCard from '@/components/gita/ShlokaCard'
 import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
@@ -602,6 +603,8 @@ export default function GitaForStudentsPage() {
         essence="Do your prescribed work; action is better than inaction."
       />
 
+      <VideoFigure video="procrastination" location="blog_students_video" />
+
       <h2>Lesson 3: You Are Your Own Friend and Enemy</h2>
       <div className="lesson-label">Lesson 3 · BG 6.5</div>
 
@@ -728,7 +731,7 @@ export default function GitaForStudentsPage() {
 
       <h2>The One Verse to Keep Near an Exam</h2>
       <p>
-        If you memorise one verse before an exam, make it <a href="/blogs/bhagavad-gita-2-47-karmanye-vadhikaraste" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">BG 2.47</a>, and read it as a practical instruction.
+        If you memorise one verse before an exam, make it <a href="/gita/chapter/2/verse/47" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_2_47">BG 2.47</a>, and read it as a practical instruction.
       </p>
 
       <div className="highlight-box">

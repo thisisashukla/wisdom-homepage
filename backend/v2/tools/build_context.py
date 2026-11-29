@@ -4,8 +4,9 @@ prompts (plans.describe) and for building plans (build_plans.py).
 
     python v2/tools/build_context.py
 
-Reads data/research/out/*.json (schema in data/research/RESEARCH_BRIEF.md). Re-run it whenever a research group lands
-(corpus_viv_1 is still being researched): verses with no research are simply absent, and every prompt works without them.
+Reads data/research/out/*.json (schema in data/research/RESEARCH_BRIEF.md). Re-run it whenever a research group lands:
+verses with no research are simply absent, and every prompt works without them. Research on a verse that is no longer
+in the library (e.g. the dropped Vivekananda sayings) is left out.
 All text in the research is already paraphrased; nothing here adds quotes.
 """
 import glob
@@ -16,6 +17,7 @@ import re
 V2 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESEARCH = os.path.join(V2, "data", "research")
 OUT = os.path.join(V2, "data", "verse_context.json")
+LIBRARY = os.path.join(os.path.dirname(V2), "data", "taxonomy", "wisdom_library.v3.json")
 
 # verified_ref says our reference is wrong (not just that editions number it differently)
 WRONG_REF = re.compile(r"DATA ERROR|NOT \d|matches neither|is actually|off by|one verse (early|late)|points to a different|"
@@ -64,7 +66,8 @@ def entry(r: dict) -> dict:
 
 def main():
     research = {x["id"]: x for f in sorted(glob.glob(os.path.join(RESEARCH, "out", "*.json"))) for x in json.load(open(f))}
-    ctx = {vid: entry(r) for vid, r in sorted(research.items())}
+    lib = {v["id"] for v in json.load(open(LIBRARY))["verses"]}
+    ctx = {vid: entry(r) for vid, r in sorted(research.items()) if vid in lib}
     json.dump({"version": 1, "verses": ctx}, open(OUT, "w"), ensure_ascii=False, indent=1)
 
     batches = json.load(open(os.path.join(RESEARCH, "corpus_batches.json")))

@@ -598,7 +598,7 @@ const schemas = [
       "@type": "ListItem",
       "position": 2,
       "name": "Blog",
-      "item": "https://wisdomquotes.in/blogs/"
+      "item": "https://wisdomquotes.in/blogs"
     },
     {
       "@type": "ListItem",

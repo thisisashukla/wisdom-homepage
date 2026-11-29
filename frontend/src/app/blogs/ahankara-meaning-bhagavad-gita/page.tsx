@@ -325,7 +325,7 @@ const schemas = [
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Wisdom', item: 'https://wisdomquotes.in/' },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://wisdomquotes.in/blogs/' },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://wisdomquotes.in/blogs' },
       { '@type': 'ListItem', position: 3, name: "Ahankara Meaning: The Bhagavad Gita's Word for Ego", item: 'https://wisdomquotes.in/blogs/ahankara-meaning-bhagavad-gita' },
     ],
   },
