@@ -7,6 +7,8 @@ Sources:
   - the 15 reviewed web theme plans (frontend/src/content/plans/*.json), with library substitutes where a verse is
     missing from the 1,765-verse library or unsafe for the people the plan serves (OVERRIDES)
   - NEW_PLANS below, drafted from v2/tools/plan_candidates.py (reviewed: false until Ankur reviews them)
+  - v2/data/authored_plans.json: plans written in full, every day's line and "today", with prebuilt meanings and Listen
+    scripts (v2/tools/prebuild_listen.py). A plan there can retire a draft it replaces ("replaces")
   - PROFILES below: what each plan is for, in the words matching uses (feelings, situations, example notes, stages)
   - data/verse_context.json (v2/tools/build_context.py, from the verse research): each plan's arc, each day's "why this
     verse today" and the day's cautions for this plan's readers; DRAFT_FIXES below came from the research notes
@@ -20,6 +22,7 @@ BACKEND = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file
 WEB = os.path.join(os.path.dirname(BACKEND), "frontend", "src", "content", "plans")
 OUT = os.path.join(BACKEND, "v2", "data", "plans.json")
 CONTEXT = os.path.join(BACKEND, "v2", "data", "verse_context.json")
+AUTHORED = os.path.join(BACKEND, "v2", "data", "authored_plans.json")
 sys.path.insert(0, BACKEND)
 
 JOB = {"see": "see", "understand": "why", "steady": "steady", "act": "act", "story": "story"}
@@ -219,13 +222,13 @@ PROFILES = {
         ["I moved to a new city and don't know anyone", "I'm surrounded by people and still feel alone",
          "Living abroad and I miss having people who know me", "Weekends are the hardest, I have no one to call",
          "After retirement the days are empty and quiet", "Naye shehar mein koi apna nahi hai"]),
-    "gratitude": P(["grateful"], ["peaceful"], "seeking", True,
+    "gratitude": P(["grateful"], ["peaceful", "relieved"], "seeking", True,
         "For when life feels good and you want to hold on to it: health, family, a quiet morning. Gratitude kept as a practice.",
         ["thankful for family", "things are going well", "grateful for health", "a peaceful phase", "want to stay grateful"],
         ["My family is healthy and I feel so thankful", "Life is good right now and I want to remember it",
          "Grateful for my parents and everything they gave me", "Things finally worked out and I want to stay humble",
          "I woke up today just feeling blessed", "Bhagwan ka shukriya, sab achha chal raha hai"]),
-    "success": P(["inspired"], ["grateful", "hopeful", "determined"], "aspiration", True,
+    "success": P(["inspired", "proud"], ["grateful", "hopeful", "determined"], "aspiration", True,
         "For when things are going well: a promotion, a win, money coming in. Staying grounded so success doesn't go to your head.",
         ["just got promoted", "business is growing", "a big win", "worried success will change me", "staying humble"],
         ["I just got promoted and want to stay grounded", "My business is finally doing well",
@@ -238,13 +241,13 @@ PROFILES = {
         ["Starting a new job on Monday and I'm hopeful", "We just moved and I want this to be a fresh start",
          "After a tough year I'm ready to begin again", "Getting married next month and excited for the new life",
          "Starting college soon and want to do it right", "Naya kaam shuru kar raha hoon"]),
-    "devotion": P(["peaceful", "curious"], ["grateful"], "seeking", True,
+    "devotion": P(["peaceful", "curious", "devoted"], ["grateful"], "seeking", True,
         "For someone drawn to devotion: wanting to feel close to God, to pray with feeling, to love the divine.",
         ["want to feel closer to God", "deepen my prayer", "devotion and bhakti", "turning to faith", "love for Krishna"],
         ["I want to feel closer to Krishna", "I pray every day but want it to mean more",
          "I'm drawn to bhakti and don't know where to start", "I feel peaceful when I do puja and want more of that",
          "I want to love God, not just ask for things", "Bhakti mein mann lagana chahta hoon"]),
-    "joy": P(["peaceful"], ["grateful", "hopeful"], "seeking", True,
+    "joy": P(["peaceful", "happy", "relieved"], ["grateful", "hopeful"], "seeking", True,
         "For a calm, good phase where you want to go deeper: joy that doesn't depend on things going your way.",
         ["feeling calm and want to go deeper", "a peaceful phase", "joy that lasts", "inner happiness", "contentment"],
         ["I feel calm lately and want to go deeper", "I'm in a good place and want a joy that lasts",
@@ -343,6 +346,25 @@ PROFILES = {
     "someone-hurting-you": P([], [], "wronged", False,
         "Safety plan for someone being hit, threatened or controlled. Shown with help lines. No verse about enduring or forgiving.",
         [], [], safety="harm_from_others"),
+    # authored (v2/data/authored_plans.json)
+    "how-to-read-the-gita": P(["curious"], ["devoted", "peaceful"], "seeking", True,
+        "Someone coming back to their roots who wants to read the Gita, and the Upanishads behind it, properly: where to begin, "
+        "how to read a verse, with a teacher, a little each day, and with others.",
+        ["want to reconnect with my roots", "want to read the Gita but don't know how", "grew up with it at home and want to understand it now",
+         "reading the Gita for the first time", "where to start with scripture", "got lost after the first chapters"],
+        ["I grew up hearing the Gita at home but never read it myself", "I want to reconnect with my roots and understand our scriptures",
+         "How should I read the Bhagavad Gita?", "I started reading the Gita and got lost after chapter 2",
+         "My parents were religious and I want to understand what they believed"],
+        not_for=[("someone grieving a fresh loss", "grief")]),
+    "passing-on-our-values": P(["curious"], ["devoted", "grateful", "hopeful"], "seeking", True,
+        "Parents and grandparents, often raising children far from India, who want to pass on the values in our scriptures: "
+        "by example, by questions, by stories, and by learning alongside them.",
+        ["passing on our values to my kids abroad", "teaching my children about our culture and dharma", "my kids are growing up between two cultures",
+         "want to read the Gita or the Ramayana with my children", "a grandparent wanting to share our stories"],
+        ["How do I teach my kids our values when they are growing up in America?", "I want my children to know the Gita and the Ramayana",
+         "My son asks why we do puja and I don't know what to say", "My kids feel more American than Indian and I want them to keep our values",
+         "I'm a grandmother and want to share our stories with my grandchildren"],
+        fit=["raising_kids", "retired"], avoid=["studying"]),
 }
 
 
@@ -376,6 +398,16 @@ def new_plan(slug):
     return {"slug": slug, "title": title, "source": "drafted", "reviewed": False, "days": days, "day1_alts": alts}
 
 
+def authored_plans():
+    return json.load(open(AUTHORED))["plans"] if os.path.exists(AUTHORED) else {}
+
+
+def authored_plan(slug, a):
+    keep = ("day", "job", "heading", "verse", "story", "for_you", "today", "note", "meaning", "script")
+    return {"slug": slug, "title": a["title"], "source": "authored", "reviewed": bool(a.get("reviewed")), "intro": a.get("intro"),
+            "days": [{k: d[k] for k in keep if d.get(k)} for d in a["days"]], "day1_alts": list(a.get("day1_alts", []))}
+
+
 def overlap(a, b):
     w = lambda s: set(re.findall(r"[a-z]{4,}", s.lower()))
     return len(w(a) & w(b))
@@ -392,7 +424,8 @@ def enrich(p, C):
         if not c:
             continue
         fits = sorted(c["speaks_to"], key=lambda s: -overlap(s, who))[:2]
-        d["why_today"] = f"for \"{d.get('heading')}\", as it speaks to {' and '.join(fits)}" if fits else d.get("heading")
+        if p.get("source") != "authored":  # a written plan's days already say why, in their own lines
+            d["why_today"] = f"for \"{d.get('heading')}\", as it speaks to {' and '.join(fits)}" if fits else d.get("heading")
         warn = " ".join(c["cautions"] + c["not_for"])
         cautions = []
         if p["slug"] in GRIEF_PLANS and c["data_flags"].get("tells_not_to_grieve"):
@@ -411,7 +444,9 @@ def main():
     from ai import plan_v3 as V
     E = V.engine()
     web = sorted(f[:-5] for f in os.listdir(WEB) if f.endswith(".json"))
-    plans = [web_plan(s) for s in web] + [new_plan(s) for s in NEW_PLANS]
+    A = authored_plans()
+    retired = {r for a in A.values() for r in a.get("replaces", [])}
+    plans = [web_plan(s) for s in web] + [new_plan(s) for s in NEW_PLANS if s not in retired] + [authored_plan(s, a) for s, a in A.items()]
     problems = []
     for p in plans:
         p.setdefault("day1_alts", WEB_ALTS.get(p["slug"], []))

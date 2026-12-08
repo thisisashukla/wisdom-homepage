@@ -27,7 +27,7 @@ STATE_GLOSS = {
     "atma_jnana": "knowing the self", "seva": "service", "jijnasa": "wanting to understand",
 }
 
-# The 17 feeling words of the app (app/constants/onboardingEmotions.ts): tone, the need they route to, the
+# The 21 feeling words of the app (app/constants/onboardingEmotions.ts): tone, the need they route to, the
 # contract states they most plainly name, and the app's own first-person line for the word.
 EMOTIONS = {
     "anxious":      ("heavy", "quiet",  ["chinta", "bhaya"],        "My mind won't settle."),
@@ -44,8 +44,12 @@ EMOTIONS = {
     "hopeful":      ("light", "stick",  ["utsaha", "shraddha"],     "Things are turning. I want to keep it going."),
     "determined":   ("light", "stick",  ["sankalpa"],               "I'm ready to stick with it."),
     "inspired":     ("light", "stick",  ["utsaha"],                 "I want to do something with this feeling."),
+    "proud":        ("light", "stick",  ["tejas", "santosha"],      "I did something that matters to me."),
+    "happy":        ("light", "gita",   ["ananda", "santosha"],     "Life feels good right now."),
+    "relieved":     ("light", "faith",  ["prasada", "kritajnata"],  "Something heavy has finally lifted."),
     "grateful":     ("light", "faith",  ["kritajnata"],             "I want to hold on to this feeling."),
-    "peaceful":     ("light", "gita",   ["shanti"],                 "I'm calm, and I want to go deeper."),
+    "peaceful":     ("light", "gita",   ["shanti"],                 "I'm at ease, and I want to stay here."),
+    "devoted":      ("light", "faith",  ["sharanagati", "shraddha"], "I want to feel close to Krishna."),
     "curious":      ("light", "gita",   ["jijnasa"],                "I want to read the Gita."),
 }
 # When only the need is known (older apps send `feeling` and no word): the word the app shows for that need.
@@ -63,7 +67,8 @@ CHIP_STANCE = {"in_laws": ("wronged", 0.45), "inlaws": ("wronged", 0.45), "toxic
                "passed_over": ("wronged", 0.25), "not_promoted": ("wronged", 0.2), "side_project": ("aspiration", 0.5)}
 EMOTION_STANCE = {"angry": {"wronged": 0.3}, "hurt": {"wronged": 0.25}, "hopeful": {"aspiration": 0.5}, "determined": {"aspiration": 0.6},
                   "inspired": {"aspiration": 0.6}, "grateful": {"seeking": 0.45, "aspiration": 0.2}, "peaceful": {"seeking": 0.6},
-                  "curious": {"seeking": 0.7}}
+                  "curious": {"seeking": 0.7}, "proud": {"aspiration": 0.6}, "happy": {"seeking": 0.5, "aspiration": 0.2},
+                  "relieved": {"seeking": 0.5}, "devoted": {"seeking": 0.7}}
 
 
 # ── the no-consent experience: one cached line per feeling word x stage of life x stance ──

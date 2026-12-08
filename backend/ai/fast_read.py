@@ -26,7 +26,7 @@ STATES = frozenset("""vishada shoka moha bhaya chinta krodha kama lobha ahankara
 chanchalya pramada alasya glani dainya viraha nirveda manyu dharma_sankata shrama trishna shanti abhaya shraddha dhriti
 kshama karuna maitri santosha prasada utsaha viveka vairagya samatva tejas kritajnata sharanagati sankalpa ananda
 atma_jnana seva jijnasa""".split())
-LIGHT_WORDS = frozenset({"hopeful", "determined", "inspired", "grateful", "peaceful", "curious"})
+LIGHT_WORDS = frozenset({"hopeful", "determined", "inspired", "proud", "happy", "relieved", "grateful", "peaceful", "devoted", "curious"})
 # Flags (verse labels, 02_enrichment) a stance must never be opened with.
 STANCE_BLOCKS = {
     "wronged": ("counsels_endurance", "blames_self", "reproach", "invalidates_fear"),

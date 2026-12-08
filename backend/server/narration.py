@@ -70,6 +70,9 @@ class NarrationRequest(BaseModel):
     meaning: Optional[str] = Field(None, max_length=900)      # the day's "What it says", so audio and screen agree
     beat: Literal["hook", "diagnose", "steady", "act", "story"] = "hook"
     week: int = Field(1, ge=1, le=3)
+    # v2: the plan and day this Listen is for. A written plan's day plays its prebuilt script, whoever asks.
+    plan: Optional[str] = Field(None, max_length=80)
+    day: Optional[int] = Field(None, ge=1, le=7)
     # The person (same as /recommend/*): with these the script is written for them.
     understanding: Optional[Dict[str, Any]] = None
     age: Optional[AgeBand] = None
@@ -162,6 +165,13 @@ def _scripts_dir() -> Path:
 
 async def compose(req: NarrationRequest) -> tuple[List[tuple[str, str]], List[str]]:
     """The script as (kind, text) in spoken order, and flags. Cached per item, person and day words."""
+    try:  # a day of a plan written in full: its prebuilt script (v2/tools/prebuild_listen.py), so the MP3 is made once
+        from v2.api import prebuilt_script
+        pre = prebuilt_script(req.verse_id or req.story_id, req.for_you, req.plan, req.day)
+        if pre:
+            return pre, ["script:prebuilt"]
+    except Exception as e:
+        logger.info("prebuilt script lookup skipped: %s", type(e).__name__)
     rec = get_recommender()
     item, deva = _item(req, rec)
     shown = {"for_you": check_for_you(req.for_you, "none", item) if req.for_you else None,
@@ -197,9 +207,15 @@ async def compose(req: NarrationRequest) -> tuple[List[tuple[str, str]], List[st
 
 
 def clean_parts(parts: List[tuple[str, str]]) -> List[tuple[str, str]]:
-    """What is spoken (and shown, word for word): names plain, Devanagari kept, under the length cap."""
-    out, room = [], settings.narration_max_chars
+    """What is spoken (and shown, word for word): names plain, Devanagari kept, under the length cap. A verse too long
+    to recite (narration_recite_max_chars) is left out: the narration goes from the scene to the plain line."""
+    out, room, skipped = [], settings.narration_max_chars, False
     for k, t in parts:
+        if k == "sanskrit" and len(t) > settings.narration_recite_max_chars:
+            skipped = True
+            continue
+        if skipped and k == "line":  # "…he replied: In plain words: …" reads wrong with nothing recited between
+            t = re.sub(r"^\s*In plain words:\s*", "", t)
         t = t if k == "sanskrit" else _plain(t)
         if room <= 0:
             break
@@ -285,8 +301,77 @@ def _dir() -> Path:
 
 
 def _voices() -> str:
+    fx = (f"|echo{settings.echo_delay_ms}/{settings.echo_feedback}/{settings.echo_wet}"
+          if settings.narration_echo and _lame() else "")
     return (f"{settings.tts_model}|{settings.tts_speaker}|{settings.tts_pace}|{settings.tts_shloka_speaker}|"
-            f"{settings.tts_shloka_lang}|{settings.tts_shloka_pace}|{settings.tts_sample_rate}")
+            f"{settings.tts_shloka_lang}|{settings.tts_shloka_pace}|{settings.tts_sample_rate}{fx}")
+
+
+def _lame():
+    """The MP3 encoder (lameenc), or None: then no echo, and Sarvam's MP3 pieces are joined as they come."""
+    try:
+        import lameenc
+        return lameenc
+    except Exception:
+        return None
+
+
+def _pcm(wav: bytes) -> "np.ndarray":
+    """Sarvam's WAV pieces (16-bit mono, maybe several joined) as float samples."""
+    import io
+    import wave
+    import numpy as np
+    out, i = [], 0
+    while True:
+        j = wav.find(b"RIFF", i)
+        if j < 0:
+            break
+        k = wav.find(b"RIFF", j + 4)
+        with wave.open(io.BytesIO(wav[j:k if k > 0 else len(wav)])) as w:
+            if w.getframerate() != settings.tts_sample_rate or w.getnchannels() != 1 or w.getsampwidth() != 2:
+                raise ValueError(f"unexpected wav {w.getframerate()}Hz x{w.getnchannels()} {w.getsampwidth() * 8}bit")
+            out.append(np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32768.0)
+        if k < 0:
+            break
+        i = k
+    return np.concatenate(out) if out else np.zeros(0, np.float32)
+
+
+def echo(x: "np.ndarray", sr: int) -> "np.ndarray":
+    """The recitation's echo: two early reflections give it a room, then a feedback echo repeats the voice every
+    echo_delay_ms, each repeat echo_feedback as loud as the last, until it falls below -60 dB. The tail rings past the
+    last syllable. Peak kept where it was, so the verse is as loud as the voice around it."""
+    import numpy as np
+    d = max(1, int(sr * settings.echo_delay_ms / 1000))
+    g = settings.echo_feedback
+    repeats = int(np.ceil(np.log(1e-3) / np.log(g))) if 0 < g < 1 else 0
+    n = len(x) + d * (repeats + 1)
+    dry = np.zeros(n, np.float32)
+    dry[:len(x)] = x
+    room = dry.copy()
+    for ms, gain in ((23, 0.22), (41, 0.15)):
+        e = int(sr * ms / 1000)
+        room[e:] += gain * dry[:n - e]
+    wet = np.zeros(n, np.float32)
+    for start in range(d, n, d):  # wet[t] = room[t - d] + g * wet[t - d], one delay at a time
+        end = min(start + d, n)
+        wet[start:end] = room[start - d:end - d] + g * wet[start - d:end - d]
+    y = room + settings.echo_wet * wet
+    peak, before = float(np.max(np.abs(y)) or 1.0), float(np.max(np.abs(x)) or 1.0)
+    y *= before / peak
+    tail = np.nonzero(np.abs(y) > 1e-3)[0]
+    return y[: (tail[-1] + 1) if len(tail) else len(x)]
+
+
+def _mp3(x: "np.ndarray", sr: int) -> bytes:
+    import numpy as np
+    enc = _lame().Encoder()
+    enc.set_bit_rate(64)
+    enc.set_in_sample_rate(sr)
+    enc.set_channels(1)
+    enc.set_quality(2)
+    pcm = (np.clip(x, -1.0, 1.0) * 32767).astype("<i2").tobytes()
+    return bytes(enc.encode(pcm) + enc.flush())
 
 
 def _key(script: str, lang: str) -> str:
@@ -303,10 +388,11 @@ def _client():
     return _tts_client
 
 
-def synthesize(text: str, lang: str, speaker: Optional[str] = None, pace: Optional[float] = None) -> bytes:
+def synthesize(text: str, lang: str, speaker: Optional[str] = None, pace: Optional[float] = None,
+               codec: str = "mp3") -> bytes:
     r = _client().text_to_speech.convert(
         text=text, language_code=lang, speaker=speaker or settings.tts_speaker, model=settings.tts_model,
-        output_audio_codec="mp3", pace=pace or settings.tts_pace, speech_sample_rate=settings.tts_sample_rate,
+        output_audio_codec=codec, pace=pace or settings.tts_pace, speech_sample_rate=settings.tts_sample_rate,
         request_options={"timeout_in_seconds": int(settings.tts_timeout_s), "max_retries": 0})
     return b"".join(base64.b64decode(a) for a in (r.audios or []))
 
@@ -327,11 +413,22 @@ def _chunks(parts: List[tuple[str, str]], lang: str) -> List[tuple[str, str, str
 
 
 async def render(parts: List[tuple[str, str]], lang: str) -> bytes:
+    """The narration as one MP3. With the echo on (and lameenc there): every piece comes as WAV, the verse in its own
+    language gets the echo, and the whole is encoded once. Otherwise Sarvam's MP3 pieces, joined."""
     chunks = _chunks(parts, lang)
-    audios = await asyncio.gather(*(asyncio.to_thread(synthesize, t, l, sp, pc) for t, l, sp, pc in chunks))
+    fx = settings.narration_echo and _lame() is not None
+    codec = "wav" if fx else "mp3"
+    audios = await asyncio.gather(*(asyncio.to_thread(synthesize, t, l, sp, pc, codec) for t, l, sp, pc in chunks))
     if any(not a for a in audios):
         raise RuntimeError("empty audio")
-    return b"".join(audios)
+    if not fx:
+        return b"".join(audios)
+    import numpy as np
+    sr = settings.tts_sample_rate
+    pcm = [_pcm(a) for a in audios]
+    pcm = [echo(x, sr) if sp == settings.tts_shloka_speaker and l == settings.tts_shloka_lang else x
+           for x, (_, l, sp, _) in zip(pcm, chunks)]
+    return await asyncio.to_thread(_mp3, np.concatenate(pcm), sr)
 
 
 @router.post("/narration", response_model=NarrationResponse, tags=["narration"])

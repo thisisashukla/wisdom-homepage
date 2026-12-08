@@ -85,6 +85,16 @@ class Settings(BaseSettings):
     tts_shloka_lang: str = "hi-IN"
     tts_shloka_pace: float = 0.9
     tts_sample_rate: int = 24000          # every part at one rate, so the joined MP3 plays as one
+    # The verse in its own language, as in the YouTube videos: recited with an echo (server/narration.py echo()).
+    # A feedback echo (each repeat echo_feedback of the one before, echo_delay_ms apart) over two early reflections,
+    # mixed in at echo_wet. narration_echo False: the plain voice, and Sarvam's MP3 pieces joined as before.
+    narration_echo: bool = True
+    echo_delay_ms: int = 180
+    echo_feedback: float = 0.35
+    echo_wet: float = 0.55
+    # Longer than this (characters as spoken): the recitation is left out and the narration goes on to the plain line.
+    # About 15 seconds of recitation; it leaves out the Upanishads' prose passages and the longest padas and dohas.
+    narration_recite_max_chars: int = 200
     narration_script_timeout_s: float = 12.0
     tts_timeout_s: float = 20.0
     narration_max_chars: int = 3200

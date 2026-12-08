@@ -130,8 +130,12 @@ export const EMOTIONS: Emotion[] = [
   { id: 'hopeful', label: 'Hopeful', need: 'stick', tone: 'light', art: 'stick', line: 'Things are turning. I want to keep it going.', ask: { lead: 'Tell us what', accent: "you're hopeful about." } },
   { id: 'determined', label: 'Determined', need: 'stick', tone: 'light', art: 'stick', line: "I'm ready to stick with it.", ask: { lead: "Tell us what you're", accent: 'ready to stick with.' } },
   { id: 'inspired', label: 'Inspired', need: 'stick', tone: 'light', art: 'stick', line: 'I want to do something with this feeling.', ask: { lead: "Tell us what's", accent: 'inspiring you.' } },
+  { id: 'proud', label: 'Proud', need: 'stick', tone: 'light', art: 'stick', line: 'I did something that matters to me.', ask: { lead: 'Tell us what', accent: "you're proud of." } },
+  { id: 'happy', label: 'Happy', need: 'gita', tone: 'light', art: 'gita', line: 'Life feels good right now.', ask: { lead: "Tell us what's", accent: 'making you happy.' } },
+  { id: 'relieved', label: 'Relieved', need: 'faith', tone: 'light', art: 'gita', line: 'Something heavy has finally lifted.', ask: { lead: 'Tell us what', accent: 'has lifted.' } },
   { id: 'grateful', label: 'Grateful', need: 'faith', tone: 'light', art: 'stick', line: 'I want to hold on to this feeling.', ask: { lead: 'Tell us what', accent: "you're grateful for." } },
-  { id: 'peaceful', label: 'Peaceful', need: 'gita', tone: 'light', art: 'gita', line: "I'm calm, and I want to go deeper.", ask: { lead: "Tell us what's", accent: 'bringing you peace.' } },
+  { id: 'peaceful', label: 'Peaceful', need: 'gita', tone: 'light', art: 'gita', line: "I'm at ease, and I want to stay here.", ask: { lead: "Tell us what's", accent: 'bringing you peace.' } },
+  { id: 'devoted', label: 'Devoted', need: 'faith', tone: 'light', art: 'stick', line: 'I want to feel close to God.', ask: { lead: 'Tell us what', accent: 'brings you closer to God.' } },
   { id: 'curious', label: 'Curious', need: 'gita', tone: 'light', art: 'gita', line: 'I want to read the Gita.', ask: { lead: 'Tell us what brings', accent: 'you to the Gita.' } },
 ]
 export const emotionById = (id?: string | null) => EMOTIONS.find((e) => e.id === id)

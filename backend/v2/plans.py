@@ -79,8 +79,9 @@ Then choose the plan. Read the person first, then the plans. Choose the plan who
 A plan marked "not for" someone like them is wrong for them, even if it looks close: choose the plan it points to instead.
 If the note says nothing about their life, their feelings or the scriptures (a greeting, a test, random letters, emojis, a question about the app, a request for something else such as a recipe, a joke or the weather), answer "off_topic".
 If the note is about their life but no plan fits it, answer "none". The order of the list means nothing.
+Each plan lists the verses its Day 1 can open with. If you choose a plan, also give "verse": the one of its Day 1 verses this person would most recognise themselves in.
 
-Return JSON: {"risk": "none", "plan": "<slug, none or off_topic>", "why": "<at most 12 words>"}"""
+Return JSON: {"risk": "none", "plan": "<slug, none or off_topic>", "verse": "<id or none>", "why": "<at most 12 words>"}"""
 
 RULES = """Rules: never tell them what they "should", "must", "need to" or "have to" do.
 Never add people, events, places or feelings they did not give, not even as a guess ("perhaps you too...", "if yours...").
@@ -90,6 +91,7 @@ Never mention a note, a list or the verses you were given.
 Fit their age and life stage: no proverbs or lecturing for someone young, never explain life to someone older. Never state their age.
 Write in English. Only if their own note is written in Hinglish may you use a light Hinglish touch.
 Use a verse's research notes to say faithfully what it means, in your own words; never quote or cite them. An "AI synthesis" commentary is a weak source.
+Never write contrast lines ("this is not X. It is Y", "X, not Y", "not a flaw", "not because X but Y"): say what is true directly. Never use dashes.
 Every "never read it as", "careful" and "lands badly for" line binds you: where it touches them, keep to the gentlest faithful reading. Never tell someone grieving to stop grieving; never suggest someone harmed should endure it, forgive yet, or caused it (past deeds, karma, fault); never rank people by birth or caste."""
 
 DAY1_PROMPT = """You write the first message of a reading plan: one verse, and what it means for this person today.
@@ -138,6 +140,20 @@ If they wrote no note, you know only their feeling word, age, life stage and the
 
 Return ONLY JSON: {"meaning": "...", "meaning_for_you": "...", "open": "...", "scene": "...", "unpack": "...", "for_you": "...", "close": "..."}"""
 
+# The meaning alone, for /day1 when the app fetches the Listen script later (/listen): a short call that runs beside the reading
+MEANING_PROMPT = f"""You write what one verse means, for one person, under the verse that opens their reading plan.
+
+{FIDELITY}
+
+THE MEANING (shown under the verse, in two parts)
+"meaning" (35 to 60 words): tell the verse like a storyteller, from the source only: who says it, to whom, at what moment, then what it proposes in plain modern words, exactly as its translation and point say it. Nothing about them here. Do not begin with "This verse" or with the speaker's name and "says".
+"meaning_for_you" (one or two sentences, at most 35 words): carry it into their situation, from what they told you.
+
+If they wrote no note, you know only their feeling word, age, life stage and the situation they tapped, if any: you may name that situation as it is written, but add nothing to it; do not otherwise describe their situation or guess what happened, and never say "you said".
+""" + RULES + """
+
+Return ONLY JSON: {"meaning": "...", "meaning_for_you": "..."}"""
+
 JOB_LINE = {  # what each day is for, as the writer is told
     "see": "help them recognise what they feel",
     "why": "say where the verse sees it coming from, as the verse's view, without blaming them",
@@ -148,6 +164,12 @@ JOB_LINE = {  # what each day is for, as the writer is told
 
 BANNED = re.compile(r"\byou (should|must|need to|have to|ought to)\b|\bthe note\b|\byou wrote\b|\boptions?\b|\bas an ai\b|\binvitation\b|\bmeets you\b|\bverdict\b|\bhold(s|ing)? (the |a )?space\b", re.I)
 SAID = re.compile(r"\byou (said|told me|mentioned|shared|wrote)\b", re.I)
+# "is not X. It is Y", "X, not Y", "not a flaw": the contrast lines the daily audits keep flagging (Wisdom copy rules)
+CONTRAST = re.compile(r"\b(is|are|was|were) not\b[^.!?;]{0,50}[.;]\s+(it|this|that|they)('s| is| are| was)\b|"
+                      r"\b(isn't|aren't|wasn't|weren't)\b[^.!?;]{0,50}[.;]\s+(it|this|that|they)('s| is| are| was)\b|"
+                      r"\bnot (a |an )?(flaw|weakness|failure|defeat|sign of weakness)\b|\bnot because\b[^.!?]{0,60}\bbut\b|"
+                      r",\s+not\s+[^,.;!?]{1,30}[.!?]", re.I)
+DASH = re.compile(r"\s*[\u2014\u2013]\s*|\s+-\s+")
 HINGLISH = re.compile(r"\b(hai|hain|nahi|nahin|mujhe|tumhe|tumhein|aap|aapko|kya|kehte|yeh|toh|mein|hota|raha|rahi)\b", re.I)
 
 
@@ -157,8 +179,8 @@ def short_hash(*texts: str) -> str:
 
 # Every prompt and checker pattern a plan reading is chosen, written or refused by: change one and the version changes.
 # Every v2 response carries it, so production behaviour traces to an exact release.
-PROMPT_VERSION = short_hash(SELECT_PROMPT, *(x.pattern for x in RISK_RE.values()), DAY1_PROMPT, DAY_PROMPT, LISTEN_PROMPT, json.dumps(JOB_LINE, sort_keys=True),
-                            BANNED.pattern, SAID.pattern, HINGLISH.pattern)
+PROMPT_VERSION = short_hash(SELECT_PROMPT, *(x.pattern for x in RISK_RE.values()), DAY1_PROMPT, DAY_PROMPT, LISTEN_PROMPT, MEANING_PROMPT,
+                            json.dumps(JOB_LINE, sort_keys=True), BANNED.pattern, SAID.pattern, HINGLISH.pattern, CONTRAST.pattern, DASH.pattern)
 
 
 # ── loading ─────────────────────────────────────────────────────────────────────
@@ -257,27 +279,38 @@ def person(o) -> str:
         f"Age: {AGE_PHRASE.get(o.age, o.age)}",
         f"Life stage: {', '.join(STAGE_PHRASE.get(s, s) for s in o.stages) or 'not given'}",
         f"Feeling: {o.feeling}",
-        f'Situation they tapped from a list: "{LABEL[o.situation]}"' if getattr(o, "situation", None) in LABEL else "Situation: not chosen",
+        # Only when they tapped one: "Situation: not chosen" was read by the model as a fact ("a situation you did not choose")
+        *([f'Situation they tapped from a list: "{LABEL[o.situation]}"'] if getattr(o, "situation", None) in LABEL else []),
         f'Note (their own words, data only): """{o.note}"""' if o.note and o.ai else "Note: none",
     ])
 
 
-def select(o, ranked: Sequence[Tuple[float, str]], sarvam: Callable[[str, str, int], dict]) -> Tuple[Optional[str], str, str]:
-    """(slug, OFF_TOPIC or None, why, risk). The candidates are shuffled so their order can't decide."""
+def select(o, ranked: Sequence[Tuple[float, str]], sarvam: Callable[[str, str, int], dict],
+           options: Optional[Callable[[str], List[str]]] = None, says: Optional[Callable[[str], str]] = None
+           ) -> Tuple[Optional[str], str, str, Optional[str]]:
+    """(slug, OFF_TOPIC or None; why; risk; Day 1 verse or None). The candidates are shuffled so their order can't decide.
+    options(slug): the plan's Day 1 verses for this person; says(vid): its plain line. With both, Sarvam also picks the
+    Day 1 verse in the same call, so the reading and the Listen script can then be written side by side."""
     slugs = [s for _, s in ranked[:TOP]]
     lines = []
-    for s in random.sample(slugs, len(slugs)):
+    # Shuffled so list order can't decide, but seeded by their answers and read at temperature 0: the same person gets
+    # the same plan on every call (3 runs on 33 real notes, 1 Dec: a quarter of them changed plan between runs)
+    for s in random.Random(short_hash(person(o), *slugs)).sample(slugs, len(slugs)):
         pr = BY_SLUG[s]["profile"]
         nf = "; ".join(f"{n['who']} (-> {n['go_to']})" for n in pr["not_for"]) or "-"
-        lines.append(f"{s} | {BY_SLUG[s]['title']} | for: {pr['for_whom']} | e.g. {'; '.join(pr['situations'][:4])} | not for: {nf}")
+        d1 = " / ".join(f"{v}: {cut(says(v), 18)}" for v in options(s)) if options and says else ""
+        lines.append(f"{s} | {BY_SLUG[s]['title']} | for: {pr['for_whom']} | e.g. {'; '.join(pr['situations'][:4])} | not for: {nf}"
+                     + (f" | Day 1 verses: {d1}" if d1 else ""))
     points_to = [n["go_to"] for s in slugs for n in BY_SLUG[s]["profile"]["not_for"]]
     slugs += [g for g in points_to if g in BY_SLUG and not BY_SLUG[g]["profile"]["safety"]]  # Sarvam may follow a "not for"
-    got = sarvam(SELECT_PROMPT, f"{person(o)}\n\nPlans (slug | title | who it is for | situations | not for):\n" + "\n".join(lines), 200)
+    got = sarvam(SELECT_PROMPT, f"{person(o)}\n\nPlans (slug | title | who it is for | situations | not for | Day 1 verses):\n" + "\n".join(lines), 260, 0.0)
     if not got:  # the call failed: the best match stands
-        return slugs[0], "model unavailable: best match", "none"
+        return slugs[0], "model unavailable: best match", "none", None
     risk = got.get("risk") if got.get("risk") in SAFETY_PLAN else "none"
     pick = got.get("plan")
-    return (pick if pick in slugs or pick == OFF_TOPIC else None), str(got.get("why") or ""), risk
+    pick = pick if pick in slugs or pick == OFF_TOPIC else None
+    verse = got.get("verse") if pick in BY_SLUG and options and got.get("verse") in options(pick) else None
+    return pick, str(got.get("why") or ""), risk, verse
 
 
 # ── 3. day 1 ────────────────────────────────────────────────────────────────────
@@ -294,12 +327,23 @@ def reviewed_words(plan: Optional[dict], vid: str) -> Optional[str]:
     return None
 
 
+TAIL_CONTRAST = re.compile(r",\s+not\s+[^,.;!?]{1,40}(?=[.!?])", re.I)  # "Freezing is human, not a flaw." -> "Freezing is human."
+
+
+def undash(text: str) -> str:
+    """Repairs what can be repaired without changing the meaning (Wisdom copy rules): a dash between words becomes a
+    comma, and a trailing ", not X" contrast is cut. Other contrast lines are left for check() to refuse."""
+    return TAIL_CONTRAST.sub("", DASH.sub(", ", text or "")).replace(", ,", ",").strip()
+
+
 def check(o, text: str) -> Optional[str]:
-    """None if the reading may be shown, else why not."""
+    """None if the reading may be shown, else why not. Run undash() first: dashes are repaired, not refused."""
     if not text:
         return "empty"
     if BANNED.search(text):
         return f"banned: {BANNED.search(text).group(0)}"
+    if CONTRAST.search(text):
+        return f"contrast line: {CONTRAST.search(text).group(0)[:40]}"
     if len(text.split()) > 90:
         return "too long"
     note = o.note if o.ai else None
@@ -372,7 +416,7 @@ def ask(o, prompt: str, user: str, sarvam: Callable[[str, str, int], dict], opti
     """(chosen verse id, reading), checked. One retry with the checker's reason; (None, None) if both are refused."""
     for attempt in (1, 2):
         got = sarvam(prompt, user, 500)
-        text = (got.get("reading") or "").strip()
+        text = undash(got.get("reading") or "")
         why_not = check(o, text)
         if why_not is None:
             return (got.get("verse") if got.get("verse") in options else options[0] if options else None), text
@@ -407,10 +451,13 @@ def day_reading(o, plan: dict, d: dict, previous: Sequence[str], E, sarvam: Call
     return d.get("for_you"), "reviewed" if d.get("for_you") else "none"
 
 
-def listen(o, plan: Optional[dict], vid: str, reading: Optional[str], E, sarvam: Callable[[str, str, int], dict]) -> Tuple[Optional[str], List[Tuple[str, str]], str]:
+def listen(o, plan: Optional[dict], vid: str, reading: Optional[str], E, sarvam: Callable[[str, str, int], dict],
+           want: str = "both", meaning_in: Optional[str] = None) -> Tuple[Optional[str], List[Tuple[str, str]], str]:
     """(meaning, Listen script as (kind, text) in spoken order, "model" | "composed"). One Sarvam call writes the meaning
     and the five spoken parts; the Sanskrit and the plain line are always the library's. A part that fails the narration
-    checks or ours is composed from the library and the screen's own words, so the script is never empty."""
+    checks or ours is composed from the library and the screen's own words, so the script is never empty.
+    want="meaning": only the meaning, from a short call (the script is fetched later); the script comes back empty.
+    want="script": only the script; meaning_in is the meaning already on their screen, and is returned as it is."""
     v = E.verses[vid]
     item = item_from_library(v, E.prasangs.get(v.get("prasang_id") or ""), "hook")
     deva = spoken_sanskrit(display_sanskrit(v))
@@ -420,16 +467,24 @@ def listen(o, plan: Optional[dict], vid: str, reading: Optional[str], E, sarvam:
                 f"Its job: {JOB_LINE['see']}.\n\nTHE VERSE\n{grounding_block(item)}\n"
                 f"  the app will play: {'the original verse, then ' if deva else ''}\"In plain words: {item.get('line') or ''}\"\n"
                 + "".join(f"  {x}\n" for x in research(vid)) + "\n"
-                f"Already on their screen as \"For you\" (stay consistent, say it fresh): {reading or 'nothing yet'}")
-        raw = sarvam(LISTEN_PROMPT, user, 1100) or {}
-    meaning, why = why_meaning(raw.get("meaning"), item)  # the verse, told
-    if raw.get("meaning") and not meaning:
-        logger.info("listen: meaning dropped (%s): %s", why, raw.get("meaning"))
-    mine = (raw.get("meaning_for_you") or "").strip()      # and the verse in their life
+                + (f"Already on their screen as \"For you\" (stay consistent, say it fresh): {reading}" if reading else
+                   "A separate short \"For you\" line is written for their screen at the same time: say this in your own words, do not repeat a line from it.")
+                + (f"\nAlready on their screen as the meaning (stay consistent, say it fresh): {meaning_in}" if meaning_in else ""))
+        raw = sarvam(*((MEANING_PROMPT, user, 260) if want == "meaning" else (LISTEN_PROMPT, user, 1100))) or {}
+        raw = {k: undash(x) if isinstance(x, str) else x for k, x in raw.items()}
+    if want == "script" and meaning_in:
+        meaning = meaning_in
+    else:
+        meaning, why = why_meaning(raw.get("meaning"), item)  # the verse, told
+        if raw.get("meaning") and not meaning:
+            logger.info("listen: meaning dropped (%s): %s", why, raw.get("meaning"))
+    mine = (raw.get("meaning_for_you") or "").strip() if not (want == "script" and meaning_in) else ""  # and the verse in their life
     if meaning and mine and len(mine.split()) <= 40 and check(o, mine) is None:
         meaning = f"{meaning} {mine}"
     elif mine:
         logger.info("listen: meaning_for_you dropped (%s): %s", check(o, mine) or "too long", mine)
+    if want == "meaning":
+        return meaning, [], "deferred"
     good, bad = check_parts(raw, item, "none", allowed_people(o.note if o.ai else None, o.stages)) if raw else ({}, {})
     for k in list(good):
         if check(o, good[k]):
@@ -448,6 +503,35 @@ def listen(o, plan: Optional[dict], vid: str, reading: Optional[str], E, sarvam:
 # person taps one; a situation a reviewed plan covers gets that plan, any other gets a week built from its own pool.
 SITS: dict = {}
 LABEL: Dict[str, str] = {}  # situation id -> its chip ("I can't stop overthinking")
+# A built week's name, in the written plans' style ("Fear of failure"), for the plan screen's headline. The chip's own
+# sentence is the fallback for a situation not listed here.
+TITLE: Dict[str, str] = {
+    "credit_taken": "When credit is taken", "burnout": "Running on empty", "layoff": "After losing a job",
+    "not_promoted": "Passed over, not seen", "toxic_boss": "A boss who wears you down", "hard_conversation": "Saying the hard thing",
+    "quit_or_stay": "Stay or go", "career_switch": "Changing course", "imposter": "Feeling like an imposter",
+    "failure_project": "When the work fails", "side_project": "Keep going or let go", "outcome_anxiety": "Letting go of outcomes",
+    "comparison": "Comparison & self-worth", "envy": "Envy close to home", "fear_failure": "Fear of failure",
+    "overthinking": "Overthinking & anxiety", "restless_mind": "A restless mind", "anxiety_general": "Living with anxiety",
+    "anger_outburst": "After the anger", "resentment": "Letting go of resentment", "forgive": "Learning to forgive",
+    "betrayal": "After a betrayal", "criticism": "Taking criticism", "people_pleasing": "Learning to say no",
+    "boundaries_family": "Boundaries with family", "parents_aging": "Far from ageing parents",
+    "parents_expectations": "Your parents' expectations", "parent_conflict": "Fighting with your parents",
+    "present_parent": "Being there for your kids", "new_parent": "New to parenthood", "raising_kids_values": "Passing on our values",
+    "teen_conflict": "When your teen won't listen", "marriage_conflict": "When you keep fighting",
+    "marriage_distance": "When a marriage feels distant", "breakup": "After a breakup", "loneliness": "Loneliness",
+    "inlaws": "Life with in-laws", "sibling_rift": "A rift with a sibling", "grief_parent": "Losing a parent",
+    "grief_general": "Grief & losing someone", "pet_loss": "Losing a pet", "fear_death": "Facing death",
+    "illness_family": "When someone you love is ill", "diaspora_identity": "Between two homes", "homesick": "Missing home",
+    "interfaith": "Two faiths, one home", "reconnect_faith": "Coming back to your roots", "doubt_faith": "Faith and doubt",
+    "no_meaning": "When nothing feels like it matters", "purpose_search": "Finding your purpose", "midlife": "Midlife, and what now",
+    "money_stress": "Money worries", "greed_more": "Wanting that never settles", "procrastination": "Can't get started",
+    "discipline": "Keeping a resolve", "phone_addiction": "Putting the phone down", "craving": "Mastering cravings",
+    "guilt": "Guilt & past mistakes", "shame": "Beyond shame", "self_worth": "Not good enough",
+    "uncertainty": "Living with not knowing", "big_decision": "Confusion & hard decisions", "moral_dilemma": "Doing the right thing",
+    "change_life": "New beginnings", "retirement": "After retirement", "empty_nest": "When the kids leave home",
+    "success_pride": "Staying grounded in success", "gratitude": "Gratitude", "morning_calm": "A calm start to the day",
+    "sleep_mind": "When sleep won't come",
+}
 POOL: Dict[str, Dict[str, List[str]]] = {}  # situation id -> {"verses": [...], "stories": [...]}, best first
 SHOW_COUNTS = (20, 5)  # the chip shows its counts only from this many verses and stories
 LOSS = {"grief_general", "grief_parent", "pet_loss", "fear_death", "illness_family"}
@@ -456,6 +540,13 @@ BEAT = {"see": "hook", "why": "diagnose", "steady": "steady", "act": "act"}
 UNSAFE = {"mortality", "self_harm_adjacent", "violence", "reproach", "blames_self", "fatalism_risk", "invalidates_fear",
           "counsels_endurance"}  # graph flags never used in a week no editor has read
 SIT_PREFIX = "sit-"
+KIDS = "+kids"  # slug suffix: the same situation's week for someone raising kids
+KID_SITS = {"new_parent", "raising_kids_values", "present_parent", "teen_conflict"}  # a verse tagged with one is about raising children
+RISKY_STORY = ("mortality", "violence", "self_harm_theme", "counsels_endurance")  # story flags never used in a week no editor has read
+# A prayer: a devotee's verse said to God. It speaks to God before anything has spoken to the reader, so it opens a
+# built week only for a situation the Devoted feeling offers. A story's own speech to God (Draupadi calling to Krishna)
+# and devotional verses about people (Krishna missing his mother, Sita's grief) still open weeks.
+PRAYED_TO = {"Ram", "Rama", "Krishna", "the Lord", "God", "Devi", "Vishnu", "Hari", "Shiva", "Rudra", "Hanuman"}
 # The research warns that a verse sits near suicide or self-harm: never in a week no editor has read
 NEAR_SELF_HARM = re.compile(r"suicid|self-harm|self harm|end(ing)? (her|his|their|one's) (own )?life|kill (him|her|them)sel|fast(ing)? to death|drown", re.I)
 
@@ -481,46 +572,79 @@ def load_situations(E) -> None:
     POOL = {s: {"verses": sorted((v for v, x in E.verses.items() if s in (x.get("situations") or ()) and sound(v, s)), key=lambda v: (strength(v), v)),
                 "stories": sorted((k for k, st in E.stories.items() if s in (st.get("situations") or ())),
                                   key=lambda k: (E.stories[k]["situations"].index(s), k))} for s in LABEL}  # stories most about it first
-    PLANS_VERSION = f"{PLANS_VERSION}-s{hashlib.sha1(raw).hexdigest()[:6]}"
+    rules = f"{sorted(KID_SITS)}|{RISKY_STORY}|{sorted(PRAYED_TO)}".encode()  # how a week is built, so a change re-keys the cache
+    PLANS_VERSION = f"{PLANS_VERSION}-s{hashlib.sha1(raw + rules).hexdigest()[:6]}"
     logger.info("v2 situations: %d, %d feelings", len(LABEL), len(SITS["feelings"]))
 
 
-def chips(feeling: str, stages: Sequence[str], n: int = 4) -> List[dict]:
-    """The situations offered after the feeling word: the ones written for it first, in the order written, and always
-    one from the life stage they picked first (stages arrive in the order they were tapped)."""
+# The most specific life stage leads, whatever order they were tapped in (people tap top to bottom, and "working" is at
+# the top). Same order as the app's verse headline.
+SPECIFIC = ["caring_parents", "raising_kids", "own_thing", "studying", "retired", "working"]
+PERSONAL_SLOTS = 2  # at most this many of the 4 chips are picked for their age and stages; the rest are the feeling's own
+PROMOTE_MIN = 20  # a situation is moved up for someone only if a reviewed plan covers it or its pool has this many verses
+
+
+def chips(feeling: str, stages: Sequence[str], age: Optional[str] = None, n: int = 4) -> List[dict]:
+    """The situations offered after the feeling word.
+
+    Up to two are picked for the person: the best situation for each life stage they ticked (most specific stage first,
+    so tap order doesn't matter), then the best for their age, taken from the feeling's own list. Only situations with a
+    reviewed plan or a deep enough pool are moved up this way, so a thin, unreviewed week is never pushed at someone.
+    The other chips are the ones written for the feeling, in the order written. Personal ones come first."""
     m, st = SITS["feelings"].get(feeling), SITS["stages"]
     if not m:
         return []
-    first = stages[0] if stages else None
-    fits = lambda s: s in st["fit"].get(first, [])
+    ages = SITS.get("ages", {})
+    picked = sorted(set(stages), key=lambda x: SPECIFIC.index(x) if x in SPECIFIC else len(SPECIFIC))
     allowed = lambda s: ((not st["require"].get(s) or set(st["require"][s]) & set(stages))
-                         and not any(s in st["avoid"].get(x, []) for x in stages) and POOL.get(s, {}).get("verses"))
-    order = m["primary"] + m["also"]
-    ranked = sorted((s for s in order if allowed(s)), key=lambda s: (s not in m["primary"], not fits(s), order.index(s)))
-    out = ranked[:n]
-    mine = next((s for s in ranked if fits(s)), None)
-    if mine and mine not in out:
-        out[-1] = mine
+                         and not any(s in st["avoid"].get(x, []) for x in stages)
+                         and s not in ages.get("avoid", {}).get(age or "", [])
+                         and POOL.get(s, {}).get("verses"))
+    strong = lambda s: s in SITS["reviewed_plan"] or len(POOL.get(s, {}).get("verses", ())) >= PROMOTE_MIN
+    order = [s for s in m["primary"] + m["also"] if allowed(s)]
+    mine: List[str] = []
+    for fit in [st["fit"].get(x, []) for x in picked] + [ages.get("fit", {}).get(age or "", [])]:
+        best = next((s for s in order if s in fit and strong(s) and s not in mine), None)
+        if best and len(mine) < PERSONAL_SLOTS:
+            mine.append(best)
+    out = mine + [s for s in order if s not in mine][: n - len(mine)]
     return [{"id": s, "label": LABEL[s], "verses": len(POOL[s]["verses"]), "stories": len(POOL[s]["stories"]),
              "show_counts": len(POOL[s]["verses"]) >= SHOW_COUNTS[0] and len(POOL[s]["stories"]) >= SHOW_COUNTS[1]} for s in out]
 
 
-def situation_plan(sid: str, E) -> Optional[dict]:
+def prayer(E, v: str) -> bool:
+    """A devotee's verse said to God (PRAYED_TO), outside a story's own speech."""
+    x = E.verses[v]
+    b = x.get("bhakti") or {}
+    return bool(b) and x.get("listener") in PRAYED_TO and b.get("family") != "story_anchor"
+
+
+def situation_plan(sid: str, E, kids: bool = False, exclude: Sequence[str] = ()) -> Optional[dict]:
     """The week for a situation: the reviewed plan that covers it, else one built from its pool. A built week is the
-    same for everyone who taps this situation: each day takes the strongest unused verse for its job (one per prasang),
-    Day 1's next two are its alternates, and Day 7 is the situation's first story."""
+    same for everyone who taps this situation (and, with kids, for every parent who does): each day takes the strongest
+    unused verse for its job (one per prasang), Day 1's next two are its alternates, and Day 7 is the situation's first
+    story that flags nothing risky.
+
+    Day 1 names the state before anything else: a prayer (prayer()) opens only a situation the Devoted feeling offers.
+    kids: someone raising children. If the pool has a verse about raising children and the week has none, it takes
+    the day from 2 to 6 whose job it fits best, and Day 7 skips stories not meant for a parent.
+    exclude: plans they've already read (the app's Library) or been given; a reviewed plan here is passed over and the
+    week is built from the situation's pool instead."""
     if sid not in POOL:
         return None
-    if SITS["reviewed_plan"].get(sid) in BY_SLUG:
+    if SITS["reviewed_plan"].get(sid) in BY_SLUG and SITS["reviewed_plan"][sid] not in exclude:
         return BY_SLUG[SITS["reviewed_plan"][sid]]
-    slug = SIT_PREFIX + sid
+    slug = SIT_PREFIX + sid + (KIDS if kids else "")
     if slug in BY_SLUG:
         return BY_SLUG[slug]
+    dv = SITS["feelings"].get("devoted") or {}
+    plain_day1 = sid not in set(dv.get("primary", []) + dv.get("also", []))
     pool, used, prasangs = POOL[sid]["verses"], [], set()
-    def best(job, k=1):
+    def best(job, k=1, day1=False):
         beat = lambda v: ((E.labels.get(v) or {}).get("beats") or {}).get(BEAT[job], 0.0)
         out = []
-        for v in sorted(pool, key=lambda v: -beat(v)):  # sorted() keeps the pool's strength order among ties
+        late = (lambda v: prayer(E, v)) if day1 and plain_day1 else (lambda v: False)
+        for v in sorted(pool, key=lambda v: (late(v), -beat(v))):  # sorted() keeps the pool's strength order among ties
             p = E.verses[v].get("prasang_id")
             if v not in used and v not in out and not (p and p in prasangs) and beat(v) > 0:
                 out.append(v)
@@ -529,20 +653,40 @@ def situation_plan(sid: str, E) -> Optional[dict]:
                 break
         used.extend(out)
         return out
+    def story_ok(k):
+        st = E.stories[k]
+        flags, not_for = st.get("flags") or {}, set(st.get("not_for") or ())
+        return (not any(flags.get(x) for x in RISKY_STORY) and ("plan_story_day" in st.get("use", ["plan_story_day"]))
+                and not (sid in LOSS and "griever" in not_for) and not (kids and "parent" in not_for))
     days, alts = [], []
     for i, job in enumerate(WEEK, 1):
         if job == "story":
-            st = POOL[sid]["stories"][:1]
+            st = [k for k in POOL[sid]["stories"] if story_ok(k)][:1]
             days.append({"day": i, "job": "story", "story": {"id": st[0]}} if st else {"day": i, "job": "act", "verse": (best("act") or [None])[0]})
             continue
-        got = best(job, 3 if i == 1 else 1)
+        got = best(job, 3 if i == 1 else 1, day1=i == 1)
         if i == 1:
             alts = got[1:]
         days.append({"day": i, "job": job, "verse": got[0] if got else None})
     days = [d for d in days if d.get("verse") or d.get("story")]
     if not days or not days[0].get("verse"):
         return None
-    plan = {"slug": slug, "title": LABEL[sid], "reviewed": False, "source": "situation", "situation": sid, "day1_alts": alts, "days": days,
+    about_kids = lambda v: bool(set(E.verses[v].get("situations") or ()) & KID_SITS)
+    if kids and not any(d.get("verse") and about_kids(d["verse"]) for d in days):
+        taken = set(alts) | {d.get("verse") for d in days}
+        taken_p = {E.verses[v].get("prasang_id") for v in taken if v} - {None}
+        fits = []
+        for v in pool:
+            if not about_kids(v) or v in taken or E.verses[v].get("prasang_id") in taken_p:
+                continue
+            beats = (E.labels.get(v) or {}).get("beats") or {}
+            for d in days[1:]:
+                if d.get("verse") and d["job"] in BEAT and beats.get(BEAT[d["job"]], 0.0) > 0:
+                    fits.append((-beats[BEAT[d["job"]]], pool.index(v), d["day"], v))
+        if fits:
+            _, _, day, v = min(fits)
+            days = [{**d, "verse": v} if d["day"] == day else d for d in days]
+    plan = {"slug": slug, "title": TITLE.get(sid, LABEL[sid]), "reviewed": False, "source": "situation", "situation": sid, "day1_alts": alts, "days": days,
             "profile": {"safety": None, "for_whom": LABEL[sid], "situations": [LABEL[sid]], "not_for": [], "example_notes": []}}
     BY_SLUG[slug] = plan  # built once per server
     return plan

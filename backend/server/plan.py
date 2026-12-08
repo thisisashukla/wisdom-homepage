@@ -751,6 +751,35 @@ async def scene(verse_id: str) -> SceneOut:
     return SceneOut(verse_id=verse_id, **s)
 
 
+def _v2_story(sid: str) -> Optional[dict]:
+    """A v2 plan's own story (data/plan_v3/stories, ids like st.bg.*), shaped as a library prasang for the ask."""
+    if not sid or len(sid) > 80:
+        return None
+    try:
+        from ai import plan_v3 as V
+        E = V.engine()
+        c = V.story_card(E, sid, 1.0)
+        if c:
+            return {"id": c["id"], "title_en": c.get("title"), "characters": c.get("characters") or [],
+                    "summary": c.get("summary"), "lesson": c.get("lesson"), "story_hook": c.get("story_hook")}
+        # a plan's written story: v2/api.py story_out names it "<plan slug>.day<n>"
+        slug, sep, n = sid.rpartition(".day")
+        if not sep or not n.isdigit():
+            return None
+        from v2 import plans as PL
+        sit, _, variant = slug[len(PL.SIT_PREFIX):].partition("+") if slug.startswith(PL.SIT_PREFIX) else ("", "", "")
+        plan = PL.BY_SLUG.get(slug) or (PL.situation_plan(sit, E, kids=variant == "kids") if sit else None)
+        d = next((x for x in (plan or {}).get("days", []) if x.get("day") == int(n)), None)
+        st = (d or {}).get("story") or {}
+        if not st or st.get("id") or not (st.get("body") or st.get("title")):
+            return None
+        return {"id": sid, "title_en": st.get("title"), "characters": st.get("characters") or [],
+                "summary": st.get("body"), "lesson": st.get("lesson"), "story_hook": None}
+    except Exception:
+        logger.exception("v2 story lookup failed for ask")
+        return None
+
+
 ASK_REDIRECT = "That's a different question from this verse. Want tomorrow's verse to take it up?"
 ASK_RETUNE = "It sounds like the plan misread where you stand. Want the rest of your week re-written from there?"
 
@@ -780,7 +809,7 @@ async def ask(req: AskRequest) -> AskResponse:
         item = item_from_library(v, rec.prasangs.get(v.get("prasang_id") or ""), req.beat)
         candidates = support_candidates(rec, planner, v["id"])
     elif req.story_id:
-        p = rec.prasangs.get(req.story_id)
+        p = rec.prasangs.get(req.story_id) or _v2_story(req.story_id)
         if p is None:
             raise HTTPException(status_code=404, detail="Unknown story")
         item = item_from_library(None, p, "story")

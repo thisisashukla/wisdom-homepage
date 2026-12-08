@@ -18,8 +18,9 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 def client(tmp_path, monkeypatch):
     rec_mod.init_recommender(library_path=str(DATA / "taxonomy" / "wisdom_library.json"), cache_dir=str(DATA), embed=None)
     monkeypatch.setattr(settings, "narration_cache_dir", str(tmp_path))
+    monkeypatch.setattr(settings, "narration_echo", False)  # the echo path has its own tests below
     calls = []
-    def fake(text, lang, speaker=None, pace=None):
+    def fake(text, lang, speaker=None, pace=None, codec="mp3"):
         calls.append((text, lang, speaker))
         return b"ID3fake-mp3"
     monkeypatch.setattr(narration, "synthesize", fake)
@@ -112,3 +113,61 @@ def test_mp3_length_is_read_from_its_frames():
     piece = b"ID3\x04\x00\x00\x00\x00\x00\x00" + frame * 100
     assert narration.mp3_seconds(piece * 2) == round(200 * 576 / 24000, 2)
     assert narration.mp3_seconds(b"ID3fake-mp3") == 0
+
+
+# ── the recitation: echo, and long verses left out ───────────────────────────
+def _wav(seconds: float, sr: int) -> bytes:
+    import io
+    import wave
+    import numpy as np
+    t = np.arange(int(seconds * sr)) / sr
+    x = (0.5 * np.sin(2 * np.pi * 220 * t) * (t < seconds * 0.8)).astype(np.float32)  # tone, then silence
+    b = io.BytesIO()
+    with wave.open(b, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+    return b.getvalue()
+
+
+def test_echo_rings_after_the_verse_and_keeps_its_peak():
+    import numpy as np
+    sr = settings.tts_sample_rate
+    x = narration._pcm(_wav(1.0, sr))
+    y = narration.echo(x, sr)
+    assert len(y) > len(x)                                      # the tail rings past the last syllable
+    assert abs(float(np.max(np.abs(y))) - float(np.max(np.abs(x)))) < 1e-3
+    gap = slice(int(0.85 * sr), int(1.0 * sr))                  # silence in the dry take
+    assert float(np.max(np.abs(x[gap]))) < 1e-4 and float(np.max(np.abs(y[gap]))) > 0.02
+
+
+def test_render_echoes_only_the_recitation(monkeypatch):
+    import asyncio
+    pytest.importorskip("lameenc")
+    monkeypatch.setattr(settings, "narration_echo", True)
+    sr = settings.tts_sample_rate
+    codecs, echoed = [], []
+    def fake(text, lang, speaker=None, pace=None, codec="mp3"):
+        codecs.append(codec)
+        return _wav(0.5, sr)
+    real_echo = narration.echo
+    monkeypatch.setattr(narration, "synthesize", fake)
+    monkeypatch.setattr(narration, "echo", lambda x, r: (echoed.append(len(x)), real_echo(x, r))[1])
+    audio = asyncio.run(narration.render([("scene", "He said:"), ("sanskrit", "धर्मक्षेत्रे कुरुक्षेत्रे।"), ("line", "In plain words: on the field.")], "en-IN"))
+    assert codecs == ["wav", "wav", "wav"] and len(echoed) == 1
+    assert audio[:3] != b"RIFF" and narration.mp3_seconds(audio) > 1.5   # one MP3, longer than the three dry pieces
+
+
+def test_a_verse_too_long_to_recite_is_left_out(monkeypatch):
+    monkeypatch.setattr(settings, "narration_recite_max_chars", 20)
+    out = narration.clean_parts([("scene", "He replied:"), ("sanskrit", "क" * 30), ("line", "In plain words: go home.")])
+    assert [k for k, _ in out] == ["scene", "line"] and out[1][1] == "go home."
+    keep = narration.clean_parts([("scene", "He replied:"), ("sanskrit", "क" * 10), ("line", "In plain words: go home.")])
+    assert [k for k, _ in keep] == ["scene", "sanskrit", "line"] and keep[2][1].startswith("In plain words")
+
+
+def test_without_the_encoder_the_mp3_pieces_are_joined(monkeypatch):
+    import asyncio
+    monkeypatch.setattr(narration, "_lame", lambda: None)
+    monkeypatch.setattr(narration, "synthesize", lambda t, l, sp=None, pc=None, codec="mp3": b"ID3" + codec.encode())
+    audio = asyncio.run(narration.render([("scene", "a"), ("sanskrit", "क")], "en-IN"))
+    assert audio == b"ID3mp3ID3mp3"

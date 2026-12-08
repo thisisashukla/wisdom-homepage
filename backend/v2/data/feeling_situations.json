@@ -13,12 +13,16 @@
     "hurt":         {"primary": ["betrayal", "breakup", "credit_taken", "not_promoted", "criticism", "sibling_rift"], "also": ["self_worth", "envy", "marriage_conflict", "parent_conflict", "forgive", "resentment", "inlaws"]},
     "angry":        {"primary": ["anger_outburst", "resentment", "toxic_boss", "credit_taken", "marriage_conflict", "teen_conflict"], "also": ["parent_conflict", "sibling_rift", "inlaws", "forgive", "betrayal"]},
     "guilty":       {"primary": ["guilt", "shame", "present_parent", "parents_aging"], "also": ["anger_outburst", "craving", "phone_addiction", "parents_expectations", "moral_dilemma"]},
-    "grateful":     {"primary": ["gratitude", "morning_calm", "success_pride"], "also": ["reconnect_faith", "raising_kids_values"]},
-    "peaceful":     {"primary": ["morning_calm", "gratitude", "reconnect_faith"], "also": ["raising_kids_values", "retirement"]},
+    "grateful":     {"primary": ["gratitude", "morning_calm", "success_pride"], "also": ["reconnect_faith", "raising_kids_values", "purpose_search", "greed_more"]},
+    "peaceful":     {"primary": ["morning_calm", "gratitude", "reconnect_faith"], "also": ["raising_kids_values", "retirement", "discipline", "purpose_search"]},
     "hopeful":      {"primary": ["change_life", "career_switch", "side_project", "reconnect_faith"], "also": ["new_parent", "purpose_search", "discipline"]},
     "determined":   {"primary": ["discipline", "procrastination", "side_project", "craving"], "also": ["phone_addiction", "career_switch", "fear_failure"]},
     "inspired":     {"primary": ["side_project", "success_pride", "purpose_search", "raising_kids_values"], "also": ["career_switch", "reconnect_faith"]},
-    "curious":      {"primary": ["reconnect_faith", "doubt_faith", "purpose_search", "fear_death"], "also": ["interfaith", "diaspora_identity", "raising_kids_values"]}
+    "curious":      {"primary": ["reconnect_faith", "raising_kids_values", "doubt_faith", "purpose_search"], "also": ["diaspora_identity", "interfaith", "fear_death"]},
+    "happy":        {"primary": ["gratitude", "morning_calm", "success_pride", "reconnect_faith"], "also": ["raising_kids_values", "greed_more", "discipline", "purpose_search"]},
+    "devoted":      {"primary": ["reconnect_faith", "raising_kids_values", "morning_calm"], "also": ["doubt_faith", "interfaith", "diaspora_identity"]},
+    "relieved":     {"primary": ["gratitude", "morning_calm", "change_life", "reconnect_faith"], "also": ["discipline", "sleep_mind", "purpose_search", "retirement"]},
+    "proud":        {"primary": ["success_pride", "gratitude", "comparison", "discipline"], "also": ["greed_more", "side_project", "raising_kids_values", "morning_calm", "reconnect_faith"]}
   },
   "stages": {
     "fit": {
@@ -29,12 +33,31 @@
       "caring_parents": ["parents_aging", "parent_conflict", "parents_expectations", "illness_family", "inlaws"],
       "retired": ["retirement", "empty_nest", "fear_death", "no_meaning", "reconnect_faith"]
     },
-    "require": {"present_parent": ["raising_kids"], "new_parent": ["raising_kids"], "teen_conflict": ["raising_kids"], "raising_kids_values": ["raising_kids"], "retirement": ["retired"]},
+    "require": {
+      "present_parent": ["raising_kids"],
+      "new_parent": ["raising_kids"],
+      "teen_conflict": ["raising_kids"],
+      "raising_kids_values": ["raising_kids"],
+      "retirement": ["retired"]
+    },
     "avoid": {"retired": ["layoff", "not_promoted", "credit_taken", "toxic_boss", "imposter", "career_switch", "quit_or_stay"]}
   },
+  "ages": {
+    "fit": {
+      "u25": ["fear_failure", "outcome_anxiety", "comparison", "parents_expectations", "parent_conflict", "purpose_search", "procrastination", "phone_addiction", "discipline", "breakup", "self_worth", "imposter", "uncertainty", "loneliness"],
+      "25_34": ["career_switch", "quit_or_stay", "comparison", "imposter", "breakup", "money_stress", "burnout", "marriage_conflict", "new_parent", "homesick", "big_decision", "purpose_search", "diaspora_identity"],
+      "35_44": ["burnout", "money_stress", "present_parent", "marriage_conflict", "marriage_distance", "parents_aging", "inlaws", "career_switch", "not_promoted", "toxic_boss", "raising_kids_values"],
+      "45_54": ["midlife", "parents_aging", "illness_family", "teen_conflict", "empty_nest", "marriage_distance", "burnout", "no_meaning", "grief_parent"],
+      "55p": ["retirement", "empty_nest", "fear_death", "illness_family", "grief_general", "grief_parent", "no_meaning", "reconnect_faith", "loneliness"]
+    },
+    "avoid": {"u25": ["empty_nest", "midlife", "retirement"], "25_34": ["empty_nest", "midlife", "retirement"], "55p": ["new_parent"]}
+  },
   "reviewed_plan": {
-    "overthinking": "overthinking", "fear_failure": "fear-of-failure", "big_decision": "decision-making", "anger_outburst": "anger",
-    "comparison": "comparison", "grief_general": "grief", "grief_parent": "grief", "loneliness": "loneliness", "guilt": "guilt",
-    "gratitude": "gratitude", "reconnect_faith": "devotion", "change_life": "new-beginnings", "success_pride": "success"
+    "overthinking": "overthinking", "fear_failure": "fear-of-failure", "big_decision": "decision-making",
+    "anger_outburst": "anger", "comparison": "comparison", "grief_general": "grief", "grief_parent": "grief",
+    "loneliness": "loneliness", "guilt": "guilt", "gratitude": "gratitude", "reconnect_faith": "how-to-read-the-gita",
+    "change_life": "new-beginnings", "success_pride": "success", "raising_kids_values": "passing-on-our-values",
+    "outcome_anxiety": "fear-of-failure", "uncertainty": "overthinking", "sleep_mind": "overthinking",
+    "restless_mind": "overthinking", "anxiety_general": "overthinking"
   }
 }
