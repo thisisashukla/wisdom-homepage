@@ -92,6 +92,11 @@ class Settings(BaseSettings):
     echo_delay_ms: int = 180
     echo_feedback: float = 0.35
     echo_wet: float = 0.55
+    # App 3.0.2+ (listen_v 2): an audible but lighter echo on every recitation (Sanskrit, and Awadhi or Braj dohas and chaupais alike):
+    # a slightly shorter delay, a quicker fade and a little less of it in the mix than the 3.0.1 echo.
+    echo_v2_delay_ms: int = 170
+    echo_v2_feedback: float = 0.32
+    echo_v2_wet: float = 0.45
     # Longer than this (characters as spoken): the recitation is left out and the narration goes on to the plain line.
     # About 15 seconds of recitation; it leaves out the Upanishads' prose passages and the longest padas and dohas.
     narration_recite_max_chars: int = 200

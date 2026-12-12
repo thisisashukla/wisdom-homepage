@@ -116,6 +116,35 @@ You may link to an earlier day in a few words when it helps the week read as one
 
 Return JSON: {"reading": "<text>"}"""
 
+# App 3.0.2 (/day with thread=true): every day stays tied to their situation and picks up from yesterday's verse. Older
+# apps keep DAY_PROMPT exactly as it is.
+DAY_PROMPT_THREAD = """You write one day's message in a reading plan this person is following: what today's verse or story means for them.
+
+Write "reading": 2 or 3 sentences, at most 65 words in all (count them), spoken to them ("you"):
+1. Begin from today's verse or story: say plainly what it says, and who says it if that helps. Connect it to yesterday's verse or story (given below as Yesterday) in a short clause of at most 12 words: how today answers, deepens or turns it. Say nothing yesterday's does not say, and never retell it.
+2. Show how it speaks to them, from what they told you when they started. Their situation is the anchor of every day of the week: the reading stays tied to it, through the facts of their note when there is one, said in fresh words (never copy a sentence of the note back, and do not repeat the moment you used on an earlier day). If they wrote no note, you know only their feeling word, age, life stage and the situation they tapped, if any: you may name that situation as it is written, but add nothing to it; do not otherwise describe their situation, do not say "you said" or "you told me", and do not guess what happened.
+3. Do today's job in the plan, given below. Never blame them: if someone wronged them, never trace their pain or anger to their own desire, attachment or fault.
+Never summarise the week.
+""" + RULES + """
+
+Return JSON: {"reading": "<text>"}"""
+
+
+def yesterday_of(E, iid: Optional[str]) -> str:
+    """Yesterday's verse or story for the writer: who said it, its line, what it teaches."""
+    if not iid:
+        return ""
+    v = E.verses.get(iid)
+    if v:
+        who = f"{v.get('speaker')} to {v.get('listener')}" if v.get("speaker") and v.get("listener") else v.get("speaker")
+        rows = [f"reference: {v.get('display_ref') or v.get('ref_label') or iid}", f"said by: {who}" if who else "",
+                f"its line: {v.get('line')}", f"what it teaches: {(CONTEXT.get(iid) or {}).get('core_teaching') or v.get('reflection') or ''}"]
+    else:  # a story day: the library story, or the story card's own episode (the app sends the card's id)
+        st, p = E.stories.get(iid) or {}, E.prasangs.get(iid) or {}
+        title, teaching = st.get("title") or p.get("title_en"), st.get("teaching") or p.get("lesson")
+        rows = [f"story: {title}", f"what it teaches: {teaching or ''}"] if title else []
+    return "\n".join(f"  {r}" for r in rows if r and not r.endswith(": "))
+
 DOUBLE_HANDOVER = re.compile(r"(?<=[.!?])\s+[^.!?:]*:\s+(?=[^.!?:]*:\s*$)")  # "...and says: And Krishna replied:"
 
 # How the Listen script is built (open, scene, then the verse from the library, then unpack, for_you, close): the same
@@ -160,7 +189,16 @@ JOB_LINE = {  # what each day is for, as the writer is told
     "steady": "give them ground to stand on",
     "act": "offer one small thing they could try today (\"you could...\"), never an order",
     "story": "say what the story shows and how it speaks to them; do not retell it",
+    # the user's own week has two stories (journey_week): one in the middle that mirrors where they are, one that closes it
+    "story_mirror": "say where this person in the story stood, at the moment shown, and how it speaks to where they are now; "
+                    "do not retell it and do not tell how it ended, that comes later in their week",
+    "story_turn": "say what this person in the story did and how it turned, and how it speaks to them after this week; do not retell it",
 }
+
+
+def job_line(d: dict) -> str:
+    """What the writer is told the day is for; a story day by its role in the week."""
+    return JOB_LINE.get(f"story_{d.get('story_role')}") or JOB_LINE[d["job"]]
 
 BANNED = re.compile(r"\byou (should|must|need to|have to|ought to)\b|\bthe note\b|\byou wrote\b|\boptions?\b|\bas an ai\b|\binvitation\b|\bmeets you\b|\bverdict\b|\bhold(s|ing)? (the |a )?space\b", re.I)
 SAID = re.compile(r"\byou (said|told me|mentioned|shared|wrote)\b", re.I)
@@ -336,7 +374,7 @@ def undash(text: str) -> str:
     return TAIL_CONTRAST.sub("", DASH.sub(", ", text or "")).replace(", ,", ",").strip()
 
 
-def check(o, text: str) -> Optional[str]:
+def check(o, text: str, chips: bool = False) -> Optional[str]:
     """None if the reading may be shown, else why not. Run undash() first: dashes are repaired, not refused."""
     if not text:
         return "empty"
@@ -351,7 +389,8 @@ def check(o, text: str) -> Optional[str]:
         return "claims they said something, with no note"
     if len(HINGLISH.findall(text)) >= 3 and len(HINGLISH.findall(note or "")) < 2:
         return "Hinglish for an English note"
-    who = invented_person(text, allowed_people(note, o.stages), yours_only=True)  # the verse's own people may be named
+    # chips (DAY_PROMPT_THREAD): people the tapped situation brings in are theirs too ("in-laws" for in-laws)
+    who = invented_person(text, allowed_people(note, o.stages, [getattr(o, "situation", None)] if chips else ()), yours_only=True)
     return f"invented person: {who}" if who else None
 
 
@@ -400,24 +439,30 @@ def describe(E, plan: Optional[dict], v: str, editors: bool = True, deep: bool =
     return "\n".join(f"  {p}" for p in [p for p in parts if p and "None" not in p] + research(v, deep))
 
 
-def describe_story(E, st: dict) -> str:
-    """A plan's story day: written into the plan (web plans) or one of the library's stories (by id)."""
+def describe_story(E, st: dict, role: Optional[str] = None) -> str:
+    """A plan's story day: written into the plan (web plans) or one of the library's stories (by id).
+    role "mirror" (the middle of the user's week): only where they stood, so the reading stays with the moment."""
     if st.get("id"):
         r = E.stories.get(st["id"]) or {}
-        parts = [f"story: {r.get('title')} ({r.get('source_ref')})", f"the moment: {r.get('the_moment')}",
-                 f"what they did: {r.get('what_they_did')}", f"the turn: {r.get('the_turn')}", f"outcome: {r.get('outcome')}",
-                 f"teaching: {r.get('teaching')}", f"careful: {r.get('whole_arc_note')}"]
+        if role == "mirror":
+            parts = [f"story: {r.get('title')} ({r.get('source_ref')})", f"the moment: {r.get('the_moment')}",
+                     f"their dilemma: {r.get('dilemma')}", f"careful: {r.get('whole_arc_note')}"]
+        else:
+            parts = [f"story: {r.get('title')} ({r.get('source_ref')})", f"the moment: {r.get('the_moment')}",
+                     f"what they did: {r.get('what_they_did')}", f"the turn: {r.get('the_turn')}", f"outcome: {r.get('outcome')}",
+                     f"teaching: {r.get('teaching')}", f"careful: {r.get('whole_arc_note')}"]
     else:
         parts = [f"story: {st.get('title')} ({st.get('source')})", f"the story: {st.get('body')}", f"lesson: {st.get('lesson')}"]
     return "\n".join(f"  {p}" for p in parts if "None" not in p)
 
 
-def ask(o, prompt: str, user: str, sarvam: Callable[[str, str, int], dict], options: Sequence[str] = ()) -> Tuple[Optional[str], Optional[str]]:
+def ask(o, prompt: str, user: str, sarvam: Callable[[str, str, int], dict], options: Sequence[str] = (),
+        chips: bool = False) -> Tuple[Optional[str], Optional[str]]:
     """(chosen verse id, reading), checked. One retry with the checker's reason; (None, None) if both are refused."""
     for attempt in (1, 2):
         got = sarvam(prompt, user, 500)
         text = undash(got.get("reading") or "")
-        why_not = check(o, text)
+        why_not = check(o, text, chips)
         if why_not is None:
             return (got.get("verse") if got.get("verse") in options else options[0] if options else None), text
         logger.info("reading refused (%s), attempt %d", why_not, attempt)
@@ -435,17 +480,22 @@ def day1(o, plan: Optional[dict], options: List[str], E, sarvam: Callable[[str, 
     return options[0], words, "reviewed" if words else "none"
 
 
-def day_reading(o, plan: dict, d: dict, previous: Sequence[str], E, sarvam: Callable[[str, str, int], dict]) -> Tuple[Optional[str], str]:
-    """(reading, where it came from) for days 2-7: the day's own verse or story, read for this person after the days before it."""
+def day_reading(o, plan: dict, d: dict, previous: Sequence[str], E, sarvam: Callable[[str, str, int], dict],
+                thread: bool = False) -> Tuple[Optional[str], str]:
+    """(reading, where it came from) for days 2-7: the day's own verse or story, read for this person after the days before it.
+    thread (app 3.0.2): anchored to their situation and picking up from yesterday's verse (DAY_PROMPT_THREAD)."""
     earlier = [f"  Day {i}: {E.verses[v].get('display_ref') or E.verses[v].get('ref_label')}: {E.verses[v].get('line')}"
                for i, v in enumerate(previous, 1) if v in E.verses]
-    today = describe(E, plan, d["verse"], bool(o.note and o.ai)) if d.get("verse") else describe_story(E, d["story"])
+    today = describe(E, plan, d["verse"], bool(o.note and o.ai)) if d.get("verse") else describe_story(E, d["story"], d.get("story_role"))
     src = next((x for x in plan["days"] if d.get("verse") and x.get("verse") == d["verse"]), d)  # the day this verse was chosen for
     why = "".join(f"\n  {k}: {t}" for k, t in [("why this verse today", src.get("why_today"))] + [("careful", c) for c in src.get("cautions", [])] if t)
     user = (f"{person(o)}\n\n{plan_line(o, plan)}" + (f"\nThe week: {plan['arc']}" if plan.get("arc") else "") +
             "\n\nEarlier days:\n" + ("\n".join(earlier) or "  none") +
-            f"\n\nToday, Day {d['day']}: {d.get('heading') or ''}\nToday's job: {JOB_LINE[d['job']]}{why}\n{today}")
-    _, text = ask(o, DAY_PROMPT, user, sarvam)
+            f"\n\nToday, Day {d['day']}: {d.get('heading') or ''}\nToday's job: {job_line(d)}{why}\n{today}")
+    y = yesterday_of(E, previous[-1]) if thread and previous else ""
+    if y:
+        user = user.replace("\n\nToday, Day", f"\n\nYesterday (Day {d['day'] - 1}), the thread today picks up:\n{y}\n\nToday, Day", 1)
+    _, text = ask(o, DAY_PROMPT_THREAD if thread else DAY_PROMPT, user, sarvam, chips=thread)
     if text:
         return text, "model"
     return d.get("for_you"), "reviewed" if d.get("for_you") else "none"
@@ -572,7 +622,7 @@ def load_situations(E) -> None:
     POOL = {s: {"verses": sorted((v for v, x in E.verses.items() if s in (x.get("situations") or ()) and sound(v, s)), key=lambda v: (strength(v), v)),
                 "stories": sorted((k for k, st in E.stories.items() if s in (st.get("situations") or ())),
                                   key=lambda k: (E.stories[k]["situations"].index(s), k))} for s in LABEL}  # stories most about it first
-    rules = f"{sorted(KID_SITS)}|{RISKY_STORY}|{sorted(PRAYED_TO)}".encode()  # how a week is built, so a change re-keys the cache
+    rules = f"{sorted(KID_SITS)}|{RISKY_STORY}|{sorted(PRAYED_TO)}|{JOURNEY_WEEK}|{TURN_FROM}".encode()  # how a week is built, so a change re-keys the cache
     PLANS_VERSION = f"{PLANS_VERSION}-s{hashlib.sha1(raw + rules).hexdigest()[:6]}"
     logger.info("v2 situations: %d, %d feelings", len(LABEL), len(SITS["feelings"]))
 
@@ -619,6 +669,17 @@ def prayer(E, v: str) -> bool:
     return bool(b) and x.get("listener") in PRAYED_TO and b.get("family") != "story_anchor"
 
 
+def story_usable(E, k: str, sid: Optional[str], kids: bool = False) -> bool:
+    """A library story a week no editor has read may use: nothing risky flagged, meant for a plan's story day, and not
+    one its notes keep from someone grieving (in a loss situation) or from a parent."""
+    st = E.stories.get(k)
+    if not st:
+        return False
+    flags, not_for = st.get("flags") or {}, set(st.get("not_for") or ())
+    return (not any(flags.get(x) for x in RISKY_STORY) and ("plan_story_day" in st.get("use", ["plan_story_day"]))
+            and not (sid in LOSS and "griever" in not_for) and not (kids and "parent" in not_for))
+
+
 def situation_plan(sid: str, E, kids: bool = False, exclude: Sequence[str] = ()) -> Optional[dict]:
     """The week for a situation: the reviewed plan that covers it, else one built from its pool. A built week is the
     same for everyone who taps this situation (and, with kids, for every parent who does): each day takes the strongest
@@ -653,11 +714,7 @@ def situation_plan(sid: str, E, kids: bool = False, exclude: Sequence[str] = ())
                 break
         used.extend(out)
         return out
-    def story_ok(k):
-        st = E.stories[k]
-        flags, not_for = st.get("flags") or {}, set(st.get("not_for") or ())
-        return (not any(flags.get(x) for x in RISKY_STORY) and ("plan_story_day" in st.get("use", ["plan_story_day"]))
-                and not (sid in LOSS and "griever" in not_for) and not (kids and "parent" in not_for))
+    story_ok = lambda k: story_usable(E, k, sid, kids)
     days, alts = [], []
     for i, job in enumerate(WEEK, 1):
         if job == "story":
@@ -690,3 +747,100 @@ def situation_plan(sid: str, E, kids: bool = False, exclude: Sequence[str] = ())
             "profile": {"safety": None, "for_whom": LABEL[sid], "situations": [LABEL[sid]], "not_for": [], "example_notes": []}}
     BY_SLUG[slug] = plan  # built once per server
     return plan
+
+
+# ── the user's own week ─────────────────────────────────────────────────────────────────────────────────────────
+# The plan onboarding gives someone (and every plan after it) runs: Day 1 names what they feel, Day 2 what's underneath,
+# Day 3 a story of someone who stood where they stand, Days 4 to 6 understanding and action, Day 7 a story of how
+# someone came through. The Library's prebuilt plans keep their own days: /library serves them as written; only /day1
+# and /day reshape a plan with journey_week().
+JOURNEY_WEEK = ["see", "why", "story", "steady", "steady", "act", "story"]  # alt: see why story steady act act story
+JOURNEY: Dict[Tuple[str, bool], dict] = {}
+TURN_FROM = 6  # the closing story is the strongest of the situation's first few usable stories
+
+
+def plan_situation(plan: dict, E) -> Optional[str]:
+    """The situation whose stories a plan draws on: its own, the one a reviewed plan is written for, else the first
+    situation of the story it already closes with."""
+    if plan.get("situation") in POOL:
+        return plan["situation"]
+    sid = next((s for s, slug in sorted(SITS.get("reviewed_plan", {}).items()) if slug == plan["slug"] and s in POOL), None)
+    if sid:
+        return sid
+    own = next((d["story"] for d in plan["days"] if d.get("story")), None) or {}
+    sid = next((s for s in (E.stories.get(own.get("id")) or {}).get("situations") or () if s in POOL), None)
+    if sid:
+        return sid
+    # else the situation most of its verses are tagged with
+    votes: Dict[str, int] = {}
+    for d in plan["days"]:
+        for s in ((getattr(E, "verses", {}) or {}).get(d.get("verse")) or {}).get("situations") or ():
+            if s in POOL:
+                votes[s] = votes.get(s, 0) + 1
+    return max(sorted(votes), key=lambda s: votes[s]) if votes else None
+
+
+def journey_week(plan: dict, E, kids: bool = False) -> dict:
+    """The plan reshaped into the user's week (JOURNEY_WEEK). The same for everyone given this plan (and, with kids,
+    for every parent), so /day rebuilds exactly what /day1 showed.
+
+    Two stories from the plan's situation, each from a different person: Day 3's "mirror" (most about the situation,
+    told up to its moment) and Day 7's "turn" (the plan's own closing story if it was written with one, else the
+    strongest of the situation's first few). The verse days keep their reviewed words, in the plan's order: the first
+    "see", the first "why", then two "steady" and one "act". A situation with one usable story gets a verse on Day 3.
+    Written plans with their own audio (authored) and safety plans are served as written."""
+    if plan.get("source") == "authored" or (plan.get("profile") or {}).get("safety"):
+        return plan
+    key = (plan["slug"], kids)
+    if key in JOURNEY:
+        return JOURNEY[key]
+    sid = plan_situation(plan, E)
+    # a story told around one of the week's own verses would only repeat it: its prasang is passed over
+    week_prasangs = {((getattr(E, "verses", {}) or {}).get(d.get("verse")) or {}).get("prasang_id") for d in plan["days"]} - {None}
+    pool = [k for k in POOL.get(sid, {}).get("stories", []) if story_usable(E, k, sid, kids)
+            and E.stories[k].get("library_prasang_id") not in week_prasangs] if sid else []
+    own_day = next((d for d in reversed(plan["days"]) if d.get("story")), None) if plan.get("source") != "situation" else None
+    person_of = lambda st: ((E.stories.get(st.get("id")) or {}).get("protagonist") or st.get("title") or st.get("id") or "").lower()
+    if own_day:
+        turn = own_day["story"]
+    elif pool:
+        k = min(pool[:TURN_FROM], key=lambda k: (-(E.stories[k].get("strength") or 0), pool.index(k)))
+        turn = {"id": k}
+    else:
+        turn = None
+    mirror = next(({"id": k} for k in pool if turn is None or (k != turn.get("id") and person_of({"id": k}) != person_of(turn))), None)
+    if turn is None and mirror is not None:
+        turn, mirror = mirror, None
+    verses = [d for d in plan["days"] if d.get("verse") and not d.get("story")]
+    used: List[int] = []
+    def take(job: str) -> Optional[dict]:
+        i = next((i for i, d in enumerate(verses) if i not in used and d["job"] == job), None)
+        if i is None:  # no verse written for that job: the next unused one, in the plan's order
+            i = next((i for i in range(len(verses)) if i not in used), None)
+        if i is None:
+            return None
+        used.append(i)
+        return verses[i]
+    days = []
+    stories = [i for i, j in enumerate(JOURNEY_WEEK) if j == "story"]
+    for i, job in enumerate(JOURNEY_WEEK):
+        if job == "story":
+            role = "turn" if i == stories[-1] else "mirror"
+            st = turn if role == "turn" else mirror
+            if st:
+                base = own_day if role == "turn" and own_day else {}
+                days.append({**{k: v for k, v in base.items() if k not in ("verse", "day")}, "job": "story", "story_role": role, "story": st})
+            else:
+                d = take("steady")
+                if d:
+                    days.append(dict(d))
+            continue
+        d = take(job)
+        if d:
+            days.append(dict(d))
+    days = [{**d, "day": n} for n, d in enumerate(days, 1)]
+    if not days or days[0].get("story"):
+        return plan
+    week = {**plan, "days": days, "arc": None, "week": "journey"}  # the arc was written for the plan's own order
+    JOURNEY[key] = week
+    return week

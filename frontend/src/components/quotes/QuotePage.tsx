@@ -15,6 +15,7 @@ import {
   absUrl,
   audioMap,
   cardImageUrl,
+  getBioLines,
   CARD_SIZE,
   getFakes,
   getHookFeelings,
@@ -40,6 +41,7 @@ import NextStep from './NextStep'
 import LineBar from './LineBar'
 import FakeQuotes from './FakeQuotes'
 import KeepScope from './KeepScope'
+import BioMaker from './BioMaker'
 import HubTop from './HubTop'
 import { hubLinesFrom } from './hubLines'
 import { MoreBody, hasMore } from './QuoteMore'
@@ -255,6 +257,19 @@ export default function QuotePage({ config }: { config: QuotePageConfig }) {
           lang={locale}
           below={<MomentChips chips={chips} locale={locale} />}
         />
+
+        {config.bioMaker && (
+          <Section id="bio-maker" width="narrow" spacing="tight" track="Bio Maker">
+            <BioMaker
+              heading={config.bioMaker.heading}
+              sub={config.bioMaker.sub}
+              moods={config.bioMaker.moods}
+              lines={getBioLines(locale)}
+              locale={locale}
+              pageKey={config.key}
+            />
+          </Section>
+        )}
 
         {sections.map((sec, si) => (
           <Fragment key={sec.key}>

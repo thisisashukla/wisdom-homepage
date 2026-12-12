@@ -17,7 +17,8 @@ import hookJson from '@/content/quotes/hook.json'
 import { getVerseAudio } from '@/lib/gita'
 import { verseAudioUrl } from '@/lib/gitaUrls'
 import { QUOTE_PAGES } from '@/content/quotes/pages'
-import type { FakeQuote, HookFeeling, MomentId, Quote, QuotePageConfig } from './quotes-shared'
+import { shortSource, sourceLine, verseHref } from './quotes-shared'
+import type { BioLine, FakeQuote, HookFeeling, Locale, MomentId, Quote, QuotePageConfig } from './quotes-shared'
 
 export * from './quotes-shared'
 
@@ -65,6 +66,25 @@ export const quotesByMoment = (moment: MomentId): Quote[] =>
   allQuotes()
     .filter((q) => Array.isArray(q.moments) && q.moments.includes(moment))
     .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+
+/**
+ * Lines for the bio maker: every bio-safe line short enough to leave room in a 150 character bio,
+ * most searched first, in one language.
+ */
+export const getBioLines = (locale: Locale): BioLine[] =>
+  allQuotes()
+    .filter((q) => q.bioSafe && q.sanskritLine.length <= 90)
+    .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+    .map((q) => ({
+      id: q.id,
+      sa: q.sanskritLine,
+      iast: q.iast ?? '',
+      meaning: q.meaning[locale],
+      src: shortSource(q, locale),
+      from: sourceLine(q, locale),
+      href: verseHref(q, locale),
+      moments: q.moments ?? [],
+    }))
 
 export const getFakes = (): FakeQuote[] => asArray<FakeQuote>(fakesJson, 'fakes.json')
 

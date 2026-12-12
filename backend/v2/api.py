@@ -359,7 +359,8 @@ class PlanDayOut(BaseModel):
     job: str  # see | why | steady | act | story
     heading: Optional[str] = None
     verse: Optional[str] = None  # library verse id
-    story: Optional[str] = None  # the story's title, on Day 7
+    story: Optional[str] = None  # the story's title, on a story day
+    story_role: Optional[str] = None  # mirror (Day 3: someone who stood where they stand) | turn (Day 7: how they came through)
 
 
 class PlanOut(BaseModel):
@@ -413,7 +414,7 @@ def plan_out(p: dict, day1_verse: Optional[str] = None) -> PlanOut:
         return st.get("title") or (E.stories.get(st.get("id")) or E.G.N.get(st.get("id")) or {}).get("title")
     return PlanOut(slug=p["slug"], title=p["title"], reviewed=p["reviewed"],
                    days=[PlanDayOut(day=d["day"], job=d["job"], heading=d.get("heading"), verse=(day1_verse if d["day"] == 1 and day1_verse else d.get("verse")),
-                                    story=story_title(d) if d.get("story") else None) for d in p["days"]])
+                                    story=story_title(d) if d.get("story") else None, story_role=d.get("story_role")) for d in p["days"]])
 
 
 # The same answers get the same Day 1 (and come back at once): kept in memory and in Supabase hook_cache under a "v2:" key.
@@ -583,6 +584,8 @@ async def _day1(o: Day1Request, t0: float) -> Tuple[Day1Response, Optional[str]]
         slug, chosen_by, none_fits, picked = PL.SAFETY_PLAN[risk], "risk", False, None
 
     plan = PL.BY_SLUG.get(slug) or (sit_plan if sit_plan is not None and slug == sit_plan["slug"] else None)
+    if plan is not None:  # their own week: Day 3 and Day 7 are stories (the Library keeps the plan as written)
+        plan = PL.journey_week(plan, E, kids="raising_kids" in o.stages)
     if plan is not None:
         options = options_for(plan)
     else:  # Sarvam found no plan that fits: the graph walk chooses the verses (its own Sarvam ranking puts the best first)
@@ -728,6 +731,7 @@ class DayRequest(Onboarding):
     plan: str  # the slug /day1 returned
     day: int = Field(ge=2, le=7)
     previous: List[str] = Field(default_factory=list, max_length=6)  # verse ids shown on the days before, Day 1 first
+    thread: bool = False  # app 3.0.2: the reading stays tied to their situation and picks up from yesterday's verse (plans.DAY_PROMPT_THREAD)
 
 
 class DayResponse(Versioned):
@@ -735,7 +739,8 @@ class DayResponse(Versioned):
     job: str  # see | why | steady | act | story
     heading: Optional[str] = None
     verse: Optional[RecommendedVerse] = None
-    story: Optional[StoryCard] = None  # on the story day
+    story: Optional[StoryCard] = None  # on a story day
+    story_role: Optional[str] = None  # mirror | turn, on the user's own week
     reading: Optional[str] = None  # what it means for them today
     reading_source: str = "none"  # model | reviewed | none
     today: Optional[str] = None  # the plan's reviewed "one thing for today" (web plans only)
@@ -773,6 +778,8 @@ async def _day(r: "DayRequest") -> "DayResponse":
     sit, _, variant = r.plan[len(PL.SIT_PREFIX):].partition("+") if r.plan.startswith(PL.SIT_PREFIX) else ("", "", "")
     # a "sit-" slug is always the week built from the situation's pool (Day 1 got it because the reviewed plan was read)
     plan = PL.BY_SLUG.get(r.plan) or (PL.situation_plan(sit, E, kids=variant == "kids", exclude=[PL.SITS["reviewed_plan"].get(sit)]) if sit else None)
+    if plan is not None:  # the same week /day1 gave them
+        plan = PL.journey_week(plan, E, kids="raising_kids" in r.stages)
     d = next((x for x in plan["days"] if x["day"] == r.day), None) if plan else None
     if d is None:
         raise HTTPException(404, f"no day {r.day} in plan {r.plan!r}")
@@ -787,14 +794,14 @@ async def _day(r: "DayRequest") -> "DayResponse":
         r = r.model_copy(update={"note": None})
     authored = plan.get("source") == "authored"
     if r.ai and risk == "none" and not authored:
-        reading, source = await asyncio.to_thread(PL.day_reading, r, plan, d, r.previous, E, sarvam)
+        reading, source = await asyncio.to_thread(PL.day_reading, r, plan, d, r.previous, E, sarvam, r.thread)
     else:  # no consent, or someone at risk: never written by a model
         reading, source = d.get("for_you"), "reviewed" if d.get("for_you") else "none"
     logger.info("day %d plan=%s verse=%s reading=%s", r.day, r.plan, d.get("verse") or (d.get("story") or {}).get("id"), source)
     return DayResponse(
         day=d["day"], job=d["job"], heading=d.get("heading"),
         verse=V.verse_card(E, rec, d["verse"], JOB_BEAT[d["job"]], 1.0, []) if d.get("verse") else None,
-        story=story_out(plan, d),
+        story=story_out(plan, d), story_role=d.get("story_role"),
         reading=reading, reading_source=source, today=d.get("today"), safety=safety(risk),
         meaning=d.get("meaning") if authored else None,
         script=[ScriptPart(kind=k, text=x) for k, x in d.get("script", [])] if authored else [],

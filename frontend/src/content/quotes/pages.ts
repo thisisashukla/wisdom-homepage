@@ -933,9 +933,9 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
     locale: 'en',
     pageName: 'Quotes: Insta Bio EN',
     title: 'Sanskrit Shlok for Instagram Bio: 30 Short Lines That Fit | Wisdom',
-    description: '30 Sanskrit shloks for your Instagram bio, each under 150 characters, with meaning and source. Calm, strength, devotion and karma lines.',
+    description: 'Make your Sanskrit Instagram bio in seconds: pick a mood, add your name, copy. Or choose from 30 short shloks under 150 characters, each with meaning and source.',
     h1: 'Sanskrit Shlok for Instagram Bio',
-    promise: 'Short lines that fit in your bio, each with its meaning and where it comes from. Copy the one that sounds like you.',
+    promise: 'Make a bio that sounds like you, or pick from short lines that fit. Each one carries its meaning and where it comes from.',
     breadcrumb: [
       { label: 'Wisdom', href: '/' },
       { label: 'Blog', href: '/blogs' },
@@ -1001,6 +1001,18 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
         ],
       },
     ],
+    bioMaker: {
+      heading: 'Make a bio that sounds like you',
+      sub: 'Pick how you want to come across, add a word about yourself, and copy it straight into Instagram.',
+      moods: [
+        { id: 'strong', label: 'Strong', moments: ['self', 'hard-times', 'positive-life'] },
+        { id: 'calm', label: 'Calm', moments: ['peace'] },
+        { id: 'devoted', label: 'Devoted', moments: ['devotion', 'trust'] },
+        { id: 'driven', label: 'Driven', moments: ['karma'] },
+        { id: 'principled', label: 'Principled', moments: ['character'] },
+        { id: 'learning', label: 'Always learning', moments: ['students', 'wisdom'] },
+      ],
+    },
     hook: {
       question: 'Which line is yours today?',
       feelingIds: ['worried', 'hurt', 'cant-decide', 'lost', 'starting-again'],
@@ -1008,6 +1020,7 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
     showFakes: false,
     dailyLine: { heading: 'One Krishna line every morning', sub: 'A single verse and what it means, there when you wake up.' },
     faq: [
+      { q: 'How do I make a Sanskrit bio for Instagram?', a: 'Use the bio maker at the top of this page. Pick a mood, choose Devanagari or Roman letters, keep or drop the meaning and source, add your name or city, then tap Copy bio and paste it under Edit profile in Instagram. It shows the character count so you stay inside 150.' },
       { q: 'Can I use a Sanskrit shlok in my Instagram bio?', a: 'Yes. Instagram bios allow 150 characters and show Devanagari. Every line on this page fits, and a short phrase like योगः कर्मसु कौशलम् from Gita 2.50 leaves room for your name or a link.' },
       { q: 'What is a good Sanskrit line for a bio?', a: 'Short, complete lines work best: सत्यमेव जयते (Mundaka Upanishad 3.1.6, truth alone wins), अहं ब्रह्मास्मि (Brihadaranyaka Upanishad 1.4.10, I am Brahman), or योगः कर्मसु कौशलम् from Gita 2.50 (yoga is skill in action).' },
       { q: 'Should I add the meaning or the source?', a: 'If you have room, add the source, like "Gita 2.50". It lets anyone check the line, and it answers the first question people ask.' },
@@ -1039,6 +1052,6 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
         ],
       },
     ],
-    updated: '2026-10-30',
+    updated: '2026-12-12',
   },
 ]

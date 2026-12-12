@@ -75,6 +75,13 @@ export const EVENTS = {
   QuoteAudioPlayed: 'Quote Audio Played',
   MomentChipClicked: 'Moment Chip Clicked',
   LineBarClicked: 'Line Bar Clicked',
+  // Bio maker (components/quotes/BioMaker): mood chip, symbol, meaning/source/script switches
+  // ({ option, to }), "Another line", and the copied bio ({ item_id, mood, chars, script, ... }).
+  BioMoodSelected: 'Bio Mood Selected',
+  BioAccentSelected: 'Bio Accent Selected',
+  BioOptionToggled: 'Bio Option Toggled',
+  BioAnotherClicked: 'Bio Another Clicked',
+  BioCopied: 'Bio Copied',
   WordMeaningClicked: 'Word Meaning Clicked',
   SourceDrawerOpened: 'Source Drawer Opened',
   FactCheckViewed: 'Fact Check Viewed',

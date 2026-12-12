@@ -151,7 +151,7 @@ def test_render_echoes_only_the_recitation(monkeypatch):
         return _wav(0.5, sr)
     real_echo = narration.echo
     monkeypatch.setattr(narration, "synthesize", fake)
-    monkeypatch.setattr(narration, "echo", lambda x, r: (echoed.append(len(x)), real_echo(x, r))[1])
+    monkeypatch.setattr(narration, "echo", lambda x, r, *a: (echoed.append(len(x)), real_echo(x, r, *a))[1])
     audio = asyncio.run(narration.render([("scene", "He said:"), ("sanskrit", "धर्मक्षेत्रे कुरुक्षेत्रे।"), ("line", "In plain words: on the field.")], "en-IN"))
     assert codecs == ["wav", "wav", "wav"] and len(echoed) == 1
     assert audio[:3] != b"RIFF" and narration.mp3_seconds(audio) > 1.5   # one MP3, longer than the three dry pieces

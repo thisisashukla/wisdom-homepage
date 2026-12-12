@@ -70,6 +70,27 @@ export type HookFeeling = {
 
 export type QuoteSection = { moment: MomentId; heading: string; intro?: string; quoteIds: string[] }
 
+/** A mood on the bio maker: a chip label and the moments its lines come from. */
+export type BioMood = { id: string; label: string; moments: MomentId[] }
+
+/** One bio-safe line for the bio maker, in one language (built on the server by getBioLines). */
+export type BioLine = {
+  id: string
+  sa: string
+  iast: string
+  meaning: string
+  /** Short source for the bio itself: "Gita 2.50" */
+  src: string
+  /** Full source line: "Krishna to Arjuna · Bhagavad Gita 2.50" */
+  from: string
+  /** Verse page, null for non-Gita lines */
+  href: string | null
+  moments: MomentId[]
+}
+
+/** Optional bio maker at the top of a quote page. */
+export type BioMakerConfig = { heading: string; sub: string; moods: BioMood[] }
+
 export type QuotePageConfig = {
   key: string
   path: string
@@ -90,6 +111,8 @@ export type QuotePageConfig = {
   faq: { q: string; a: string }[]
   related: { href: string; label: string }[]
   extraSections?: { heading: string; paragraphs: string[] }[]
+  /** Renders the bio maker under the hero (Instagram bio pages). */
+  bioMaker?: BioMakerConfig
   updated: string
 }
 
@@ -131,6 +154,11 @@ export function verseHref(quote: Quote, locale: Locale = 'en'): string | null {
 export function sourceLine(quote: Quote, locale: Locale): string {
   const sp = quote.speaker?.[locale]
   return sp ? `${sp} · ${quote.sourceName[locale]}` : quote.sourceName[locale]
+}
+
+/** Source short enough for a bio: "Bhagavad Gita 2.50" -> "Gita 2.50". */
+export function shortSource(quote: Quote, locale: Locale): string {
+  return quote.sourceName[locale].replace(/^Bhagavad Gita/, 'Gita').replace(/^श्रीमद्भगवद्गीता|^भगवद्गीता|^भगवद् गीता|^भगवद गीता/u, 'गीता')
 }
 
 /** Name of the work without the verse number: "Bhagavad Gita 2.47" -> "Bhagavad Gita". */

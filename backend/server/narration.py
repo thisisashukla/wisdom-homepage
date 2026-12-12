@@ -40,11 +40,11 @@ import re
 import time
 import unicodedata
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional
+from typing import Annotated, Any, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse, RedirectResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from ai.depth import person_key
 from ai.narration_script import spoken_sanskrit, write_script
@@ -81,6 +81,15 @@ class NarrationRequest(BaseModel):
     journey: Optional[JourneyIn] = None
     lang: Literal["en-IN"] = "en-IN"
     ai: bool = True                       # False: no LLM, nothing about the person (ai/consent.py)
+    # App 3.0.2 and later send listen_v 2 with the v2 answers: the script is then written by v2/listen.py (hook in the
+    # first fifteen seconds, a preview of tomorrow at the end) and the recitation gets the lighter echo. Older apps send
+    # none of these and are served exactly as before.
+    listen_v: int = Field(1, ge=1, le=9)
+    feeling: Optional[str] = Field(None, max_length=40)      # the word kept on the feeling screen
+    situation: Optional[str] = Field(None, max_length=60)    # the situation chip they tapped (/api/v2/chips)
+    note: Optional[str] = Field(None, max_length=1000)       # their own words, only with AI consent
+    # verse or story ids shown on the days before this one, Day 1 first (as /api/v2/day takes them): today picks up from the last
+    previous: List[Annotated[str, StringConstraints(max_length=80)]] = Field(default_factory=list, max_length=13)
 
 
 SegmentKind = Literal["open", "scene", "sanskrit", "line", "unpack", "for_you", "close",
@@ -164,7 +173,112 @@ def _scripts_dir() -> Path:
 
 
 async def compose(req: NarrationRequest) -> tuple[List[tuple[str, str]], List[str]]:
-    """The script as (kind, text) in spoken order, and flags. Cached per item, person and day words."""
+    """The script as (kind, text) in spoken order, and flags. listen_v 2 (app 3.0.2+): v2/listen.py's scripts, and when
+    those can't be written (no consent, a note at risk) today's script with the verse's plain line moved to the front.
+    Older apps: exactly today's script."""
+    if req.listen_v >= 2:
+        try:
+            got = await compose_v2(req)
+            if got is not None:
+                return got
+        except Exception as e:
+            logger.warning("listen v2 script skipped: %s", type(e).__name__)
+        from v2.listen import hook_first
+        try:
+            parts, flags = await compose_v1(req)
+        except HTTPException as e:  # a verse only the v2 library holds: the plain composed script from it
+            if e.status_code != 404:
+                raise
+            item, deva = _item_v2(req)
+            shown = {"for_you": check_for_you(req.for_you, "none", item) if req.for_you else None,
+                     "meaning": check_meaning(req.meaning, item) if req.meaning and item.get("kind") != "story" else None}
+            parts, flags = await write_script(None, None, item, shown, deva, 0)
+        return hook_first(parts), flags + ["listen_v2:fallback"]
+    return await compose_v1(req)
+
+
+async def compose_v2(req: NarrationRequest) -> Optional[tuple[List[tuple[str, str]], List[str]]]:
+    """App 3.0.2+: the onboarding (Day 1) or Day N script written for this person from their v2 answers. None when it
+    should not be written for them: no consent, no answers, or a note that shows risk (they get the plain script)."""
+    if not (req.ai and req.age and req.feeling):
+        return None
+    from ai.understanding import check_note
+    from ai import plan_v3 as V
+    from v2 import plans as PL
+    from v2 import listen as L
+    if req.note and V.higher_risk(V.det_risk(req.note), PL.risk_backstop(req.note)) != "none":
+        return None
+    if req.note and check_note(req.note).signal == "junk":  # as /api/v2/day1: a note that says nothing about them is set aside
+        req = req.model_copy(update={"note": None})
+    o = L.person_from(req)
+    plan = await asyncio.to_thread(L.week_of, req.plan, o.stages)
+    if plan is not None and plan["profile"].get("safety"):  # a safety plan is never written by a model
+        return None
+    item, deva = _item_v2(req)
+    shown = {"for_you": check_for_you(req.for_you, "none", item) if req.for_you else None,
+             "meaning": check_meaning(req.meaning, item) if req.meaning and item.get("kind") != "story" else None}
+    day1 = req.day == 1 or (req.day is None and req.beat == "hook" and req.week == 1)
+    skey = hashlib.sha1(f"listen_v2|{L.PROMPT_VERSION}|{item['id']}|{item['beat']}|{req.plan}|{req.day}|{day1}|{L.person_key(o)}|"
+                        f"{shown['meaning']}|{shown['for_you']}|{bool(deva)}|{','.join(req.previous)}".encode()).hexdigest()[:24]
+    path = _scripts_dir() / f"{skey}.json"
+    if path.exists():
+        try:
+            d = json.loads(path.read_text())
+            return [(k, t) for k, t in d["parts"]], d.get("flags", []) + ["script:cached"]
+        except Exception:
+            pass
+    parts, flags = await asyncio.to_thread(L.write, o, item, shown, deva, day1, plan, req.day, req.previous or None)
+    if not any(f.startswith("script:written:0/") for f in flags):  # a model that gave nothing is asked again next time
+        try:
+            tmp = path.with_suffix(".part")
+            tmp.write_text(json.dumps({"parts": parts, "flags": flags}, ensure_ascii=False))
+            tmp.replace(path)
+        except Exception as e:
+            logger.info("narration script cache write skipped: %s", type(e).__name__)
+    return parts, flags
+
+
+def _item_v2(req: NarrationRequest) -> tuple[dict, Optional[str]]:
+    """The item from the narration library, else from the v2 engine's: a v2 plan can give Day 1 a verse the narration
+    library does not hold (16 of the 40 story days, 44 verses), and before listen_v 2 such a Listen answered 404."""
+    try:
+        return _item(req, get_recommender())
+    except HTTPException as e:
+        if e.status_code != 404:
+            raise
+    from v2 import api as A
+    if req.story_id:  # a v2 story day (Meera, Sur, Tulsi...): the story and its key verse, as prebuild_listen tells it
+        st = A.E.stories.get(req.story_id) if A.E is not None else None
+        if st is None:  # a story written into the plan itself (card id "<plan>.day<n>"): its own text, nothing to recite
+            from v2 import listen as L
+            plan = L.week_of(req.plan, list(req.stages or []))
+            d = next((x for x in (plan or {}).get("days", []) if x["day"] == req.day), None)
+            own = (d or {}).get("story") or {}
+            if not own or own.get("id") or req.story_id != f"{(plan or {}).get('slug')}.day{req.day}":
+                raise HTTPException(status_code=404, detail="Unknown story")
+            it = item_from_library(None, {"id": req.story_id, "title_en": own.get("title"), "summary": own.get("body"),
+                                          "lesson": own.get("lesson")}, "story")
+            if own.get("source"):
+                it["source"] = own["source"]   # "Valmiki Ramayana, Ayodhya Kanda": the text may be named
+            return it, None
+        card = A.V.story_card(A.E, req.story_id, 1.0) or {}
+        p = A.E.prasangs.get(card.get("id") or "") or {
+            "id": req.story_id, "title_en": card.get("title") or st.get("title"), "summary": card.get("summary") or st.get("the_moment"),
+            "lesson": card.get("lesson") or st.get("teaching"), "characters": card.get("characters") or []}
+        item = item_from_library(None, p, "story")
+        kv = next(iter(st.get("key_verses") or []), None)
+        if kv:
+            item["line"], item["ref"] = kv.get("gist"), kv.get("ref")
+        return item, spoken_sanskrit(kv.get("sanskrit")) if kv else None
+    v = A.E.verses.get(req.verse_id) if A.E is not None and req.verse_id else None
+    if v is None:
+        raise HTTPException(status_code=404, detail="Unknown verse")
+    item = item_from_library(v, A.E.prasangs.get(v.get("prasang_id") or ""), req.beat if req.beat != "story" else "hook")
+    return item, spoken_sanskrit(display_sanskrit(v))
+
+
+async def compose_v1(req: NarrationRequest) -> tuple[List[tuple[str, str]], List[str]]:
+    """The script as apps before 3.0.2 get it: prebuilt for a written plan, else written from the v1 reading, else composed."""
     try:  # a day of a plan written in full: its prebuilt script (v2/tools/prebuild_listen.py), so the MP3 is made once
         from v2.api import prebuilt_script
         pre = prebuilt_script(req.verse_id or req.story_id, req.for_you, req.plan, req.day)
@@ -300,9 +414,19 @@ def _dir() -> Path:
     return d
 
 
-def _voices() -> str:
-    fx = (f"|echo{settings.echo_delay_ms}/{settings.echo_feedback}/{settings.echo_wet}"
-          if settings.narration_echo and _lame() else "")
+def echo_profile(listen_v: int = 1) -> tuple:
+    """(delay ms, feedback, wet, early reflections) for the recitation. listen_v 2 (app 3.0.2+): a slight echo, a room
+    and a short tail under the voice. Older apps keep the fuller echo they have always had."""
+    if listen_v >= 2:
+        return (settings.echo_v2_delay_ms, settings.echo_v2_feedback, settings.echo_v2_wet, ((23, 0.18), (41, 0.11)))
+    return (settings.echo_delay_ms, settings.echo_feedback, settings.echo_wet, ((23, 0.22), (41, 0.15)))
+
+
+def _voices(listen_v: int = 1) -> str:
+    fx = ""
+    if settings.narration_echo and _lame():
+        d, g, w, _ = echo_profile(listen_v)
+        fx = f"|echo{d}/{g}/{w}" + ("|v2" if listen_v >= 2 else "")
     return (f"{settings.tts_model}|{settings.tts_speaker}|{settings.tts_pace}|{settings.tts_shloka_speaker}|"
             f"{settings.tts_shloka_lang}|{settings.tts_shloka_pace}|{settings.tts_sample_rate}{fx}")
 
@@ -337,26 +461,26 @@ def _pcm(wav: bytes) -> "np.ndarray":
     return np.concatenate(out) if out else np.zeros(0, np.float32)
 
 
-def echo(x: "np.ndarray", sr: int) -> "np.ndarray":
+def echo(x: "np.ndarray", sr: int, listen_v: int = 1) -> "np.ndarray":
     """The recitation's echo: two early reflections give it a room, then a feedback echo repeats the voice every
     echo_delay_ms, each repeat echo_feedback as loud as the last, until it falls below -60 dB. The tail rings past the
     last syllable. Peak kept where it was, so the verse is as loud as the voice around it."""
     import numpy as np
-    d = max(1, int(sr * settings.echo_delay_ms / 1000))
-    g = settings.echo_feedback
+    delay_ms, g, wet_mix, early = echo_profile(listen_v)
+    d = max(1, int(sr * delay_ms / 1000))
     repeats = int(np.ceil(np.log(1e-3) / np.log(g))) if 0 < g < 1 else 0
     n = len(x) + d * (repeats + 1)
     dry = np.zeros(n, np.float32)
     dry[:len(x)] = x
     room = dry.copy()
-    for ms, gain in ((23, 0.22), (41, 0.15)):
+    for ms, gain in early:
         e = int(sr * ms / 1000)
         room[e:] += gain * dry[:n - e]
     wet = np.zeros(n, np.float32)
     for start in range(d, n, d):  # wet[t] = room[t - d] + g * wet[t - d], one delay at a time
         end = min(start + d, n)
         wet[start:end] = room[start - d:end - d] + g * wet[start - d:end - d]
-    y = room + settings.echo_wet * wet
+    y = room + wet_mix * wet
     peak, before = float(np.max(np.abs(y)) or 1.0), float(np.max(np.abs(x)) or 1.0)
     y *= before / peak
     tail = np.nonzero(np.abs(y) > 1e-3)[0]
@@ -374,8 +498,8 @@ def _mp3(x: "np.ndarray", sr: int) -> bytes:
     return bytes(enc.encode(pcm) + enc.flush())
 
 
-def _key(script: str, lang: str) -> str:
-    return hashlib.sha1(f"{_voices()}|{lang}|{script}".encode()).hexdigest()[:20]
+def _key(script: str, lang: str, listen_v: int = 1) -> str:
+    return hashlib.sha1(f"{_voices(listen_v)}|{lang}|{script}".encode()).hexdigest()[:20]
 
 
 def _client():
@@ -412,7 +536,7 @@ def _chunks(parts: List[tuple[str, str]], lang: str) -> List[tuple[str, str, str
     return [tuple(c) for c in out]
 
 
-async def render(parts: List[tuple[str, str]], lang: str) -> bytes:
+async def render(parts: List[tuple[str, str]], lang: str, listen_v: int = 1) -> bytes:
     """The narration as one MP3. With the echo on (and lameenc there): every piece comes as WAV, the verse in its own
     language gets the echo, and the whole is encoded once. Otherwise Sarvam's MP3 pieces, joined."""
     chunks = _chunks(parts, lang)
@@ -426,7 +550,7 @@ async def render(parts: List[tuple[str, str]], lang: str) -> bytes:
     import numpy as np
     sr = settings.tts_sample_rate
     pcm = [_pcm(a) for a in audios]
-    pcm = [echo(x, sr) if sp == settings.tts_shloka_speaker and l == settings.tts_shloka_lang else x
+    pcm = [echo(x, sr, listen_v) if sp == settings.tts_shloka_speaker and l == settings.tts_shloka_lang else x
            for x, (_, l, sp, _) in zip(pcm, chunks)]
     return await asyncio.to_thread(_mp3, np.concatenate(pcm), sr)
 
@@ -437,12 +561,12 @@ async def narrate(req: NarrationRequest) -> NarrationResponse:
     consent.set_allowed(req.ai)
     if not req.ai:      # a plain reading of the verse: nothing about them reaches the script or the voice
         req = req.model_copy(update={"for_you": None, "understanding": None, "age": None, "stages": [],
-                                     "phone_hours": None, "journey": None})
+                                     "phone_hours": None, "journey": None, "feeling": None, "situation": None, "note": None})
     parts, flags = await compose(req)
     parts = clean_parts(parts)
     script = " ".join(t for _, t in parts)
     segments = [{"kind": k, "text": t} for k, t in parts]
-    key = _key(script, req.lang)
+    key = _key(script, req.lang, req.listen_v)
     path = _dir() / f"{key}.mp3"
     url = f"/api/v1/narration/{key}.mp3"
     remote = _remote_enabled()
@@ -464,7 +588,7 @@ async def narrate(req: NarrationRequest) -> NarrationResponse:
     async with lock:                       # two taps, one generation
         if not path.exists():
             try:
-                audio = await asyncio.wait_for(render(parts, req.lang), timeout=settings.tts_timeout_s + 4)
+                audio = await asyncio.wait_for(render(parts, req.lang, req.listen_v), timeout=settings.tts_timeout_s + 4)
             except HTTPException:
                 raise
             except Exception as e:
