@@ -6,12 +6,12 @@ import VerseFunnelCTA from '@/components/funnel/VerseFunnelCTA'
 
 import SiteFooter from '@/components/SiteFooter'
 export const metadata: Metadata = {
-  title: "20 Famous Sanskrit Shlokas with Meaning in Hindi and English",
-  description: "Twenty well-known Sanskrit shlokas worth knowing by heart. From Vakratunda Mahakaya to Om Purnamadah, with accurate Devanagari, IAST, English and Hindi meaning, and context.",
+  title: { absolute: "20 Famous Short Sanskrit Shlok with Hindi Meaning and English" },
+  description: "वक्रतुण्ड महाकाय, कर्मण्येवाधिकारस्ते, वसुधैव कुटुम्बकम्, सर्वे भवन्तु सुखिनः and 16 more. Each shlok in Sanskrit with Hindi arth, English meaning and source.",
   keywords: "sanskrit shlokas, famous sanskrit shlokas, sanskrit shlokas with meaning, sanskrit shloka, shloka in sanskrit, famous shlokas, sanskrit shlokas with hindi meaning, easy sanskrit shlokas, sanskrit shlokas for students, popular sanskrit shlokas",
   openGraph: {
-    title: "20 Famous Sanskrit Shlokas — with Meaning in Hindi and English | Wisdom",
-    description: "Twenty well-known Sanskrit shlokas worth knowing by heart. Devanagari, IAST, English, and Hindi meaning for each.",
+    title: "20 Famous Short Sanskrit Shlok with Hindi Meaning and English",
+    description: "Twenty well-known Sanskrit shlokas, each with its Hindi arth, English meaning and source.",
     type: 'article',
     url: "https://wisdomquotes.in/blogs/20-famous-sanskrit-shlokas",
     siteName: 'Wisdom',
@@ -21,8 +21,8 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     site: '@sansearchapp',
     creator: '@thisisashukla',
-    title: "20 Famous Sanskrit Shlokas — with Meaning in Hindi and English | Wisdom",
-    description: "Twenty well-known Sanskrit shlokas worth knowing by heart. Devanagari, IAST, English, and Hindi meaning for each.",
+    title: "20 Famous Short Sanskrit Shlok with Hindi Meaning and English",
+    description: "Twenty well-known Sanskrit shlokas, each with its Hindi arth, English meaning and source.",
     images: ['https://wisdomquotes.in/og-image.webp'],
   },
   alternates: {

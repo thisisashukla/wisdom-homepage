@@ -19,9 +19,9 @@ import {
 } from '@/lib/funnels/hanuman-chalisa'
 
 export const metadata: Metadata = pageMeta({
-  title: 'How Many Times to Recite the Hanuman Chalisa | Wisdom',
+  title: 'How Many Times to Chant Hanuman Chalisa in a Day: 1, 7, 11, 108',
   description:
-    'Chaupai 38 of the Hanuman Chalisa speaks of a hundred recitations. What the text says, and what families keep: 1, 7, 11, 21, 108 times or a 40-day vow.',
+    'Once a day is the usual practice; 7, 11 or 21 times on Tuesday or Saturday, and 108 for a vow. The Chalisa itself names one number, 100, in chaupai 38.',
   path: HOW_MANY_PATH,
 })
 
@@ -41,6 +41,14 @@ const FAQ = [
   {
     q: 'What is the 40-day practice?',
     a: 'Chalisa means forty, and many people keep a vow of reciting it once a day for 40 days in a row. If a day is missed, many start the count again.',
+  },
+  {
+    q: 'How many times should I read it for a wish to come true?',
+    a: 'People usually keep a vow of once a day for 40 days, or 11 times on Tuesdays. The text gives no number for wishes. Chaupai 39 says that whoever reads it gains siddhi, fulfilment, and that Shiva is the witness.',
+  },
+  {
+    q: 'How long does it take to chant it 108 times?',
+    a: 'At 6 to 10 minutes each, 108 recitations take about 11 to 18 hours, so families and groups share the count or spread it over several days.',
   },
   {
     q: 'How long does one recitation take?',
@@ -78,7 +86,7 @@ export default function HowManyTimesPage() {
   const articleLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'How many times to recite the Hanuman Chalisa',
+    headline: 'How many times to chant the Hanuman Chalisa in a day',
     url: abs(HOW_MANY_PATH),
     author: AUTHOR_LD,
     publisher: PUBLISHER_LD,
@@ -99,12 +107,12 @@ export default function HowManyTimesPage() {
           { label: 'How many times', href: HOW_MANY_PATH },
         ]}
         eyebrow="What the text says"
-        title="How many times to recite the Hanuman Chalisa"
+        title="How many times to chant the Hanuman Chalisa in a day"
         sub={
           <span id="quick-answer">
-            The Hanuman Chalisa names one number itself: chaupai 38 says whoever recites it a hundred times is freed from bondage and
-            finds great joy. Everything else is family custom: once a day, 7, 11 or 21 times on a Tuesday or Saturday, 108 times for one
-            round of the mala, or once a day for 40 days.
+            Most people chant it once a day. On a Tuesday or Saturday many do 7, 11 or 21, and 108 for a vow or a special day. These
+            numbers are family custom. The Chalisa itself names only one: chaupai 38 says whoever recites it a hundred times is freed
+            from bondage and finds great joy.
           </span>
         }
         facts={['Chaupai 38', 'Once, 7, 11, 21, 108', '40 days']}

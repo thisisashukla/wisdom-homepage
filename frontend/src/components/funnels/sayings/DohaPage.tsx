@@ -3,7 +3,7 @@
 import PageTracker from '@/components/BlogTracker'
 import { Faq, JsonLd, PageHero, Section } from '@/components/site'
 import { dohe, kabirSources, type Doha } from '@/lib/funnels/sayings/data'
-import { FOUND_SHORT, KAB_PATH, KAB_PATH_EN, KAB_THEME, dohaPath } from '@/lib/funnels/sayings/copy-kabir'
+import { DOHA_SEARCH, FOUND_SHORT, KAB_PATH, KAB_PATH_EN, KAB_THEME, dohaPath } from '@/lib/funnels/sayings/copy-kabir'
 import { cardOg, ldArticle, ldQuotation } from '@/lib/funnels/sayings/seo'
 import { devaVerseProps } from './cards'
 import { dohaShareText, foundIn, kabirCardId } from './KabirHub'
@@ -27,6 +27,7 @@ export default function DohaPage({ doha: d }: { doha: Doha }) {
   const quick = `"${first}" कबीर का दोहा है। इसका अर्थ है: ${d.meaning.hi} यह दोहा ${d.foundIn.map((f) => src[f].hi).join(' और ')} में मिलता है।`
   // The meaning already shows in the quick answer and the verse card, so the FAQ only adds what they don't.
   const faq = [
+    ...(DOHA_SEARCH[d.slug]?.faq ?? []),
     {
       q: 'यह दोहा किस संग्रह में है?',
       a: `${d.foundIn.map((f) => src[f].hi).join(' और ')}। कबीर के दोहे सदियों तक गाए गए, इसलिए शब्दों में थोड़ा फ़र्क मिल सकता है।`,

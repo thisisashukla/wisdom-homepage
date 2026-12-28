@@ -8,18 +8,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { getRedirectResult } from 'firebase/auth'
 import { VerseCard } from '@/components/site'
 import { useAuth } from '@/context/AuthContext'
-import { auth } from '@/lib/firebase'
-import { identify, signInWithGoogle, takePending } from '@/lib/funnelClient'
 import { detectPlatform } from '@/lib/app'
 import type { Locale } from '@/lib/locale'
 import { EVENTS, trackEvent, trackEventBeacon, updateProfile } from '@/lib/mixpanel'
 import { SITE } from '@/lib/seo'
 import {
   RS_DAILY,
-  RS_FUNNEL,
   RS_STORAGE_KEY,
   dayKey,
   hashQuestion,
@@ -34,7 +30,7 @@ import {
 import ShalakaNext from './ShalakaNext'
 import ShalakaShare from './ShalakaShare'
 
-type Screen = 'ask' | 'gate' | 'pick' | 'uttar' | 'done'
+type Screen = 'ask' | 'pick' | 'uttar' | 'done'
 type Mem = { day: string; used: number; asked: { h: string; k: number }[]; mala: number[] }
 
 type Props = {
@@ -78,24 +74,6 @@ function writeMem(m: Mem) {
   }
 }
 
-/* ---------------------------------------------------------------- free attempt */
-/** Signed-out visitors get one shalaka on this device; after that, a free Google sign-in. */
-const FREE_KEY = 'wq_shalaka_free_v1'
-const FREE_ATTEMPTS = 1
-function freeUsed(): number {
-  try {
-    return Number(localStorage.getItem(FREE_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-function markFreeUsed() {
-  try {
-    localStorage.setItem(FREE_KEY, String(freeUsed() + 1))
-  } catch {
-    // private mode: the gate falls back to this visit's count
-  }
-}
 /** Counts on the person's Mixpanel profile, once they are identified. */
 function bumpProfile(sign: string) {
   const now = new Date().toISOString()
@@ -201,9 +179,6 @@ export default function Ritual({ locale, cells, lines, ui, naam, next, langHref 
   const [expert, setExpert] = useState(false)
   const [resetText, setResetText] = useState('')
   const [moved, setMoved] = useState(false)
-  const [gateBusy, setGateBusy] = useState(false)
-  const [gateError, setGateError] = useState(false)
-  const [freeCount, setFreeCount] = useState(0)
   const { user } = useAuth()
   const signedIn = !!user
 
@@ -230,17 +205,6 @@ export default function Ritual({ locale, cells, lines, ui, naam, next, langHref 
   )
 
   useEffect(() => {
-    setFreeCount(freeUsed())
-    // Back from a redirect sign-in (popup blocked): land on the ask screen, signed in.
-    getRedirectResult(auth)
-      .then((cred) => {
-        if (!cred?.user) return
-        const p = takePending()
-        if (p?.source !== RS_FUNNEL) return
-        identify(cred.user)
-        trackEvent(EVENTS.ShalakaSigninCompleted, { signed_in: true, method: 'redirect' })
-      })
-      .catch(() => {})
     setMem(readMem())
     const rm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (rm) {
@@ -254,7 +218,7 @@ export default function Ritual({ locale, cells, lines, ui, naam, next, langHref 
     } catch {
       referrer = ''
     }
-    trackEvent(EVENTS.ShalakaOpened, { ...base, device: detectPlatform(), referrer: referrer || 'direct', free_used: freeUsed() })
+    trackEvent(EVENTS.ShalakaOpened, { ...base, device: detectPlatform(), referrer: referrer || 'direct' })
     const ts = timers.current
     return () => ts.forEach((t) => window.clearTimeout(t))
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -315,13 +279,6 @@ export default function Ritual({ locale, cells, lines, ui, naam, next, langHref 
       goDone()
       return
     }
-    const isSignedIn = signedIn || !!auth.currentUser
-    if (!isSignedIn && freeUsed() >= FREE_ATTEMPTS) {
-      setGateError(false)
-      setScreen('gate')
-      trackEvent(EVENTS.ShalakaGateViewed, { ...base, typed: !!q, free_used: freeUsed(), asked_today: mem.used })
-      return
-    }
     startPick()
   }
 
@@ -338,32 +295,6 @@ export default function Ritual({ locale, cells, lines, ui, naam, next, langHref 
     busy.current = false
     ring(990, 1.2, 0.035)
     setScreen('pick')
-  }
-
-  /* ---------- the gate */
-  const onGoogle = async () => {
-    if (gateBusy) return
-    setGateBusy(true)
-    setGateError(false)
-    trackEvent(EVENTS.ShalakaSigninStarted, { ...base })
-    try {
-      const u = await signInWithGoogle({ source: RS_FUNNEL })
-      if (!u) {
-        trackEvent(EVENTS.ShalakaSigninCancelled, { ...base })
-        return
-      }
-      trackEvent(EVENTS.ShalakaSigninCompleted, { ...base, signed_in: true, method: 'popup' })
-      startPick()
-    } catch (e) {
-      setGateError(true)
-      trackEvent(EVENTS.ShalakaSigninFailed, { ...base, code: (e as { code?: string })?.code || 'unknown' })
-    } finally {
-      setGateBusy(false)
-    }
-  }
-  const onGateBack = () => {
-    trackEvent(EVENTS.ShalakaGateDismissed, { ...base })
-    setScreen(current !== null ? 'uttar' : 'ask')
   }
 
   /* ---------- the count */
@@ -410,12 +341,7 @@ export default function Ritual({ locale, cells, lines, ui, naam, next, langHref 
     }
     setMem(nm)
     writeMem(nm)
-    const freeAttempt = !(signedIn || auth.currentUser)
-    if (freeAttempt) {
-      markFreeUsed()
-      setFreeCount(freeUsed())
-    }
-    trackEvent(EVENTS.ShalakaPlaced, { ...base, cell: p, position: p + 1, veil: false, how, free_attempt: freeAttempt })
+    trackEvent(EVENTS.ShalakaPlaced, { ...base, cell: p, position: p + 1, veil: false, how })
     setChosen(p)
     setStep(0)
     setCurrent(k)
@@ -431,7 +357,7 @@ export default function Ritual({ locale, cells, lines, ui, naam, next, langHref 
           flyRef.current?.replaceChildren()
           setTab('you')
           setScreen('uttar')
-          trackEvent(EVENTS.ChaupaiRevealed, { ...base, item_id: `rs-${lines[k].n}`, item_type: 'shalaka', k, n: lines[k].n, sign: lines[k].sign, nth_today: used, typed: !!h, free_attempt: freeAttempt, mala_size: nm.mala.length })
+          trackEvent(EVENTS.ChaupaiRevealed, { ...base, item_id: `rs-${lines[k].n}`, item_type: 'shalaka', k, n: lines[k].n, sign: lines[k].sign, nth_today: used, typed: !!h, mala_size: nm.mala.length })
           bumpProfile(lines[k].sign)
           later(() => {
             ring(523, 2.2, 0.07)
@@ -496,7 +422,7 @@ export default function Ritual({ locale, cells, lines, ui, naam, next, langHref 
     : null
 
   const onAgain = () => {
-    trackEvent(EVENTS.ShalakaAgainClicked, { ...base, left: Math.max(0, RS_DAILY - mem.used), gated: !signedIn && freeCount >= FREE_ATTEMPTS })
+    trackEvent(EVENTS.ShalakaAgainClicked, { ...base, left: Math.max(0, RS_DAILY - mem.used) })
     if (mem.used >= RS_DAILY) {
       trackEvent(EVENTS.DailyLimitReached, { ...base })
       goDone()
@@ -694,32 +620,6 @@ export default function Ritual({ locale, cells, lines, ui, naam, next, langHref 
           </div>
         )}
 
-        {screen === 'gate' && (
-          <div className="rs-screen rs-gate">
-            <div className="rs-gate-seal" aria-hidden="true">
-              <span>राम</span>
-            </div>
-            <h2 className="rs-big" ref={headRef} tabIndex={-1}>
-              {ui.gateTitle}
-            </h2>
-            <p className="rs-sub">{ui.gateSub}</p>
-            {question.trim() && <p className="rs-gate-q">“{question.trim()}”</p>}
-            <button type="button" className="rs-google" onClick={onGoogle} disabled={gateBusy} aria-busy={gateBusy}>
-              <GoogleMark />
-              {gateBusy ? ui.gateBusy : ui.gateBtn}
-            </button>
-            {gateError && (
-              <p className="rs-gate-err" role="alert">
-                {ui.gateError}
-              </p>
-            )}
-            <p className="rs-fine">{ui.gateFine}</p>
-            <button type="button" className="rs-textbtn" onClick={onGateBack}>
-              {current !== null ? ui.gateBackAnswer : ui.gateBack}
-            </button>
-          </div>
-        )}
-
         {screen === 'pick' && (
           <div className="rs-screen rs-pick">
             <p className="rs-asked">{asked ? `“${asked}”` : ui.silentQ}</p>
@@ -851,7 +751,7 @@ export default function Ritual({ locale, cells, lines, ui, naam, next, langHref 
               <button type="button" className="sx-btn sx-btn--block rs-again" onClick={onAgain}>
                 {left > 0 ? (
                   <>
-                    {ui.again} <small>{!signedIn && freeCount >= FREE_ATTEMPTS ? ui.againGated : `${left} ${ui.left}`}</small>
+                    {ui.again} <small>{`${left} ${ui.left}`}</small>
                   </>
                 ) : (
                   ui.tomorrow
@@ -937,16 +837,5 @@ export default function Ritual({ locale, cells, lines, ui, naam, next, langHref 
         )}
       </div>
     </div>
-  )
-}
-
-function GoogleMark() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true">
-      <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" />
-      <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" />
-      <path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z" />
-      <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" />
-    </svg>
   )
 }

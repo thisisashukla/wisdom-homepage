@@ -1,6 +1,6 @@
 {
- "asOf": "2026-12-12",
- "asOfLabel": "12 Dec 2026",
+ "asOf": "2026-12-28",
+ "asOfLabel": "28 Dec 2026",
  "goal": {
   "payers": 0,
   "payersNeeded": 307,
@@ -26,7 +26,7 @@
   {
    "name": "Site → app handoff",
    "hint": "App Store tap or /start",
-   "now": "0.9%",
+   "now": "0.7%",
    "nowNote": "",
    "target": "5%"
   }
@@ -34,27 +34,27 @@
  "fullFunnel": [
   [
    "Attention: search impressions + reel views",
-   304002,
-   "GSC 291,192 · Zernio 12,810"
+   447838,
+   "GSC 441,220 · Zernio 6,618"
   ],
   [
    "Visited the site",
-   6071,
+   9151,
    "all sources, Mixpanel"
   ],
   [
    "Stepped toward the app",
-   55,
+   66,
    "App Store tap or /start sign-in"
   ],
   [
    "Installed",
-   72,
+   67,
    "all sources, incl. App Store search"
   ],
   [
    "Saw the paywall",
-   43,
+   36,
    "Paywall Viewed, app"
   ],
   [
@@ -63,45 +63,45 @@
    ""
   ]
  ],
- "fullFunnelNote": "Search makes up almost all of the top: 291k GSC impressions plus 12,810 reel views. Social still sends almost nobody, with 7 site visitors from YouTube and Instagram in 28 days. From \"Visited the site\" down, all sources are counted together and installs include App Store search, so the steps aren't one strict cohort.",
+ "fullFunnelNote": "Search makes up almost all of the top: 441k GSC impressions in 28 days plus 6,618 reel views. Social still sends almost nobody, with 12 site visitors from YouTube and Instagram in 28 days. From \"Visited the site\" down, all sources are counted together and installs include App Store search, so the steps aren't one strict cohort.",
  "obsess": [
   {
    "name": "Reel views / week",
    "def": "Zernio views, Instagram + YouTube, Wisdom profile",
-   "now": "2,855",
-   "nowNote": "5 to 11 Dec, -28% vs prior 7d; the 7 Dec Hanuman reel brings 1,341 of it",
+   "now": "0",
+   "nowNote": "21 to 27 Dec, nothing published since 13 Dec (prior 7d also 0)",
    "target": "20k",
    "state": "crit"
   },
   {
    "name": "Reel hold",
    "def": "Instagram avg watch ÷ reel length (inverse of skip rate)",
-   "now": "~24%",
-   "nowNote": "skip 51%, reels from the last 14 days",
+   "now": "~13%",
+   "nowNote": "skip 57%, last reels to 13 Dec; none in the last 14 days",
    "target": "50%",
    "state": "crit"
   },
   {
    "name": "ICP search clicks / week",
    "def": "GSC clicks from US, UK, CA, AU",
-   "now": "103",
-   "nowNote": "US 50 · CA 29 · UK 19 · AU 5, 4 to 10 Dec",
+   "now": "100",
+   "nowNote": "US 56 · CA 15 · UK 15 · AU 14, 21 to 27 Dec",
    "target": "150",
    "state": "warn"
   },
   {
    "name": "Funnel-page search clicks / week",
    "def": "GSC clicks on the SEO funnel pages launched 31 Oct",
-   "now": "980",
-   "nowNote": "4 to 10 Dec; 10 of 11 hubs indexed, /upanishads now Soft 404",
+   "now": "1,335",
+   "nowNote": "21 to 27 Dec; all 11 hubs indexed",
    "target": "200",
    "state": "good"
   },
   {
    "name": "Site → app handoff",
    "def": "(App Store Button Clicked + Onboarding Signin Started) ÷ Page Viewed, uniques",
-   "now": "0.9%",
-   "nowNote": "55 of 6,071, 28 days",
+   "now": "0.7%",
+   "nowNote": "66 of 9,151, 28 days",
    "target": "5%",
    "state": "crit"
   },
@@ -109,15 +109,15 @@
    "name": "Installs / week",
    "def": "$ae_first_open, unique, prod builds",
    "now": "17",
-   "nowNote": "avg of last 4 full weeks; week of 30 Nov finished at 27, week of 7 Dec has 12 so far",
+   "nowNote": "avg of last 4 full weeks; weeks of 14 and 21 Dec both finished at 13",
    "target": "240",
    "state": "crit"
   },
   {
    "name": "Install → first verse revealed",
    "def": "$ae_first_open → Verse Revealed (context onboarding), 1 day",
-   "now": "74%",
-   "nowNote": "v3 production, first opens 3 Nov to 5 Dec, n=73",
+   "now": "76%",
+   "nowNote": "v3 production, first opens 3 Nov to 13 Dec, n=94",
    "target": "70%",
    "state": "good"
   },
@@ -160,15 +160,15 @@
   "sitemapSubmitted": 2016,
   "sitemapIndexed": 1963,
   "sitemapIndexedBaseline": 1665,
-  "hubsIndexed": 10,
+  "hubsIndexed": 11,
   "hubsTotal": 11,
-  "clicksSinceLaunch": 3010,
-  "imprSinceLaunch": 215443,
-  "visitorsSinceLaunch": 3759,
-  "handoffSinceLaunch": 27,
-  "aiReferrals28": 18,
+  "clicksSinceLaunch": 5590,
+  "imprSinceLaunch": 381275,
+  "visitorsSinceLaunch": 6967,
+  "handoffSinceLaunch": 8,
+  "aiReferrals28": 21,
   "aiReferralsBaseline": 6,
-  "aiReferralsDetail": "ChatGPT 13 · Gemini 4 · Perplexity 1",
+  "aiReferralsDetail": "ChatGPT 11 · Gemini 10 (plus 99 tagged utm_source=chatgpt.com, 10 utm_source=perplexity)",
   "daily": {
    "labels": [
     "31 Oct",
@@ -212,7 +212,23 @@
     "8 Dec",
     "9 Dec",
     "10 Dec",
-    "11 Dec"
+    "11 Dec",
+    "12 Dec",
+    "13 Dec",
+    "14 Dec",
+    "15 Dec",
+    "16 Dec",
+    "17 Dec",
+    "18 Dec",
+    "19 Dec",
+    "20 Dec",
+    "21 Dec",
+    "22 Dec",
+    "23 Dec",
+    "24 Dec",
+    "25 Dec",
+    "26 Dec",
+    "27 Dec"
    ],
    "impr": [
     766,
@@ -255,8 +271,24 @@
     9268,
     9391,
     9571,
-    9050,
-    5850
+    9064,
+    8733,
+    8247,
+    7027,
+    9874,
+    9314,
+    9291,
+    9759,
+    9523,
+    10048,
+    10672,
+    10532,
+    10865,
+    11623,
+    11974,
+    13486,
+    13527,
+    7737
    ],
    "clicks": [
     9,
@@ -299,52 +331,84 @@
     126,
     155,
     144,
+    141,
+    148,
+    129,
+    97,
+    135,
+    142,
+    144,
+    147,
     139,
-    120
+    145,
+    164,
+    166,
+    163,
+    165,
+    211,
+    225,
+    249,
+    156
    ],
    "visitors": [
-    36,
-    32,
+    73,
+    39,
+    46,
+    33,
     44,
-    32,
-    40,
-    37,
-    59,
-    95,
-    56,
-    71,
-    53,
-    43,
-    65,
-    59,
-    53,
-    52,
-    59,
-    79,
-    79,
-    86,
+    38,
     62,
-    86,
-    57,
-    87,
-    87,
-    87,
-    149,
-    94,
+    95,
+    65,
+    77,
+    56,
+    45,
+    69,
+    62,
+    53,
+    54,
+    65,
+    81,
+    81,
+    88,
+    64,
+    90,
+    60,
+    88,
+    90,
+    90,
+    157,
+    99,
     92,
-    111,
-    148,
-    153,
-    159,
-    154,
-    155,
-    173,
-    159,
+    113,
     163,
-    180,
-    185,
-    161,
-    192
+    158,
+    167,
+    166,
+    167,
+    178,
+    169,
+    171,
+    188,
+    188,
+    167,
+    196,
+    157,
+    131,
+    176,
+    182,
+    174,
+    194,
+    170,
+    191,
+    206,
+    223,
+    227,
+    205,
+    240,
+    255,
+    291,
+    218
    ]
   },
   "byFunnel": [
@@ -352,232 +416,232 @@
     "funnel": "Hanuman Chalisa",
     "urls": 49,
     "hub": "indexed",
-    "impr": 19805,
-    "clicks": 144,
-    "pos": 7.3,
-    "visitors": 262,
+    "impr": 38437,
+    "clicks": 240,
+    "pos": 7.2,
+    "visitors": 479,
     "handoff": 0
    },
    {
     "funnel": "Other Gitas (Ashtavakra)",
     "urls": 65,
     "hub": "indexed",
-    "impr": 11121,
-    "clicks": 151,
-    "pos": 8.5,
-    "visitors": 256,
-    "handoff": 2
+    "impr": 17815,
+    "clicks": 228,
+    "pos": 8.3,
+    "visitors": 373,
+    "handoff": 0
    },
    {
     "funnel": "Sayings (Vivekananda, Kabir, Chanakya)",
     "urls": 103,
     "hub": "indexed",
-    "impr": 65174,
-    "clicks": 696,
-    "pos": 7.3,
-    "visitors": 863,
-    "handoff": 6
+    "impr": 118732,
+    "clicks": 1321,
+    "pos": 6.9,
+    "visitors": 1495,
+    "handoff": 1
    },
    {
     "funnel": "Ramayana",
     "urls": 18,
     "hub": "indexed",
-    "impr": 9879,
+    "impr": 12831,
     "clicks": 144,
-    "pos": 6.3,
-    "visitors": 284,
-    "handoff": 1
+    "pos": 6.2,
+    "visitors": 332,
+    "handoff": 0
    },
    {
     "funnel": "Upanishads",
     "urls": 20,
-    "hub": "crawled",
-    "impr": 18272,
-    "clicks": 185,
-    "pos": 7.2,
-    "visitors": 260,
-    "handoff": 5
+    "hub": "indexed",
+    "impr": 34486,
+    "clicks": 313,
+    "pos": 6.8,
+    "visitors": 444,
+    "handoff": 1
    },
    {
     "funnel": "Mahabharata",
     "urls": 12,
     "hub": "indexed",
-    "impr": 4320,
-    "clicks": 69,
-    "pos": 7.6,
-    "visitors": 139,
+    "impr": 7908,
+    "clicks": 104,
+    "pos": 7.3,
+    "visitors": 211,
     "handoff": 0
    },
    {
     "funnel": "Ram Shalaka",
     "urls": 11,
     "hub": "indexed",
-    "impr": 28708,
-    "clicks": 254,
-    "pos": 7.4,
-    "visitors": 282,
-    "handoff": 6
+    "impr": 41902,
+    "clicks": 357,
+    "pos": 7.3,
+    "visitors": 383,
+    "handoff": 0
    },
    {
     "funnel": "Quote pages",
     "urls": 12,
     "hub": "indexed",
-    "impr": 58164,
-    "clicks": 1367,
-    "pos": 6.5,
-    "visitors": 1493,
-    "handoff": 7
+    "impr": 109164,
+    "clicks": 2883,
+    "pos": 6.4,
+    "visitors": 3250,
+    "handoff": 6
    }
   ],
   "topQueries": [
    [
     "krishna quotes",
     "/blogs/krishna-quotes",
-    2995,
-    21,
-    5.9
-   ],
-   [
-    "prabisi nagar kije sab kaja",
-    "/hi/ram-shalaka/prabisi-nagar-kije-sab-kaja",
-    1841,
-    1,
-    9.1
+    4755,
+    32,
+    6.6
    ],
    [
     "sanskrit bio for instagram",
     "/blogs/sanskrit-shlok-for-instagram-bio",
-    1662,
-    161,
-    5.0
+    2765,
+    240,
+    4.2
    ],
    [
-    "ram shalaka",
-    "/ram-shalaka",
-    1425,
-    17,
-    8.5
+    "prabisi nagar kije sab kaja",
+    "/hi/ram-shalaka/prabisi-nagar-kije-sab-kaja",
+    1851,
+    1,
+    9.1
    ],
    [
     "कबीर के 50 दोहे",
     "/hi/kabir-ke-dohe",
-    1034,
-    10,
+    1696,
+    20,
     6.4
    ],
    [
-    "kal kare so aaj kar aaj kare so ab",
-    "/hi/kabir-ke-dohe/kal-kare-so-aaj-kar",
-    827,
-    2,
-    7.9
-   ],
-   [
-    "krishna quotes in english",
-    "/blogs/krishna-quotes",
-    719,
-    4,
-    8.8
+    "ram shalaka",
+    "/ram-shalaka",
+    1455,
+    21,
+    8.7
    ],
    [
     "sanskrit shlok for insta bio",
     "/blogs/sanskrit-shlok-for-instagram-bio",
-    714,
-    15,
-    7.0
+    1439,
+    72,
+    4.9
+   ],
+   [
+    "गुरु गोविंद दोऊ खड़े काके लागू पाय",
+    "/hi/kabir-ke-dohe/guru-govind-dou-khade",
+    1278,
+    31,
+    4.8
+   ],
+   [
+    "sanskrit bio for instagram for boy",
+    "/blogs/sanskrit-shlok-for-instagram-bio",
+    1020,
+    37,
+    6.6
    ],
    [
     "lord krishna quotes",
     "/blogs/krishna-quotes",
-    601,
-    4,
-    6.3
+    1003,
+    8,
+    6.8
    ],
    [
-    "सुफल मनोरथ होई तुम्हारे",
-    "/hi/ram-shalaka/suphal-manorath-hohun-tumhare",
-    492,
-    3,
-    8.7
+    "kal kare so aaj kar aaj kare so ab",
+    "/hi/kabir-ke-dohe/kal-kare-so-aaj-kar",
+    908,
+    2,
+    7.7
    ]
   ],
-  "note": "The funnel pages have 3,010 clicks and 215k impressions since launch, and 980 clicks from 4 to 10 Dec, led by the quote pages (the Sanskrit Instagram bio page above all) and Sayings. Google now reports the /upanishads hub as a Soft 404 (crawled 12 Dec), so 10 of 11 hubs are indexed. About 3,760 people have visited and up to 27 stepped toward the app now that Next Step Clicked is counted; AI referrals rose to 18, mostly ChatGPT, and 135 visitors in 28 days arrived tagged utm_source=chatgpt.com.",
+  "note": "GSC is answering again, so search numbers now run to 27 Dec: 5,590 clicks and 381k impressions since launch, and all 11 hubs are indexed now that /upanishads has cleared. The pages took 1,335 clicks in the last 7 days, with 249 on 26 Dec the best day yet, led by the Sanskrit bio page and the Kabir dohe. About 7,000 people have reached them since launch, but only 8 tapped toward the app; AI referrals are 21 in 28 days (ChatGPT 11, Gemini 10), up 3.",
   "launchLabel": "31 Oct"
  },
  "social": {
-  "range": "20 Sep to 11 Dec",
-  "views7": 2855,
-  "views7Delta": "-28% vs prior 7d",
+  "range": "26 Oct to 28 Dec",
+  "views7": 0,
+  "views7Delta": "0 vs 0 prior 7d",
   "views7Good": false,
-  "followersTotal": 218,
-  "followersDetail": "IG 66 (+8) · YT 118 (+46) · X 34 (+2), last 6 weeks",
-  "skip": "51%",
-  "avgWatch": "avg watch 11.3s of ~47s",
-  "siteVisits28": 7,
+  "followersTotal": 219,
+  "followersDetail": "IG 66 (+3) · YT 118 (+24) · X 35 (+1), last 6 weeks",
+  "skip": "57%",
+  "avgWatch": "avg watch 9.7s of ~77s",
+  "siteVisits28": 12,
   "weekly": {
    "labels": [
-    "12 Oct",
-    "19 Oct",
     "26 Oct",
     "2 Nov",
     "9 Nov",
     "16 Nov",
     "23 Nov",
     "30 Nov",
-    "7 Dec"
+    "7 Dec",
+    "14 Dec",
+    "21 Dec"
    ],
    "ig": [
-    293,
-    536,
     234,
-    1364,
+    1365,
     984,
     3202,
     84,
-    2226,
-    2797
+    2229,
+    3081,
+    0,
+    0
    ],
    "yt": [
-    0,
-    0,
     445,
     266,
-    4245,
-    1908,
-    1099,
+    4246,
+    1917,
+    1100,
     1207,
-    58
+    98,
+    0,
+    0
    ]
   },
-  "weeklyNote": "Views count toward the week a post was published. The week of 9 Nov finished at 5,229 views, 4,245 of them on YouTube, and the week of 16 Nov at 5,110, with Instagram at 3,202, its best week yet. The week of 30 Nov finished at 3,433 from four Hindi reels. The week of 7 Dec has 2,855 so far, 1,341 from the Hanuman mountain reel.",
+  "weeklyNote": "Views count toward the week a post was published. The week of 30 Nov finished at 3,436 views and the week of 7 Dec at 3,179, 1,342 of it from the Hanuman mountain reel; YouTube Shorts got almost nothing that week (98). Nothing has been published since 13 Dec, so the weeks of 14 and 21 Dec are at 0.",
   "funnel": [
    [
     "Reel views",
-    12810,
-    "Instagram 8,350 · YouTube 4,460, 28 days"
+    6618,
+    "Instagram 5,310 · YouTube 1,308, 28 days"
    ],
    [
     "Reached (Instagram)",
-    7284,
+    4542,
     ""
    ],
    [
     "Engaged",
-    509,
+    336,
     "likes, saves, shares, comments"
    ],
    [
     "Visited profile",
-    3,
+    1,
     "Zernio"
    ],
    [
     "Visited site",
-    7,
-    "Mixpanel: youtube.com referrer 6, l.instagram.com 1, utm_source=instagram 0"
+    12,
+    "Mixpanel: youtube.com referrer 7, instagram.com 5, utm_source=instagram 0"
    ]
   ],
-  "funnelNote": "Of 12,810 views in 28 days, 509 led to a like, save, share or comment (4.0%). Zernio shows 3 profile views and 0 website clicks, and Mixpanel counts just 7 site visitors from social in 28 days: 6 from YouTube, 1 from Instagram.",
+  "funnelNote": "Of 6,618 views in 28 days, 336 led to a like, save, share or comment (5.1%). Zernio shows 1 profile view and 0 website clicks, and Mixpanel counts 12 site visitors from social in 28 days: 7 from YouTube, 5 from Instagram.",
   "posts": [
    [
     "Lakshmana drew a line, and Sita was safe inside it",
@@ -591,17 +655,17 @@
    [
     "लंका में पूरी रात खोजा। सीता जी कहीं नहीं मिलीं।",
     "Sundarkand 5.13.47",
-    1396,
+    1398,
     70,
     8,
     "32%",
-    "17.3s / 44s"
+    "17.2s / 44s"
    ],
    [
     "हनुमान जी ने पहाड़ कितनी बार उठाया?",
     "Valmiki vs Tulsidas",
-    1341,
-    75,
+    1342,
+    74,
     4,
     "41%",
     "16.4s / 57s"
@@ -618,20 +682,20 @@
    [
     "परशुराम जी कब आए? शादी से पहले या बाद?",
     "Valmiki vs Tulsidas",
-    508,
+    514,
     27,
     2,
     "44%",
-    "11.9s / 43s"
+    "11.8s / 43s"
    ],
    [
     "गीता में कृष्ण साफ़ कहते हैं, 4 तरह के लोगों के लिए yoga नहीं है",
     "Gita 6.16",
-    459,
+    460,
     9,
     0,
     "47%",
-    "10.2s / 43s"
+    "10.1s / 43s"
    ],
    [
     "Rama aimed an arrow at Jatayu?",
@@ -643,194 +707,194 @@
     "13.7s / 78s"
    ]
   ],
-  "postsNote": "The 7 Dec Hindi reel on Hanuman and the mountain holds at 1,341 views and 75 likes with 41% skip, just behind the 3 Dec Sundarkand reel (1,396 views, 32% skip, still the best hold). The 10 Dec Parashurama reel climbed to 508 views and 27 likes. The two 11 Dec reels opened slowly: Ahalya at 127 views with 50% skip, and the first Gita fact check at 147 views with 79% skip."
+  "postsNote": "The 3 Dec Sundarkand reel (1,398 views, 32% skip) and the 7 Dec Hanuman mountain reel (1,342 views, 74 likes, 41% skip) are still the best recent reels, and the 10 Dec Parashurama reel finished at 514. Later reels stayed small: the 11 Dec Gita fact check at 174 views with 78% skip, the 12 Dec wedding vow reel at 154 and the 13 Dec Gita and economy reel at 79. Nothing new has gone out since."
  },
  "web": {
-  "clicks7": 1701,
-  "clicks7Delta": "+28% vs prior 7d",
+  "clicks7": 2452,
+  "clicks7Delta": "+1% vs prior 7d",
   "clicks7Good": true,
-  "visitors28": 6071,
-  "visitorsMix": "84% from search, 14% direct",
-  "icpShare": "14%",
-  "icpDetail": "US 647 · UK 85 · CA 85 · AU 31",
-  "appTaps28": 44,
-  "appTapsPct": "0.7% of visitors",
+  "visitors28": 9151,
+  "visitorsMix": "87% from search, 11% direct",
+  "icpShare": "11%",
+  "icpDetail": "US 670 · CA 127 · UK 106 · AU 59",
+  "appTaps28": 49,
+  "appTapsPct": "0.5% of visitors",
   "weeklyClicks": {
    "labels": [
-    "12 Oct",
-    "19 Oct",
     "26 Oct",
     "2 Nov",
     "9 Nov",
     "16 Nov",
     "23 Nov",
     "30 Nov",
-    "7 Dec"
+    "7 Dec",
+    "14 Dec",
+    "21 Dec"
    ],
    "clicks": [
-    146,
-    170,
     433,
     564,
     608,
     827,
     1045,
     1573,
-    1221
+    1674,
+    2425,
+    2452
    ],
    "impr": [
-    6721,
-    7966,
     18209,
     30258,
     35470,
     49503,
     67663,
     96456,
-    70784
+    97480,
+    121597,
+    125687
    ]
   },
-  "weeklyClicksNote": "The week of 30 Nov finished at 1,573 clicks on 96.5k impressions, a new best and 51% up on the week of 23 Nov (1,045). The new week has 1,221 clicks after five days, with 269 on 10 Dec the best day yet; 11 Dec is still filling in.",
+  "weeklyClicksNote": "Clicks kept climbing once GSC data came back: 1,674 for the week of 7 Dec, 2,425 for 14 Dec and 2,452 for 21 Dec on 126k impressions, a new best. 19 and 20 Dec were the best days yet at 520 and 515 clicks.",
   "weeklyVisitors": {
    "labels": [
-    "12 Oct",
-    "19 Oct",
     "26 Oct",
     "2 Nov",
     "9 Nov",
     "16 Nov",
     "23 Nov",
     "30 Nov",
-    "7 Dec"
+    "7 Dec",
+    "14 Dec",
+    "21 Dec"
    ],
    "values": [
-    341,
-    340,
     619,
     848,
     916,
     1135,
     1389,
     1909,
-    1520
+    2001,
+    2747,
+    2267
    ]
   },
-  "weeklyVisitorsNote": "Visitors were flat at about 340 a week until the week of 26 Oct, which reached 619. Then 848, 916 and 1,135 for the week of 16 Nov, and 1,389 for the week of 23 Nov. The week of 30 Nov finished at 1,909, a new best and 37% up; the week of 7 Dec has 1,520 after five days.",
-  "handoffNote": "GSC: 291,192 impressions → 4,730 clicks (1.6% CTR), 28 days to 10 Dec",
+  "weeklyVisitorsNote": "Visitors have grown almost every week since 26 Oct (619): 1,135 for the week of 16 Nov, 1,909 for 30 Nov and 2,001 for 7 Dec. The week of 14 Dec set a new high at 2,747, with 571 and 578 on 19 and 20 Dec, mostly on the Gita reader. The week of 21 Dec finished lower at 2,267 over Christmas.",
+  "handoffNote": "GSC: 441,220 impressions → 8,124 clicks (1.8% CTR), 28 days to 27 Dec",
   "handoff": [
    [
     "Site visitors",
-    6071,
+    9151,
     "all sources"
    ],
    [
     "Played a shloka",
-    199,
+    281,
     "engaged"
    ],
    [
     "Tapped App Store",
-    44,
+    49,
     ""
    ]
   ],
   "start": [
    [
     "Opened /start",
-    122,
+    158,
     ""
    ],
    [
     "Answered a question",
-    55,
+    66,
     ""
    ],
    [
     "Verses generated",
-    35,
+    49,
     ""
    ],
    [
     "Started Google sign-in",
-    11,
+    17,
     ""
    ],
    [
     "Signed in",
-    7,
+    13,
     ""
    ],
    [
     "Completed",
-    7,
+    12,
     ""
    ]
   ],
-  "startNote": "Only about 6 in 10 people who answer a question get to see verses (35 of 55). That is the leak to fix first: the verse should appear before they are asked anything else. Web /start completions are 7 of 122 in 28 days.",
+  "startNote": "About 3 in 4 people who answer a question get to see verses (49 of 66). That is still the leak to fix first: the verse should appear before they are asked anything else. Web /start completions are 12 of 158 in 28 days.",
   "split": [
    [
     "India",
-    4899
+    7680
    ],
    [
     "US / UK / CA / AU (ICP)",
-    848
+    962
    ],
    [
     "Rest of world",
-    328
+    509
    ]
   ],
-  "splitNote": "Your ICP is the diaspora (US, UK, CA, AU), but they are about 1 in 7 visitors: 848 of 6,071 in 28 days, against 4,899 from India.",
+  "splitNote": "Your ICP is the diaspora (US, UK, CA, AU), but they are about 1 in 10 visitors: 962 of 9,151 in 28 days, against 7,680 from India.",
   "topPages": [
    [
     "/hi/gita",
-    777,
-    "3.3%",
-    6.1
+    1787,
+    "4.8%",
+    5.1
    ],
    [
     "/blogs/sanskrit-shlok-for-instagram-bio",
-    729,
-    "3.7%",
-    6.6
+    1547,
+    "5.0%",
+    5.7
    ],
    [
     "/blogs/karma-quotes-bhagavad-gita",
-    350,
-    "4.0%",
-    4.5
-   ],
-   [
-    "/blogs/krishna-quotes",
-    209,
-    "1.2%",
-    6.1
+    358,
+    "4.1%",
+    4.3
    ],
    [
     "/blogs/20-famous-sanskrit-shlokas",
-    198,
-    "1.4%",
-    6.7
+    294,
+    "1.3%",
+    6.8
+   ],
+   [
+    "/hi/blogs/bhagavad-gita-quotes",
+    268,
+    "2.0%",
+    6.4
    ],
    [
     "/hi/blogs/krishna-quotes",
-    90,
-    "3.2%",
-    6.8
+    247,
+    "2.7%",
+    6.1
    ]
   ],
-  "topPagesNote": "The top page is the Hindi Gita page, which pulls Indian, Hindi-reading visitors (not the ICP). The Sanskrit Instagram bio page is second with 729 clicks. Krishna quotes sits at 1.2% CTR on 17k impressions, so a better title there is the biggest easy win for the diaspora."
+  "topPagesNote": "The Hindi Gita page is back on top with 1,787 clicks in 28 days, just ahead of the Sanskrit Instagram bio page (1,547), and both pull Indian visitors. /blogs/krishna-quotes has dropped out of the top 6: \"krishna quotes\" alone had 4,755 impressions since launch at 0.7% CTR, so a better title there is still the biggest easy win for the diaspora."
  },
  "app": {
   "installs4w": 68,
-  "installs4wNote": "~17 a week, almost all from the App Store directly; the week of 30 Nov finished at 27, and the week of 7 Dec has 12 so far, 7 of them on 3.0.1",
-  "wau": 41,
-  "wauNote": "week of 30 Nov, all versions",
-  "d1": "15%",
-  "d7": "Day 7: 3%",
+  "installs4wNote": "~17 a week, almost all from the App Store directly; the weeks of 14 and 21 Dec both finished at 13, all on 3.0.1",
+  "wau": 24,
+  "wauNote": "week of 21 Dec, all versions; week of 14 Dec was 28",
+  "d1": "19%",
+  "d7": "Day 7: 4%",
   "purchases": 0,
-  "purchasesNote": "real purchases, 60 days · no rc_ events yet · 43 saw the paywall in 28 days",
+  "purchasesNote": "confirmed purchases, 60 days · no rc_ events yet · the app logged 5 Purchase Completed in 28 days, unconfirmed · 36 saw the paywall in 28 days",
   "v2": [
    [
     "Installed",
@@ -867,27 +931,27 @@
   "v3": [
    [
     "Installed",
-    73,
+    94,
     ""
    ],
    [
     "Answered onboarding",
-    71,
+    92,
     ""
    ],
    [
     "Verses generated",
-    61,
+    80,
     ""
    ],
    [
     "First verse revealed",
-    54,
+    71,
     ""
    ],
    [
     "Saw paywall",
-    29,
+    38,
     ""
    ],
    [
@@ -896,53 +960,53 @@
     ""
    ]
   ],
-  "v3Note": "Production data: 3.x has been live on the App Store since 3 Nov, and this counts installs on 3.x from 3 Nov to 5 Dec (1-day window). n = 73: 74% see a first verse, 40% reach the paywall and 2 started a purchase. No RevenueCat events confirm them yet, and $ae_iap still mixes in sandbox tests.",
+  "v3Note": "Production data: 3.x has been live on the App Store since 3 Nov, and this counts installs on 3.x from 3 Nov to 13 Dec (1-day window). n = 94: 76% see a first verse, 40% reach the paywall and 2 started a purchase. No RevenueCat events confirm them yet, and $ae_iap still mixes in sandbox tests.",
   "installsWeekly": {
    "labels": [
-    "12 Oct",
-    "19 Oct",
     "26 Oct",
     "2 Nov",
     "9 Nov",
     "16 Nov",
     "23 Nov",
     "30 Nov",
-    "7 Dec"
+    "7 Dec",
+    "14 Dec",
+    "21 Dec"
    ],
    "all": [
-    23,
-    15,
     16,
     20,
     10,
     16,
     15,
     27,
-    12
+    15,
+    13,
+    13
    ],
    "v3": [
-    7,
-    5,
     3,
     16,
     10,
     16,
     15,
     26,
-    12
+    15,
+    13,
+    13
    ]
   },
   "retention": [
-   92,
-   15,
+   94,
+   19,
+   13,
    12,
-   12,
-   11,
-   4,
+   10,
+   6,
    7,
-   3
+   4
   ],
-  "retentionNote": "Benchmark for a daily-habit app: D1 at least 30%, D7 at least 15%. v3's whole bet is the Day-2 verse reveal, so put a Mixpanel retention report on Verse Revealed (home), cohorted by first_open_date, on the day you launch."
+  "retentionNote": "Benchmark for a daily-habit app: D1 at least 30%, D7 at least 15%. v3's whole bet is the Day-2 verse reveal, so put a Mixpanel retention report on Verse Revealed (home), cohorted by first_open_date."
  },
  "footnote": "Goal math uses the 15 Oct unit economics model (10% trial start, 40% trial → paid, 70/30 annual/monthly, ~7.5 paid months). Week labels are Monday starts; the latest week is partial. Refreshed daily."
 }

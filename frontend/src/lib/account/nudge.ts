@@ -17,6 +17,12 @@
 import { funnelForPath } from '@/lib/mixpanel'
 import { readRaw, writeRaw } from '@/lib/storage'
 
+/**
+ * Off since 28 Dec 2026: reading and Listen need no account, so nothing interrupts a reader to ask for one.
+ * /login and signed-in sync still work. Set to true to bring the card back.
+ */
+export const SIGNIN_CARD_ON: boolean = false
+
 export const PAGE_SEC: Record<string, number> = {
   home: 60,
   'gita-reader': 60,

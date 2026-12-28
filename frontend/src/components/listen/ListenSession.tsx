@@ -10,11 +10,12 @@
  * page that sent them here). Browsers that block that get one "Start" tap.
  *
  * Events: Listen Started, Listen Verse Completed, Listen Session Completed, Listen Next Session
- * Started, Listen Control Clicked (see lib/analytics/events.ts). Each verse heard to the end also
+ * Started, Listen Ended, Listen Control Clicked (see lib/analytics/events.ts). Each verse heard to the end also
  * counts as read (recordRead, trigger 'audio').
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import SanskritText from '@/components/gita/SanskritText'
 import { recordRead } from '@/components/reader/recordRead'
 import { EVENTS, trackEvent } from '@/lib/mixpanel'
@@ -24,7 +25,10 @@ import {
   type ListenLang, type ListenMode, type ListenSessionData, type ListenVerse,
 } from '@/lib/listen'
 import { useListenEngine } from './useListenEngine'
+import { useListenEnded } from './useListenEnded'
 import './listen.css'
+
+const WhatsAppDaily = dynamic(() => import('@/components/daily/WhatsAppDaily'), { ssr: false })
 
 const T = {
   en: {
@@ -85,6 +89,9 @@ export default function ListenSession({ initial, lang }: { initial: ListenSessio
   const [stopAfterVerse, setStopAfterVerse] = useState(false)
   const [ending, setEnding] = useState<{ left: number } | null>(null)
   const [finished, setFinished] = useState(false)
+  /** Heard to the end: the WhatsApp card may ask, and stays after "Stay here" or "Stop after this verse". */
+  const [heardAll, setHeardAll] = useState(false)
+  const endedRef = useRef<ReturnType<typeof useListenEnded> | null>(null)
   const heard = useRef(0)
   const startedTracked = useRef(false)
   const userScrolledAt = useRef(0)
@@ -109,6 +116,8 @@ export default function ListenSession({ initial, lang }: { initial: ListenSessio
 
   const onEnd = useCallback(() => {
     trackEvent(EVENTS.ListenSessionCompleted, { session_id: session.id, verses_heard: heard.current, mode })
+    endedRef.current?.end('completed')
+    setHeardAll(true)
     if (stopRef.current) return
     if (session.next) setEnding({ left: COUNTDOWN })
     else setFinished(true)
@@ -193,6 +202,8 @@ export default function ListenSession({ initial, lang }: { initial: ListenSessio
       if (!nx) return
       try {
         const data = await fetchSession(nx.id, lang)
+        endedRef.current?.restart()
+        setHeardAll(false)
         trackEvent(EVENTS.ListenNextSessionStarted, { from: session.id, to: nx.id, auto, mode })
         heard.current = 0
         setSession(data)
@@ -242,6 +253,20 @@ export default function ListenSession({ initial, lang }: { initial: ListenSessio
     const curSeg = eng.segments.slice(0, state.seg).reduce((a, x) => a + x.dur, 0) + Math.min(state.t, seg?.dur ?? 0)
     return Math.max(0, s - curSeg)
   }, [state.idx, state.seg, state.t, verses, mode, eng.segments, seg])
+
+  const total = session.dur[mode]
+  const ended = useListenEnded(state.playing, () => ({
+    session_id: session.id,
+    scope: 'session',
+    mode,
+    lang,
+    item_id: cur ? verseItemId(cur.c, cur.v) : null,
+    item_type: 'verse',
+    index: state.idx + 1,
+    verses_total: verses.length,
+    percent: total ? Math.round(Math.min(1, Math.max(0, (total - remaining) / total)) * 100) : null,
+  }))
+  endedRef.current = ended
 
   const caption = cur && seg && seg.kind !== 'recitation' ? sentenceAt(seg.text, state.t, state.d || seg.dur) : null
   const kar = cur?.rec && seg?.kind === 'recitation' ? karaoke(cur.rec.ts, state.t) : null
@@ -324,6 +349,8 @@ export default function ListenSession({ initial, lang }: { initial: ListenSessio
           )}
         </section>
       )}
+
+      {heardAll && <WhatsAppDaily lang={lang} location="listen_end" trigger="after-listen" className="ls-wa" />}
 
       <div className="ls-dock" role="region" aria-label={lang === 'hi' ? 'प्लेयर' : 'Player'}>
         <div className="ls-dock-bar" aria-hidden="true">

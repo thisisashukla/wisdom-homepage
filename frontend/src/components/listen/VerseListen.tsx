@@ -9,15 +9,16 @@
  *
  * The session JSON is fetched when the browser is idle, so a tap plays at once (iOS only allows
  * audio to start inside the tap).
- * Events: Listen Started / Listen Verse Completed with scope 'single'; the follow-on link sends
+ * Events: Listen Started / Listen Verse Completed / Listen Ended with scope 'single'; the follow-on link sends
  * Link Clicked (location verse_listen_session).
  */
 
 import { useEffect, useRef, useState } from 'react'
 import { EVENTS, trackEvent } from '@/lib/mixpanel'
 import { verseItemId } from '@/lib/gitaUrls'
-import { fetchSession, minutesLabel, sessionUrl, type ListenLang, type ListenVerse } from '@/lib/listen'
+import { fetchSession, minutesLabel, sessionUrl, verseSeconds, type ListenLang, type ListenVerse } from '@/lib/listen'
 import { useListenEngine } from './useListenEngine'
+import { useListenEnded } from './useListenEnded'
 import './listen.css'
 
 const T = {
@@ -37,6 +38,7 @@ export default function VerseListen({ chapter, verse, lang, session }: {
   const [done, setDone] = useState(false)
   const pendingPlay = useRef(false)
   const tracked = useRef(false)
+  const endedRef = useRef<ReturnType<typeof useListenEnded> | null>(null)
 
   const verses = v ? [v] : []
   const eng = useListenEngine({
@@ -44,8 +46,19 @@ export default function VerseListen({ chapter, verse, lang, session }: {
     onVerseDone: () => {
       setDone(true)
       trackEvent(EVENTS.ListenVerseCompleted, { session_id: session?.id ?? null, item_id: verseItemId(chapter, verse), item_type: 'verse', index: 1, mode: 'meaning', scope: 'single' })
+      endedRef.current?.end('completed')
     },
   })
+  const ended = useListenEnded(eng.state.playing, () => {
+    const total = v ? verseSeconds(v, 'meaning') : 0
+    const at = eng.segments.slice(0, eng.state.seg).reduce((s, x) => s + (x.dur || 0), 0) + eng.state.t
+    return {
+      session_id: session?.id ?? null, scope: 'single', mode: 'meaning', lang,
+      item_id: verseItemId(chapter, verse), item_type: 'verse', index: 1, verses_total: 1,
+      percent: total ? Math.round(Math.min(1, at / total) * 100) : null,
+    }
+  })
+  endedRef.current = ended
 
   useEffect(() => {
     if (!session) return

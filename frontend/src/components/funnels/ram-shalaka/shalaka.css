@@ -253,10 +253,10 @@
 .rs-seal-wrap { position: relative; display: grid; place-items: center; width: 100%; height: 232px; }
 
 /* seal skins, shared by the verdict, the gate and the line page */
-.rs-seal, .rs-gate-seal, .rs-line-seal { position: relative; display: grid; place-items: center; border-radius: 50%; transform: rotate(-7deg); }
-.rs-seal::before, .rs-gate-seal::before, .rs-line-seal::before { content: ''; position: absolute; inset: 5%; border-radius: 50%; border: 2px dashed currentColor; opacity: 0.55; }
+.rs-seal, .rs-line-seal { position: relative; display: grid; place-items: center; border-radius: 50%; transform: rotate(-7deg); }
+.rs-seal::before, .rs-line-seal::before { content: ''; position: absolute; inset: 5%; border-radius: 50%; border: 2px dashed currentColor; opacity: 0.55; }
 .rs-seal::after, .rs-line-seal::after { content: ''; position: absolute; inset: 8.5%; border-radius: 50%; border: 1px solid currentColor; opacity: 0.3; }
-.shubh .rs-seal, .rs-line-seal.shubh, .rs-gate-seal {
+.shubh .rs-seal, .rs-line-seal.shubh {
   color: var(--maroon-deep);
   background: radial-gradient(circle at 34% 28%, var(--gold-pale), var(--gold-light) 42%, var(--gold) 100%);
   box-shadow: 0 0 0 4px rgba(245, 201, 106, 0.22), 0 0 70px rgba(200, 136, 30, 0.5), inset 0 -8px 18px rgba(26, 6, 6, 0.25);
@@ -377,32 +377,6 @@
 @keyframes rs-flick { 0%, 100% { transform: rotate(-2deg) scaleY(1); } 50% { transform: rotate(2deg) scaleY(1.06); } }
 .rs-lamp { position: absolute; bottom: 30px; width: 110px; height: 30px; border-radius: 4px 4px 60px 60px; background: linear-gradient(180deg, var(--gold), var(--maroon-mid)); }
 
-/* ── the sign-in gate (after the first free shalaka) ── */
-.rs-gate { padding-top: 26px; }
-.rs-gate-seal { width: 108px; height: 108px; margin-bottom: 22px; font: 400 40px/1 var(--font-awadhi); animation: rs-stamp 600ms var(--ease) 120ms both; }
-.rs-gate .rs-big { font-size: clamp(28px, 8vw, 38px); }
-.rs-gate-q {
-  max-width: 32ch; margin-top: 18px; padding: 10px 16px; border-radius: var(--r-md);
-  border: 1px solid var(--border); background: var(--scrim); color: var(--text);
-  font: 500 15.5px/1.5 var(--font-ui);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.rs-gate-q:lang(hi) { font-family: var(--font-deva-ui); }
-.rs-google {
-  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-  width: 100%; min-height: 52px; margin-top: 24px; padding: 12px 20px;
-  font: 600 16px/1.2 var(--font-ui); color: #1f1f1f;
-  background: #fff; border: 0; border-radius: 10px; cursor: pointer;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  transition: transform 120ms var(--ease-out);
-  -webkit-tap-highlight-color: transparent;
-}
-.rs-google:lang(hi) { font-family: var(--font-deva-ui); }
-.rs-google:active { transform: scale(0.98); }
-.rs-google:disabled { cursor: progress; opacity: 0.85; }
-.rs-gate-err { margin-top: 12px; padding: 8px 14px; border-radius: var(--r-sm); border-left: 2px solid var(--sindoor); background: var(--scrim); color: var(--text); font-size: 14px; font-weight: 600; }
-.rs-textbtn { min-height: 44px; margin-top: 10px; padding: 6px 12px; font: 600 15px/1.3 var(--font-ui); color: var(--gold-light); background: none; border: 0; text-decoration: underline; text-decoration-color: rgba(245, 201, 106, 0.45); text-underline-offset: 4px; cursor: pointer; }
-.rs-textbtn:lang(hi) { font-family: var(--font-deva-ui); }
 
 .rs-noscript { margin: 12px 0 0; padding: 12px 16px; font-size: 14px; color: var(--text-dim); text-align: center; border: 1px solid var(--border); border-radius: var(--r-md); }
 
@@ -476,7 +450,7 @@ h3.rs-sign-h { margin-top: 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rs-app.moved .rs-screen, .rs-board, .rs-pickhelp, .rs-lead, .rs-seal, .rs-gate-seal, .rs-directive, .rs-verse-in,
+  .rs-app.moved .rs-screen, .rs-board, .rs-pickhelp, .rs-lead, .rs-seal, .rs-directive, .rs-verse-in,
   .rs-acts, .rs-next-wrap, .rs-deeper, .rs-naam span, .rs-slot.f, .rs-tabpanel, .rs-more[open] > div {
     animation: sx-fade 250ms linear both !important;
   }

@@ -8,10 +8,11 @@
  *  - 'inline' (default): shows on mount.
  *  - 'after-read': shows once the reader has read AFTER_READ_THRESHOLD verses
  *    (lib/readingProgress readCount, refreshed live through subscribeReading).
+ *  - 'after-listen': same card, for someone who just heard a session to the end.
  *  - 'after-download': same card, worded for someone who just saved a PDF or image.
  * Closing it hides it for the rest of the day; tapping Join (here or on the kit's NextStep)
  * hides it for good. Pages load it with next/dynamic (ssr: false): it renders nothing on the server.
- * Events: WhatsApp Join Viewed / Clicked { location, trigger, verses_read }.
+ * Events: WhatsApp Join Viewed / Clicked / Dismissed { location, trigger, verses_read }.
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -24,7 +25,7 @@ import '@/components/site/site.css'
 import '@/components/quotes/card.css'
 import './daily.css'
 
-export type WhatsAppDailyTrigger = 'after-read' | 'after-download' | 'inline'
+export type WhatsAppDailyTrigger = 'after-read' | 'after-listen' | 'after-download' | 'inline'
 
 export type WhatsAppDailyProps = {
   lang: Locale
@@ -39,6 +40,7 @@ const COPY = {
     lead: {
       inline: 'Every morning',
       'after-read': (n: number) => `You have read ${n} verses here`,
+      'after-listen': 'If this sat well with you',
       'after-download': 'For the mornings ahead',
     },
     title: 'One shlok every morning, on your WhatsApp',
@@ -52,6 +54,7 @@ const COPY = {
     lead: {
       inline: 'रोज़ सुबह',
       'after-read': (n: number) => `आपने यहाँ ${n} श्लोक पढ़े`,
+      'after-listen': 'अगर यह सुनना अच्छा लगा',
       'after-download': 'आने वाली सुबहों के लिए',
     },
     title: 'हर सुबह एक श्लोक, आपके WhatsApp पर',
@@ -125,7 +128,8 @@ export default function WhatsAppDaily({ lang, location, trigger = 'inline', clas
     setTimeout(() => setVisible(false), 400)
   }
 
-  const onDismiss = () => {
+  const onDismiss = (method: 'later' | 'close') => {
+    trackEvent(EVENTS.WhatsAppJoinDismissed, { location, trigger, verses_read: count || null, method })
     dismissForToday()
     setVisible(false)
   }
@@ -137,7 +141,7 @@ export default function WhatsAppDaily({ lang, location, trigger = 'inline', clas
       lang={lang === 'hi' ? 'hi' : undefined}
       aria-label={t.title}
     >
-      <button type="button" className="dly-wa-x" onClick={onDismiss} aria-label={t.close}>
+      <button type="button" className="dly-wa-x" onClick={() => onDismiss('close')} aria-label={t.close}>
         <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
           <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
@@ -157,7 +161,7 @@ export default function WhatsAppDaily({ lang, location, trigger = 'inline', clas
           <Icon name="whatsapp" />
           <span>{t.join}</span>
         </a>
-        <button type="button" className="sx-btn sx-btn--link" onClick={onDismiss}>
+        <button type="button" className="sx-btn sx-btn--link" onClick={() => onDismiss('later')}>
           {t.later}
         </button>
       </div>

@@ -142,7 +142,7 @@ export default function HanumanChalisaHubHi() {
         />
         <div className="hc-gap">
           <LinkCards
-            items={[{ href: JAYANTI_PATH, title: 'हनुमान जयंती 2027: मंगलवार, 20 अप्रैल (अंग्रेज़ी में)', hrefLang: 'en', location: 'hub_hi_jayanti' }]}
+            items={[{ href: JAYANTI_PATH, title: 'हनुमान जयंती 2027: मंगलवार, 20 अप्रैल (अंग्रेज़ी में)', hrefLang: 'en', location: 'hub_hi_jayanti' }, { href: '/hi/rudrashtakam', title: 'रुद्राष्टकम् अर्थ सहित', body: 'तुलसीदास की शिव स्तुति', location: 'hub_hi_rudrashtakam' }]}
           />
         </div>
       </Section>

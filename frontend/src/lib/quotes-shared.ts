@@ -22,6 +22,9 @@ export type MomentId =
   | 'one-line'
   | 'bio'
   | 'students'
+  /** Sections of the Instagram bio page only. */
+  | 'boys'
+  | 'girls'
 
 export const MOMENT_IDS: MomentId[] = [
   'karma',
@@ -36,6 +39,8 @@ export const MOMENT_IDS: MomentId[] = [
   'one-line',
   'bio',
   'students',
+  'boys',
+  'girls',
 ]
 
 export type Quote = {

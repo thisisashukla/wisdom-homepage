@@ -13,8 +13,8 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
     locale: 'en',
     alternatePath: '/hi/blogs/krishna-quotes',
     pageName: 'Quotes: Krishna EN',
-    title: 'Lord Krishna Quotes in One Line: 40 from the Bhagavad Gita | Wisdom',
-    description: '40 one-line Lord Krishna quotes from the Bhagavad Gita, in Sanskrit and English, each with its verse. Copy one or send it to someone who needs it today.',
+    title: '40 Lord Krishna Quotes in English, with Sanskrit and Gita Verse',
+    description: '“Your right is to the work, never its fruits” (Gita 2.47). 40 one-line Krishna quotes in English and Sanskrit, each with its verse number. Copy or share.',
     h1: 'Krishna Quotes in One Line, from the Bhagavad Gita',
     promise: "Krishna's own words, one line each, with the verse it comes from. Copy or share any line.",
     breadcrumb: [
@@ -932,8 +932,8 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
     path: '/blogs/sanskrit-shlok-for-instagram-bio',
     locale: 'en',
     pageName: 'Quotes: Insta Bio EN',
-    title: 'Sanskrit Shlok for Instagram Bio: 30 Short Lines That Fit | Wisdom',
-    description: 'Make your Sanskrit Instagram bio in seconds: pick a mood, add your name, copy. Or choose from 30 short shloks under 150 characters, each with meaning and source.',
+    title: 'Sanskrit Shlok for Instagram Bio: 38 Lines for Boys and Girls',
+    description: 'Make your Sanskrit Instagram bio in seconds: pick a mood, add your name, copy. Or choose from 38 short shloks for boys and girls, each with meaning and source.',
     h1: 'Sanskrit Shlok for Instagram Bio',
     promise: 'Make a bio that sounds like you, or pick from short lines that fit. Each one carries its meaning and where it comes from.',
     breadcrumb: [
@@ -942,6 +942,8 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
       { label: 'Sanskrit Shlok for Instagram Bio' },
     ],
     chips: [
+      { moment: 'boys', label: 'For boys' },
+      { moment: 'girls', label: 'For girls' },
       { moment: 'self', label: 'Strength' },
       { moment: 'peace', label: 'Calm' },
       { moment: 'devotion', label: 'Devotion' },
@@ -962,6 +964,18 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
           'bg-2-23',
           'bg-6-5',
         ],
+      },
+      {
+        moment: 'boys',
+        heading: 'Sanskrit bio for boys',
+        intro: 'Lines on courage and standing by what is right. Any line on this page suits anyone; these are a good place to start.',
+        quoteIds: ['hito-2-19', 'bg-2-3', 'bg-18-78', 'bg-4-7'],
+      },
+      {
+        moment: 'girls',
+        heading: 'Sanskrit bio for girls',
+        intro: 'Lines spoken by or about the Goddess and the strength of women, starting with a Rig Veda hymn whose seer is a woman, Vak.',
+        quoteIds: ['rv-10-125-3', 'devi-mahatmya-5', 'bg-10-34', 'manu-3-56'],
       },
       {
         moment: 'peace',
@@ -1023,6 +1037,9 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
       { q: 'How do I make a Sanskrit bio for Instagram?', a: 'Use the bio maker at the top of this page. Pick a mood, choose Devanagari or Roman letters, keep or drop the meaning and source, add your name or city, then tap Copy bio and paste it under Edit profile in Instagram. It shows the character count so you stay inside 150.' },
       { q: 'Can I use a Sanskrit shlok in my Instagram bio?', a: 'Yes. Instagram bios allow 150 characters and show Devanagari. Every line on this page fits, and a short phrase like योगः कर्मसु कौशलम् from Gita 2.50 leaves room for your name or a link.' },
       { q: 'What is a good Sanskrit line for a bio?', a: 'Short, complete lines work best: सत्यमेव जयते (Mundaka Upanishad 3.1.6, truth alone wins), अहं ब्रह्मास्मि (Brihadaranyaka Upanishad 1.4.10, I am Brahman), or योगः कर्मसु कौशलम् from Gita 2.50 (yoga is skill in action).' },
+      { q: 'What is a good Sanskrit bio for a boy?', a: 'स्वयमेव मृगेन्द्रता, from Hitopadesha 2.19, is short and strong: nobody crowns the lion, he is king by his own courage. For something steadier, use योगः कर्मसु कौशलम् from Gita 2.50, yoga is skill in action.' },
+      { q: 'What is a good Sanskrit bio for a girl?', a: 'अहं राष्ट्री संगमनी वसूनाम्, from Rig Veda 10.125.3: I am the queen, the gatherer of treasures. The hymn is spoken in the first person by Vak, its woman seer. या देवी सर्वभूतेषु शक्तिरूपेण संस्थिता, from the Devi Mahatmya, is the better known choice.' },
+      { q: 'Which scripture is veer bhogya vasundhara from?', a: 'वीरभोग्या वसुन्धरा means the brave enjoy the earth. It is a well-known saying and the motto of the Rajputana Rifles. We have not found it in a named scripture, so if you use it, leave out the verse number.' },
       { q: 'Should I add the meaning or the source?', a: 'If you have room, add the source, like "Gita 2.50". It lets anyone check the line, and it answers the first question people ask.' },
       { q: 'What should I say when someone asks what my bio means?', a: 'Give the plain meaning and the source in one line, for example: "Yoga is skill in action. Krishna says it to Arjuna in the Gita, 2.50." Each card on this page has that meaning ready to copy.' },
       { q: 'Are these lines quoted correctly?', a: 'Each line is copied as it stands in its source and carries its reference, so you can check it against any edition. Gita lines show the chapter and verse.' },
@@ -1052,6 +1069,6 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
         ],
       },
     ],
-    updated: '2026-12-12',
+    updated: '2026-12-28',
   },
 ]

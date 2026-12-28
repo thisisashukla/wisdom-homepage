@@ -263,6 +263,12 @@ export const EVENTS = {
   ListenSessionCompleted: 'Listen Session Completed',
   /** Rolled into the next session without leaving the page: { from, to, auto }. */
   ListenNextSessionStarted: 'Listen Next Session Started',
+  /**
+   * A listen stopped (components/listen/useListenEnded): { session_id, scope, mode, lang, item_id (verse it stopped on),
+   * index, verses_total, percent (0 to 100 of the session), listened_sec (audio playing), end_reason:
+   * 'completed' | 'left' | 'paused_away', part }.
+   */
+  ListenEnded: 'Listen Ended',
   /** Dock and page controls: { control, session_id, item_id, to }. */
   ListenControlClicked: 'Listen Control Clicked',
   /** The "from your list" bar on a verse page: { trail_from, trail_index, trail_total }. */
@@ -289,6 +295,8 @@ export const EVENTS = {
   SearchResultClicked: 'Search Result Clicked',
   WhatsAppJoinViewed: 'WhatsApp Join Viewed',
   WhatsAppJoinClicked: 'WhatsApp Join Clicked',
+  /** "Not now" or close on the WhatsApp card: { location, trigger, method: 'later' | 'close' } */
+  WhatsAppJoinDismissed: 'WhatsApp Join Dismissed',
   InstallPromptViewed: 'Install Prompt Viewed',
   InstallPromptClicked: 'Install Prompt Clicked',
   AppInstalled: 'App Installed',

@@ -378,6 +378,7 @@ export default function HanumanChalisaHub() {
               location: 'hub_sun',
             },
             { href: JAYANTI_PATH, title: 'Hanuman Jayanti, 20 April 2027', body: 'A one-week family plan', location: 'hub_jayanti' },
+            { href: '/rudrashtakam', title: 'Rudrashtakam with meaning', body: 'Tulsidas’s hymn to Shiva', location: 'hub_rudrashtakam' },
           ]}
         />
       </Section>

@@ -2,6 +2,28 @@
 
 import type { FoundIn, KabirTheme } from './data'
 
+/**
+ * Search title, description and extra questions for dohe that get many impressions and few clicks (Search Console,
+ * Dec 2026). Most people type this one in English letters, so the title answers in both.
+ */
+export const DOHA_SEARCH: Record<string, { title: string; description: string; faq: { q: string; a: string }[] }> = {
+  'kal-kare-so-aaj-kar': {
+    title: 'Kal Kare So Aaj Kar, Aaj Kare So Ab: पूरा दोहा, अर्थ सहित',
+    description:
+      'काल करे सो आज कर, आज करे सो अब। पल में प्रलय होएगी, बहुरि करेगा कब॥ अर्थ: कल का काम आज करो, आज का अभी। शब्दार्थ, भाव और English meaning भी।',
+    faq: [
+      {
+        q: 'Kal kare so aaj kar, aaj kare so ab: full doha kya hai?',
+        a: 'Kal kare so aaj kar, aaj kare so ab. Pal mein pralay hoegi, bahuri karega kab. यानी कल का काम आज करो और आज का अभी, क्योंकि पल भर में सब खत्म हो सकता है।',
+      },
+      {
+        q: 'क्या “आज करे सो कल कर, कल करे सो परसों” भी कबीर का दोहा है?',
+        a: 'नहीं। यह कबीर के दोहे को उलटकर बनाया गया मज़ाक है। कबीर का दोहा इसका उलटा कहता है: काम को टालो मत, अभी करो।',
+      },
+    ],
+  },
+}
+
 export const KAB_PATH = '/hi/kabir-ke-dohe'
 export const KAB_PATH_EN = '/kabir-dohe-in-english'
 export const dohaPath = (slug: string) => `${KAB_PATH}/${slug}`

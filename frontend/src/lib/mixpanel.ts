@@ -1,5 +1,6 @@
 import mixpanel from 'mixpanel-browser'
 import { EVENTS, isEventName, type EventName } from './analytics/events'
+import { startVisit, touchVisit, visitProps } from './analytics/visit'
 import { localeForPath } from './locale'
 
 export { EVENTS, type EventName } from './analytics/events'
@@ -40,6 +41,7 @@ const FUNNEL_PREFIXES: [RegExp, string][] = [
   [/^\/gitas(\/|$)/, 'other-gitas'],
   [/^\/(hi\/)?(vivekananda-quotes|kabir-dohe-in-english|kabir-ke-dohe|chanakya-niti)(\/|$)/, 'sayings'],
   [/^\/(hi\/)?ram-shalaka(\/|$)/, 'ram-shalaka'],
+  [/^\/(hi\/)?rudrashtakam(\/|$)/, 'rudrashtakam'],
   // Original Gita funnels
   [/^\/(hi\/)?reading-plans(\/|$)/, 'reading-plans'],
   [/^\/(hi\/)?gita-for(\/|$)/, 'gita-for'],
@@ -102,6 +104,7 @@ export function botSignal(): string {
 
 export function initMixpanel() {
   if (initialised || typeof window === 'undefined') return
+  startVisit(TOKEN, funnelForPath) // before init: reads whether Mixpanel has been here before
   mixpanel.init(TOKEN, {
     track_pageview: false,
     persistence: 'localStorage',
@@ -109,7 +112,7 @@ export function initMixpanel() {
   })
   initialised = true
   try {
-    mixpanel.register({ bot_signal: botSignal() })
+    mixpanel.register({ bot_signal: botSignal(), ...visitProps() })
   } catch {
     // not ready
   }
@@ -119,6 +122,7 @@ function send(event: EventName, props: Record<string, unknown> | undefined, beac
   if (typeof window === 'undefined') return
   initMixpanel()
   try {
+    if (touchVisit()) mixpanel.register(visitProps())
     mixpanel.track(wireEventName(event), withContext(props), beacon ? { transport: 'sendBeacon' } : undefined)
   } catch {
     // noop

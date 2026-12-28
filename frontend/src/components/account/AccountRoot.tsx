@@ -19,7 +19,7 @@ import { identify, takePending } from '@/lib/funnelClient'
 import { localeForPath } from '@/lib/locale'
 import { EVENTS, trackEvent } from '@/lib/mixpanel'
 import { startEngagedClock } from '@/lib/analytics/engagedClock'
-import {
+import { SIGNIN_CARD_ON,
   IDLE_MS,
   SESSION_SEC,
   addSessionSecond,
@@ -72,6 +72,7 @@ export default function AccountRoot() {
 
   // Not signed in: watch engaged time on this page and across the visit.
   useEffect(() => {
+    if (!SIGNIN_CARD_ON) return
     if (user) return // a card showing its "you're in" note stays until it closes itself
     setDue(null)
     if (loading || nudgeExcluded(pathname) || snoozed() || shownThisVisit()) return
