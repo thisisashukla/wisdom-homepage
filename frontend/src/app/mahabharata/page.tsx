@@ -87,7 +87,7 @@ export default function Page() {
             items={[
               { href: PATHS.gita, title: 'Where the Gita sits', body: 'Book six, chapters 23 to 40, told by Sanjaya after Bhishma falls.', location: 'hub_start_gita' },
               { href: PATHS.yaksha, title: <>The Yaksha&apos;s questions</>, body: 'What is heavier than the earth? Yudhishthira’s answers, and a chance to try your own.', location: 'hub_start_yaksha' },
-              { href: PATHS.game, title: 'Stand on Arjuna’s chariot', body: 'Hear the conches, draw the bow, and hold your nerve as the sun goes down.', location: 'hub_start_game' },
+              { href: PATHS.game, title: 'Play the Mahabharat as Arjuna', body: 'A free game in your browser. Hear the conches, draw the bow, and hold your nerve as the sun goes down.', location: 'hub_start_game' },
               { href: PATHS.quotes, title: '25 lines from the Mahabharata', body: 'Lines people still quote, and the moment in the story each one comes from.', location: 'hub_start_quotes' },
             ]}
           />

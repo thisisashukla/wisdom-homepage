@@ -11,7 +11,7 @@
  *     click on a control), Opened (a disclosure, drawer, sheet or item page opened),
  *     Toggled (a two-way switch; send `to`), Switched (language), Selected (a choice
  *     from options), Started / Completed / Failed / Cancelled (multi-step flows),
- *     Copied / Shared / Saved / Played (content actions).
+ *     Copied / Shared / Saved / Played (content actions), Paused / Closed (something the reader was inside).
  *     Not used for new events: Tapped (use Clicked), Shown / Seen (use Viewed), Picked (use Selected).
  *   - Name the object, never the funnel. The funnel is the `funnel` property, added
  *     automatically from the URL. "Script Toggled" on every funnel, not "Shalaka Script Toggled".
@@ -122,17 +122,32 @@ export const EVENTS = {
   CharacterChoiceOpened: 'Character Choice Opened',
   YakshaQuizAnswered: 'Yaksha Quiz Answered',
   YakshaQuizCompleted: 'Yaksha Quiz Completed',
-  // Games (public/game-files/<slug>), from components/site/GameLauncher only. All carry item_id (the slug) and item_type 'game'.
+  // Games (public/game-files/<slug>), from components/site/GameLauncher only. All carry item_id (the slug), item_type 'game' and
+  // game_session (one id from open to close). After loading they also carry input ('touch' | 'mouse') and orientation.
+  // PERFORMANCE, on Wave Completed (that wave only) and Completed (the whole battle): score, felled, shots, hits, accuracy (0 to 100),
+  // perfect_shots, blocked_by_shield, cut (arrows shot out of the air), evaded (last-moment dodges), steps, ducks, strength_lost,
+  // wounds_archer, wounds_side_arrow, wounds_spearman, wounds_elephant, astras, astras_offered, felled_by_astra, ease (0 to 3, help
+  // given after falls), duration_sec (fighting only), fps, picture_quality (100 = full), attempt.
   /** The button that opens the game: { location }. */
   GameOpened: 'Game Opened',
-  /** The game is ready to play: { load_ms }. */
+  /** The game is ready to play: { load_ms, battles_played (before today's, on this device) }. */
   GameLoaded: 'Game Loaded',
-  /** A run began: { attempt }. */
+  /** It could not load or broke while playing: { stage, reason, load_ms, wave }. */
+  GameFailed: 'Game Failed',
+  /** The player opened "Learn the bow". */
+  GameHelpOpened: 'Game Help Opened',
+  /** A battle began: { attempt, from_wave (above 1 = standing again after a fall), ease, battles_played, best_wave, sound_on }. */
   GameStarted: 'Game Started',
-  /** A wave survived: { wave (1-based), strength (0 to 100), score, fps }. */
+  /** A wave survived, 1 to 5: { wave, strength (left, 0 to 100) } + PERFORMANCE. */
   GameWaveCompleted: 'Game Wave Completed',
-  /** A run ended: { result: 'won' | 'lost', wave, score, felled, cut, evaded, ease (0 to 3, help given after falls), astras (times a divya astra was called), accuracy, duration_sec, fps, attempt }. */
+  /** A divya astra called: { astra: 'wind' | 'many_arjunas' | 'serpents', advised, followed_advice, full_power, wave, strength, foes, cast_number }. */
+  AstraSelected: 'Astra Selected',
+  /** The player paused or looked away: { via: 'button' | 'left_screen', stage, wave, strength, score, battle_sec }. With no later event, this is where they left. */
+  GamePaused: 'Game Paused',
+  /** A battle ended: { result: 'won' | 'lost', wave, felled_by (what gave the last wound), strength_at_wave_start, from_wave, longest_streak, rescued_by_krishna, intro_skipped, is_best, best_score, best_wave, battles_played, battles_won } + PERFORMANCE. */
   GameCompleted: 'Game Completed',
+  /** The game was closed: { via: 'button' | 'back' | 'page', stage: 'loading' | 'menu' | 'help' | 'intro' | 'battle' | 'paused' | 'end', open_sec, battles (this visit), loaded_percent, hints_done, wave, strength, score, battle_sec }. */
+  GameClosed: 'Game Closed',
   // Ramayana
   SceneViewed: 'Scene Viewed',
   SceneLampClicked: 'Scene Lamp Clicked',

@@ -74,5 +74,14 @@ h1{font-weight:800;font-size:clamp(62px,15vmin,150px);line-height:.86;margin:0;l
 <section class="screen" id="paused" hidden><h1 style="font-size:clamp(44px,9vmin,84px)">Hold</h1><button class="big" id="resume">Return to the field</button><button id="quit">Leave the field</button></section>
 <section class="screen" id="end" hidden><h1 id="et" style="font-size:clamp(48px,11vmin,110px)"></h1><p class="sub" id="es"></p><div id="stats"></div><button class="big" id="again">Stand again</button><button id="home">Back to the start</button></section>
 </div>
+<script>
+// Before the game is up, and if it ever breaks: say so on screen, and tell the page why (once).
+window.wisdomGame={status:function(){return{stage:'loading',loaded_percent:parseInt(document.getElementById('lb').style.width)||0}}};
+(function(){var sent=0;function fail(why){if(sent++)return;var g=window.wisdomGame,s=g.status();if(!g.ready)document.getElementById('load').textContent='The field could not open in this browser. Try Chrome or Safari, or a newer device.';
+if(parent!==self)parent.postMessage({source:'wisdom-game',type:'failed',stage:s.stage,wave:s.wave,reason:String(why).slice(0,140),load_ms:Math.round(performance.now())},location.origin)}
+addEventListener('error',function(e){fail(e.message||'could not load '+(e.target&&(e.target.src||e.target.href)||'a file').split('/').pop())},true);
+addEventListener('unhandledrejection',function(e){var r=e.reason;fail(r&&r.message||r)});
+document.getElementById('c').addEventListener('webglcontextlost',function(){fail('graphics context lost')})})();
+</script>
 <script type="module" src="./js/main.js"></script>
 </body></html>

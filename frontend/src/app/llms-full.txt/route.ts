@@ -35,6 +35,7 @@ Hindi verse pages for chapters 1, 2, 3 and 6 (209 verses) also carry a Hindi bha
 Find a verse by number or by a line you remember: ${SITE}/search (Hindi: ${SITE}/hi/search)
 The 12 key ideas of the Gita, in an order that builds, each with its verses: ${SITE}/gita/key-ideas (Hindi, गीता के 12 मूल शब्द: ${SITE}/hi/gita/mool-shabd)
 Ramayana scene pages (${SITE}/ramayana/in-the-original) and Mahabharata character pages (${SITE}/mahabharata/characters/{name}) open with a direct answer and the source line it rests on.
+Kurukshetra is a free Mahabharat game played in the browser, with no download, from Arjuna's chariot: ${SITE}/games/kurukshetra
 
 Translation: the Wisdom translation, edited by Ankur Shukla from public-domain English sources.
 The Sanskrit comes from standard published editions. The English commentary on the verse pages is drafted with a language model and edited before publishing.

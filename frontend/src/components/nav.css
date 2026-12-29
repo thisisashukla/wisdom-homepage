@@ -159,6 +159,9 @@ nav.site-nav.site-nav--scrolled .nav-page-link {
 @media (max-width: 1100px) and (min-width: 961px) {
   .nav-links { gap: 20px; }
 }
+@media (max-width: 1020px) and (min-width: 961px) {
+  .nav-links { gap: 14px; }
+}
 
 /* Mobile: one plain link to the reader beside the menu (not a button). */
 .nav-read-mobile { display: none; } /* retired: "Read the Gita" lives in the drawer */

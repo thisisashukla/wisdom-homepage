@@ -21,6 +21,8 @@ export const NAV_PRIMARY: NavItem[] = [
   { label: { en: 'Verse of the Day', hi: 'आज का श्लोक' }, href: { en: '/gita/today', hi: '/hi/gita/today' }, match: ['/gita/today', '/hi/gita/today'] },
   { label: { en: 'Reading Plans', hi: 'रीडिंग प्लान' }, href: same('/reading-plans'), match: ['/reading-plans', '/gita-for', '/bhagavad-gita-in-30-days', '/bhagavad-gita-in-7-days', '/bhagavad-gita-one-verse-a-day', '/read-gita-in-18-days'] },
   { label: { en: 'Blog', hi: 'ब्लॉग' }, href: same('/blogs'), match: ['/blogs', '/hi/blogs'] },
+  // One game so far, so the label says what you do in it. With a second one, point this at /games and call it "Games".
+  { label: { en: 'Play as Arjuna', hi: 'अर्जुन बनें' }, href: same('/games/kurukshetra'), match: ['/games'] },
 ]
 
 /** "Beyond the Gita": the scripture funnels, in the More menu, the drawer and the footer. */
