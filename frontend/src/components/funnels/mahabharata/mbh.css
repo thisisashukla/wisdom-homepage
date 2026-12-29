@@ -29,6 +29,14 @@
 .mb-method a { color: var(--gold-light); text-decoration: underline; text-decoration-color: rgba(245, 201, 106, 0.4); text-underline-offset: 3px; }
 .mb-screened { font-size: 14px; }
 
+/* ── The Kurukshetra game: four things your hands do ──────────────────── */
+.mb-hands { list-style: none; display: grid; gap: 22px 40px; }
+.mb-hands li { border-top: 1px solid var(--border-strong); padding-top: 14px; }
+.mb-hands h3 { font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.25; color: var(--gold-light); }
+.mb-hands p { margin-top: 6px; font-size: 16px; line-height: 1.6; color: var(--text-dim); }
+@media (min-width: 640px) { .mb-hands { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .mb-hands { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
 /* ── Eighteen books ───────────────────────────────────────────────────── */
 .mb-parvas { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 40px; }
 .mb-parva { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 14px; padding: 16px 0; border-bottom: 1px solid var(--border); }

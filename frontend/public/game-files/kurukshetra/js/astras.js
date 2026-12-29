@@ -1,0 +1,36 @@
+// Arjuna's divya astras. What each one does comes from the Mahabharata, where he uses all three against the Samsaptakas.
+//  Vayavya  Drona Parva 19 (Ganguli): it clears their rain of arrows, and Vayu carries men and elephants off like dry leaves.
+//  Tvashtra Drona Parva 19: countless forms of Arjuna (and Krishna) appear, and the army strikes itself, each taking the other for him.
+//  Naga     Karna Parva 53: serpents bind their legs; they stand like stone while he shoots.
+// In the text Arjuna chooses the weapon himself. Krishna's advice, his words and the charge are the game's own.
+import * as THREE from 'three';
+import {time,SUN} from './world.js';
+export const NEED=3,FULL=5,RETURN=20; // men felled unhurt to earn it, to fill it, and seconds before it returns
+export const ASTRAS={
+ v:{n:'Vayavyastra',d:'वायव्यास्त्र',s:'Wind',say:'Partha, their arrows hide the sky. Call the wind.',cast:'The wind carries them off',dur:[4,6],tint:[.80,.88,.95]},
+ t:{n:'Tvashtrastra',d:'त्वाष्ट्रास्त्र',s:'Many Arjunas',say:'They stand thick, Partha. Let them see you everywhere.',cast:'They turn on each other',dur:[7,9.5],tint:[1.0,.70,.25]},
+ n:{n:'Nagastra',d:'नागास्त्र',s:'Serpents',say:'They will not stop, Partha. Bind their feet.',cast:'Their feet are bound',dur:[7,9.5],tint:[.62,.80,.50]}};
+// Which one helps most right now: arrows and wounds call for wind, a crowd for illusion, charging men and elephants for serpents.
+export function advise(foes,air,hp,last,used){const l=foes.filter(f=>f.st!=='dead'&&f.z>-62),e=l.filter(f=>f.k==='e').length,near=l.filter(f=>f.k==='s'&&f.z>-30).length;
+ const w={v:air*.9+(hp<45?1.6:0)+near*.35,t:(l.length-e)*.62-(l.length<3?3:0),n:e*2.6+near*.75};for(const k in w){if(k===last)w[k]-=1.6;if(!used[k])w[k]+=1.1}return Object.keys(w).sort((a,b)=>w[b]-w[a])[0]}
+const NOISE='float h2(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}';
+export class AstraArt{
+ constructor(scene,hi){this.hi=hi;
+  // the front of the wind: a curved wall of driven dust that runs out across the field
+  this.wind=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,64,1,true,Math.PI*.55,Math.PI*.9),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:2,uniforms:{T:time,a:{value:0}},vertexShader:'varying vec2 q;varying float x;void main(){q=uv;x=position.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`uniform float T,a;varying vec2 q;varying float x;${NOISE}void main(){vec2 p=vec2(q.x*34.+T*7.,q.y*3.);p.x+=n2(vec2(q.x*9.,q.y*5.-T*2.))*3.;float s=n2(p*vec2(.45,2.2))*.6+n2(p*vec2(1.3,5.))*.4;float m=smoothstep(.30,.95,s+(.55-q.y)*.75)*smoothstep(1.,.45,q.y)*smoothstep(0.,.10,q.x)*smoothstep(1.,.90,q.x);gl_FragColor=vec4(mix(vec3(.62,.40,.25),vec3(1.25,.86,.52),s*s+.25*q.y),m*a*.85);}`}));
+  this.wind.frustumCulled=false;this.wind.visible=false;this.wind.renderOrder=7;scene.add(this.wind);this.R=0;
+  // serpents: one tube, bent in the shader from a crawling line into a coil round the legs
+  const N=44,M=6,pos=[],sa=[],ix=[];for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){pos.push(0,0,0);sa.push(i/N,j/M*Math.PI*2)}for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;ix.push(a,b,a+1,a+1,b,b+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((_,i)=>i%3===1?1:0),3));g.setAttribute('sa',new THREE.Float32BufferAttribute(sa,2));g.setIndex(ix);this.iv=new THREE.InstancedBufferAttribute(new Float32Array(40*2),2);g.setAttribute('iv',this.iv);
+  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.28,metalness:.35,side:2});m.onBeforeCompile=s=>{s.uniforms.T=time;s.vertexShader=`uniform float T;attribute vec2 sa,iv;varying vec2 vS;
+   vec3 C(float s){vec3 l=vec3(sin(s*13.-T*13.+iv.y)*.13*(1.-s*.4),.07,-s*1.9+.6);float a=s*14.5+iv.y,r=.27-.05*s+.05*sin(T*3.+iv.y);vec3 c=vec3(cos(a)*r,.07+s*.80,sin(a)*r);c+=vec3(0.,.12*smoothstep(.9,1.,s),.0);return mix(l,c,iv.x);}\n`+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 cc=C(sa.x),tt=normalize(C(sa.x+.012)-C(sa.x-.012)),bb=normalize(cross(tt,vec3(.01,1.,.02))),nn=cross(bb,tt);vec3 objectNormal=bb*cos(sa.y)+nn*sin(sa.y);`).replace('#include <begin_vertex>',`float rr=.075*smoothstep(0.,.35,sa.x)*(1.+.55*smoothstep(.93,.965,sa.x))*smoothstep(1.002,.975,sa.x);vec3 transformed=cc+objectNormal*rr;vS=sa;`);
+   s.fragmentShader='varying vec2 vS;\n'+s.fragmentShader.replace('#include <color_fragment>','float sc=step(.5,fract(vS.x*46.+.5*step(.5,fract(vS.y*.955))));diffuseColor.rgb=mix(vec3(.035,.07,.035),vec3(.40,.30,.08),sc*.7);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*vec3(.45,.8,.3)*.55;')};
+  this.snake=new THREE.InstancedMesh(g,m,40);this.snake.count=0;this.snake.frustumCulled=false;this.snake.castShadow=false;scene.add(this.snake);this.ghosts=null}
+ // Arjuna at full draw, frozen into one light mesh, so the field can fill with him.
+ bake(root,bow,at){const P=[],Nn=[],I=[],v=new THREE.Vector3(),n=new THREE.Vector3(),nm=new THREE.Matrix3();root.updateMatrixWorld(true);const take=o=>{if(!o.isMesh||!o.visible||/hair|gems|ear|neck1|qfletch/.test(o.name))return;const p=o.geometry.attributes.position,q=o.geometry.attributes.normal,b=P.length/3;if(!q)return;const sk=o.isSkinnedMesh;nm.getNormalMatrix(o.matrixWorld);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);n.fromBufferAttribute(q,i);if(sk){const w=n.clone().multiplyScalar(.02).add(v);o.applyBoneTransform(i,v);o.applyBoneTransform(i,w);n.copy(w.sub(v))}v.applyMatrix4(o.matrixWorld);n.applyMatrix3(nm).normalize();P.push(v.x-at.x,v.y-at.y,v.z-at.z);Nn.push(n.x,n.y,n.z)}const x=o.geometry.index;if(x)for(let i=0;i<x.count;i++)I.push(x.getX(i)+b);else for(let i=0;i<p.count;i++)I.push(i+b)};
+  root.traverse(take);bow.updateMatrixWorld(true);bow.traverse(take);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setIndex(I);const c=this.hi?12:5;this.gv=new THREE.InstancedBufferAttribute(new Float32Array(c*2),2);g.setAttribute('gv',this.gv);
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:true,uniforms:{T:time},vertexShader:'attribute vec2 gv;varying vec3 n,e;varying float k,y,s;void main(){vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);n=normalize(mat3(instanceMatrix)*normal);e=cameraPosition-w.xyz;k=gv.x;s=gv.y;y=position.y;gl_Position=projectionMatrix*viewMatrix*w;}',
+   fragmentShader:`uniform float T;varying vec3 n,e;varying float k,y,s;${NOISE}void main(){vec3 N=normalize(n),E=normalize(e);float f=pow(1.-abs(dot(N,E)),1.6);float l=max(dot(N,normalize(vec3(${SUN.x},.5,${SUN.z}))),0.);float b=.5+.5*sin(y*26.-T*7.+s);float d=n2(gl_FragCoord.xy*.35+s)*.6+y*.22;if(d>k*1.35)discard;vec3 c=vec3(.75,.36,.09)*(.35+.6*l)+vec3(1.7,1.0,.36)*f+vec3(.35,.18,.04)*b*f;gl_FragColor=vec4(c,k*(.42+.55*f));}`});
+  this.ghosts=new THREE.InstancedMesh(g,m,c);this.ghosts.count=0;this.ghosts.frustumCulled=false;this.ghosts.renderOrder=4;this.scene=1;return this.ghosts}
+}

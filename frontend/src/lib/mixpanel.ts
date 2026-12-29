@@ -36,6 +36,7 @@ const FUNNEL_PREFIXES: [RegExp, string][] = [
   [/^\/(hi\/)?hanuman-chalisa(\/|$)/, 'hanuman-chalisa'],
   [/^\/hanuman-jayanti-\d{4}(\/|$)/, 'hanuman-chalisa'],
   [/^\/(hi\/)?mahabharata(\/|$)/, 'mahabharata'],
+  [/^\/games(\/|$)/, 'games'],
   [/^\/(hi\/)?upanishads?(\/|$)/, 'upanishads'],
   [/^\/(hi\/)?ashtavakra-gita/, 'other-gitas'],
   [/^\/gitas(\/|$)/, 'other-gitas'],

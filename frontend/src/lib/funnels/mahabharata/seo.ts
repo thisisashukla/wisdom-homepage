@@ -13,6 +13,7 @@ export const PATHS = {
   yaksha: '/mahabharata/yaksha-prashna',
   vidura: '/mahabharata/vidura-niti',
   quotes: '/mahabharata/quotes',
+  game: '/games/kurukshetra',
   character: (slug: string) => `/mahabharata/characters/${slug}`,
 } as const
 

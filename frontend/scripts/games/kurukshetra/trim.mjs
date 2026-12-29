@@ -1,0 +1,3 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {prune,meshopt} from '@gltf-transform/functions';import {MeshoptEncoder,MeshoptDecoder} from 'meshoptimizer';
+await MeshoptEncoder.ready;await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder});
+for(const[f,re]of[['army',/_far$/],['beasts',/^elephant$/]]){const d=await io.read(`../game/${f}.glb`);for(const n of d.getRoot().listNodes())if(!re.test(n.getName()))n.dispose();await d.transform(prune(),meshopt({encoder:MeshoptEncoder,level:'medium'}));await io.write(`../game/small-${f}.glb`,d)}

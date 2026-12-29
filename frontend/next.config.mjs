@@ -36,6 +36,8 @@ const nextConfig = {
       // so search engines see one canonical copy.
       { source: '/dhyaan', has: [{ type: 'host', value: WISDOM_HOSTS }], destination: `https://${DHYAAN_HOST}`, permanent: true },
       { source: '/dhyaan/:path*', has: [{ type: 'host', value: WISDOM_HOSTS }], destination: `https://${DHYAAN_HOST}/:path*`, permanent: true },
+      // One game so far; when there are more, this becomes a page.
+      { source: '/games', destination: '/games/kurukshetra', permanent: false },
       // Share-card short link (printed on the in-app Nivāta card).
       { source: '/n', has: [{ type: 'host', value: DHYAAN_HOSTS }], destination: '/nivata', permanent: false },
       // Google has indexed the old static-export .html URL; 301 to the clean canonical.
@@ -92,6 +94,13 @@ const nextConfig = {
 
   async headers() {
     return [
+      // Browser games (public/game-files/<slug>; their pages live at /games/<slug>): the page around them is the one to index. Models, textures and
+      // sound rarely change; give a changed file a new name.
+      { source: '/game-files/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
+      {
+        source: '/game-files/:slug/:dir(assets|vendor)/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
+      },
       {
         // Chapter blog pages — allow the CDN to hold them briefly but keep
         // them revalidatable so content edits appear within the hour.

@@ -14,6 +14,7 @@ export default function entries(): MetadataRoute.Sitemap {
     { url: gitaEn, lastModified, changeFrequency: 'monthly', priority: 0.9, alternates: twin },
     { url: gitaHi, lastModified, changeFrequency: 'monthly', priority: 0.8, alternates: twin },
     { url: `${SITE}/mahabharata/yaksha-prashna`, lastModified, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${SITE}/games/kurukshetra`, lastModified: new Date('2026-12-29'), changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE}/mahabharata/quotes`, lastModified, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE}/mahabharata/vidura-niti`, lastModified, changeFrequency: 'monthly', priority: 0.6 },
     ...CHARACTERS.map((c) => ({

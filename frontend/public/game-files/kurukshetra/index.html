@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Kurukshetra</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:'Sofia Sans Extra Condensed';src:url(./assets/sofia.woff2) format('woff2');font-weight:1 1000;font-display:swap}
+@font-face{font-family:'Tiro Devanagari Sanskrit';src:url(./assets/tiro-astra.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--ink:#f5e8cc;--sun:#f5c96a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;background:#120505;color:var(--ink);overflow:hidden;font:600 22px/1.15 "Sofia Sans Extra Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#ui{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 10px #1a0d06b0}
+button[hidden]{display:none!important}button{all:unset;cursor:pointer;touch-action:manipulation;pointer-events:auto;min-height:44px;display:flex;align-items:center;font-size:27px;opacity:.86;transition:transform .2s,opacity .2s}
+button:hover,button:focus-visible{opacity:1;transform:translateX(6px)}button:focus-visible{outline:2px solid var(--sun);outline-offset:4px}
+button.big{font-size:38px;font-weight:800;opacity:1}
+.screen{position:absolute;inset:0;padding:clamp(24px,7vmin,76px);display:flex;flex-direction:column;justify-content:center;gap:2px;transition:opacity .5s;background:linear-gradient(90deg,#140b07b8,#140b0760 38%,transparent 68%)}
+.screen[hidden]{display:flex;opacity:0;visibility:hidden}
+h1{font-weight:800;font-size:clamp(62px,15vmin,150px);line-height:.86;margin:0;letter-spacing:-.01em}
+.dev{font:400 clamp(22px,4.4vmin,40px)/1.3 "Tiro Devanagari Sanskrit",serif;color:var(--sun)}
+.sub{font-weight:500;font-size:25px;max-width:22em;margin:12px 0 20px;opacity:.92}
+.how{max-width:27em;font-weight:500;font-size:23px}.how b{font-weight:800}.how p{margin:0 0 10px}
+#hud{position:absolute;inset:0;opacity:0;transition:opacity .4s}#hud.on{opacity:1}
+#tl{position:absolute;left:clamp(16px,3vmin,34px);top:clamp(14px,2.6vmin,30px)}
+#score{font-weight:800;font-size:clamp(42px,7vmin,62px);line-height:.9}#mult{font-weight:800;font-size:30px;color:var(--sun);margin-left:10px}#wave{font-size:26px;margin-left:12px;opacity:.9}
+.bar{display:flex;align-items:center;gap:10px;font-size:20px;margin-top:7px}.bar i{display:block;width:clamp(120px,24vmin,190px);height:5px;background:#f6ecd938}.bar i u{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 50%}
+#pause{position:absolute;right:20px;top:12px;width:48px;height:48px;justify-content:center;font-size:24px}
+#pause::before{content:"";width:5px;height:20px;border:solid var(--ink);border-width:0 5px;box-sizing:content-box}
+#pause:hover{transform:none}
+#bl{position:absolute;left:clamp(16px,3vmin,34px);bottom:clamp(14px,3vmin,30px);transition:opacity .6s}
+#bl h2{margin:0;font-weight:800;font-size:clamp(34px,6vmin,54px);line-height:1}#bl p{margin:4px 0 12px;font-weight:500;font-size:24px}
+#keys{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:20px}kbd{font:inherit;border:1.5px solid #f6ecd9b0;border-radius:4px;padding:1px 9px;margin-right:6px}
+#msg{letter-spacing:.005em;position:absolute;left:0;right:0;top:27%;text-align:center;font-weight:800;font-size:clamp(30px,6vmin,52px);opacity:0}
+#msg.low{top:auto;bottom:9%}
+#astra{position:absolute;right:clamp(12px,3vmin,34px);bottom:clamp(14px,3vmin,30px);text-align:right;--c:0deg}
+#ah{display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:20px;margin-bottom:8px}#ah b{font-weight:800}
+#pips{display:flex;gap:5px}#pips i{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid #f6ecd9a0}#pips i.on{background:var(--sun);border-color:var(--sun)}#pips i:nth-child(3){margin-right:7px}
+#ab{display:flex;gap:14px;justify-content:flex-end}#ab button{flex-direction:column;gap:3px;width:66px;font-size:19px;font-weight:600;opacity:.62;position:relative}#ab button:hover{transform:none}
+#ab i{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--sun) var(--c),#f6ecd92e 0)}#ab i::before{content:"";position:absolute;width:52px;height:52px;border-radius:50%;background:#2a160ce0}
+#ab svg{width:32px;height:32px;position:relative;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#ab kbd{position:absolute;right:-4px;top:-4px;margin:0;font-size:16px;padding:0 6px;background:#2a160c}
+#astra.cool #ab i{background:conic-gradient(#d9c39a var(--c),#f6ecd92e 0)}#astra.ok #ab button{opacity:1}#astra.ok #ab .pick i::before,#ab .now i::before{background:var(--sun)}#astra.ok #ab .pick svg,#ab .now svg{stroke:#3a1608}#astra.ok #ab .pick i{animation:beat 1.1s ease-in-out infinite}#astra.live #ab button{opacity:.35}#astra.live #ab .now{opacity:1}
+#astra.full #ast,#astra.ok #ast{color:var(--sun)}@keyframes beat{50%{box-shadow:0 0 0 7px #f5c96a50,0 0 26px #f5c96a90}}
+#adv{position:absolute;right:clamp(12px,3vmin,34px);bottom:172px;max-width:15em;text-align:right;font-weight:500;font-size:27px;opacity:0;transition:opacity .35s}#adv.on{opacity:1}#adv b{display:block;font-weight:800;color:var(--sun);font-size:22px}
+#call{position:absolute;left:0;right:0;top:17%;text-align:center;opacity:0;transition:opacity .4s}#call.on{opacity:1}#an{font-weight:800;font-size:clamp(46px,10vmin,96px);line-height:.95}#an span{display:block;font:400 clamp(24px,4.5vmin,42px)/1.4 "Tiro Devanagari Sanskrit",serif;color:var(--sun)}#as{font-weight:500;font-size:26px;margin-top:4px}
+#hurt{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#7a1408d0)}
+#warn{position:absolute;inset:0}
+#load{position:absolute;left:clamp(24px,7vmin,76px);bottom:clamp(24px,7vmin,76px);font-size:24px}#load i{display:block;width:240px;height:3px;background:#f6ecd940;margin-top:8px}#load u{display:block;height:100%;width:0;background:var(--sun);transition:width .2s}
+#stats{display:grid;grid-template-columns:auto auto;gap:2px 26px;justify-content:start;font-size:26px;margin:0 0 18px}#stats b{font-weight:800}
+@media(max-width:700px),(max-height:480px){.sub{font-size:22px}button{font-size:25px}.screen{background:linear-gradient(0deg,#140b07c8,#140b0750 60%,transparent);justify-content:flex-end}}
+#steps,#coach,.thumb,.touch .desk{display:none}.touch .thumb{display:block}.screen{overflow-y:auto}.screen>:first-child{margin-top:auto}.screen>:last-child{margin-bottom:auto}.touch .screen>:last-child{margin-bottom:0}
+.touch #ab kbd,.touch #keys,.touch #ah b{display:none}.touch #bl{top:104px;bottom:auto}.touch #bl h2{font-size:32px}.touch #bl p{font-size:21px;margin-bottom:0}.touch #adv{font-size:24px;bottom:146px}
+.touch #steps{display:flex;gap:10px;position:absolute;left:14px;bottom:20px}.touch #steps button{width:62px;height:62px;min-height:0;border-radius:50%;justify-content:center;border:2px solid #f6ecd9b0;background:#2a160c90;opacity:1;touch-action:none;box-sizing:border-box}#steps button:hover{transform:none}#steps button:active{background:var(--sun);transform:scale(.94)}#steps svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#steps button:active svg{stroke:#3a1608}#steps.hot button{border-color:#ff8a3a;box-shadow:0 0 0 5px #ff8a3a45}
+.touch #astra{right:14px;bottom:20px}.touch #ah{margin-bottom:6px}.touch #ab{gap:8px;align-items:flex-end}.touch #ab button{width:44px;min-height:0;touch-action:none;flex:none;transition:none}.touch #ab span{display:none}.touch #ab i{width:44px;height:44px}.touch #ab i::before{width:37px;height:37px}.touch #ab svg{width:23px;height:23px}
+.touch #astra.ok #ab button{width:52px}.touch #astra.ok #ab i{width:52px;height:52px}.touch #astra.ok #ab i::before{width:45px;height:45px}.touch #astra.ok #ab .pick{width:72px}.touch #astra.ok #ab .pick i{width:72px;height:72px}.touch #astra.ok #ab .pick i::before{width:64px;height:64px}.touch #astra.ok #ab .pick svg{width:38px;height:38px}
+.touch #coach{display:block;position:absolute;left:16px;right:16px;bottom:168px;text-align:center;font-weight:800;font-size:29px;opacity:0;transition:opacity .25s}.touch #coach.on{opacity:1}
+@media(orientation:portrait){.touch #msg{top:22%}.touch #call{top:19%}}
+@media(max-height:480px){.touch #steps{left:22px;bottom:16px}.touch #astra{right:22px;bottom:16px}.touch #tl{left:22px;display:flex;align-items:baseline;flex-wrap:wrap}.touch #score{font-size:36px}.touch .bar{margin:0 0 0 18px}.touch #bl{left:22px;top:58px}.touch #coach{bottom:26px}.touch #adv{bottom:122px;font-size:22px}.touch #pause{right:20px;top:6px}#call{top:9%}#an{font-size:46px}#an span{font-size:22px}#as{font-size:21px}#msg{top:20%}.how{font-size:18px;columns:2;max-width:46em}.how p{margin-bottom:6px;break-inside:avoid}.how+button{font-size:26px}#stats{grid-template-columns:auto auto auto auto;font-size:21px;margin-bottom:6px}}
+@media(max-height:480px){h1{font-size:54px}.sub{margin:4px 0 6px}.dev{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/build/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
+</head><body>
+<canvas id="c" aria-label="Battlefield"></canvas>
+<div id="ui">
+<div id="hurt"></div><svg id="warn" aria-hidden="true"></svg>
+<div id="hud"><div id="tl"><span id="score">0</span><span id="mult"></span><span id="wave">1 / 5</span>
+<div class="bar"><i><u id="hp"></u></i>Strength</div></div>
+<button id="pause" aria-label="Pause"></button>
+<div id="bl"><h2 id="wt"></h2><p id="ws"></p><div id="keys"><span class="k"><kbd>Hold</kbd>Draw</span><span class="k"><kbd>Move</kbd>Aim</span><span class="k"><kbd>A</kbd><kbd>D</kbd>Step aside</span><span class="k"><kbd>S</kbd>Duck</span><span class="k"><kbd>Space</kbd>Divya astra</span></div></div>
+<div id="adv" role="status"><b>Krishna</b><span id="advt"></span></div><div id="astra" class="cool"><div id="ah"><b>Divya astra</b><span id="ast"></span><div id="pips"><i></i><i></i><i></i><i></i><i></i></div></div><div id="ab"><button id="as-v" aria-label="Vayavyastra, wind"><i><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M5 13h17a4.5 4.5 0 1 0-4.5-4.5M5 19h23a4.5 4.5 0 1 1-4.5 4.5M5 25h11a3.5 3.5 0 1 1-3.5 3.5"/></svg></i><span>Wind</span><kbd>1</kbd></button><button id="as-t" aria-label="Tvashtrastra, many Arjunas"><i><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M13 6c9 5 9 17 0 22M13 6v22M20 8c7 4.5 7 13.5 0 18M26 10.5c4 3.5 4 9.5 0 13"/><path d="M4 17h9"/></svg></i><span>Many</span><kbd>2</kbd></button><button id="as-n" aria-label="Nagastra, serpents"><i><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M8 27c14 3 20-3 12-7s-16-3-11-8 13-1 12-6c-.4-2-3-2.5-4.5-1"/><path d="M24 5l3-1.5M8 27l-3 1"/></svg></i><span>Serpents</span><kbd>3</kbd></button></div></div><div id="steps"><button id="stl" aria-label="Step left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><button id="str" aria-label="Step right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div><div id="coach" role="status"></div><div id="call"><div id="an"></div><div id="as"></div></div></div><div id="msg" role="status"></div>
+<div id="fps" hidden style="position:absolute;right:16px;bottom:10px;font-size:18px"></div><div id="load">Lighting the field<i><u id="lb"></u></i></div>
+<section class="screen" id="menu" hidden><div class="dev" lang="sa">कुरुक्षेत्र</div><h1>Kurukshetra</h1><p class="sub">Stand behind Arjuna as the sun goes down. Breathe, draw, and let go.</p>
+<button class="big" id="play">Take up the bow</button><button id="howb">Learn the bow</button><button id="snd">Sound on</button><button id="leave" hidden>Step off the field</button></section>
+<section class="screen" id="howto" hidden><h1 style="font-size:clamp(44px,9vmin,84px)">The bow</h1><div class="how thumb"><p><b>Touch and hold</b> anywhere to draw. <b>Slide</b> to aim. <b>Let go</b> to shoot. Your thumb never has to cover the man.</p><p>Hold until the ring closes. A full draw goes through a shield.</p><p>When an orange ring closes on you, tap an <b>arrow button</b> to step. Flick down to duck.</p><p>Fell three men without a wound and Krishna names a <b>divya astra</b>. Tap the one that glows.</p></div><div class="how desk"><p><b>Hold</b> to draw, <b>move</b> to aim, <b>let go</b> to shoot. You can change your aim at any moment before you let go.</p><p>A short draw is a quick arrow. Wait for the ring to close and let go right then: the arrow is faster and goes through more than one man.</p><p>When an orange ring closes on you, <b>step</b> aside with <b>A</b> and <b>D</b>. <b>S</b> ducks. Step at the last moment and time slows for you.</p><p>Aim at an arrow in the air to cut it down. Hits in a row quicken your hands.</p><p>Fell three men without a wound and Krishna names a <b>divya astra</b>. Press <b>Space</b> to take his advice, or choose with <b>1</b>, <b>2</b>, <b>3</b>. Fell five and it comes at full power. Then it needs time to return.</p></div><button class="big" id="back">Back</button></section>
+<section class="screen" id="paused" hidden><h1 style="font-size:clamp(44px,9vmin,84px)">Hold</h1><button class="big" id="resume">Return to the field</button><button id="quit">Leave the field</button></section>
+<section class="screen" id="end" hidden><h1 id="et" style="font-size:clamp(48px,11vmin,110px)"></h1><p class="sub" id="es"></p><div id="stats"></div><button class="big" id="again">Stand again</button><button id="home">Back to the start</button></section>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body></html>

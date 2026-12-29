@@ -122,6 +122,17 @@ export const EVENTS = {
   CharacterChoiceOpened: 'Character Choice Opened',
   YakshaQuizAnswered: 'Yaksha Quiz Answered',
   YakshaQuizCompleted: 'Yaksha Quiz Completed',
+  // Games (public/game-files/<slug>), from components/site/GameLauncher only. All carry item_id (the slug) and item_type 'game'.
+  /** The button that opens the game: { location }. */
+  GameOpened: 'Game Opened',
+  /** The game is ready to play: { load_ms }. */
+  GameLoaded: 'Game Loaded',
+  /** A run began: { attempt }. */
+  GameStarted: 'Game Started',
+  /** A wave survived: { wave (1-based), strength (0 to 100), score, fps }. */
+  GameWaveCompleted: 'Game Wave Completed',
+  /** A run ended: { result: 'won' | 'lost', wave, score, felled, cut, evaded, ease (0 to 3, help given after falls), astras (times a divya astra was called), accuracy, duration_sec, fps, attempt }. */
+  GameCompleted: 'Game Completed',
   // Ramayana
   SceneViewed: 'Scene Viewed',
   SceneLampClicked: 'Scene Lamp Clicked',

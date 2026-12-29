@@ -333,3 +333,8 @@ a.sx-card--img:hover .sx-card-thumb img { transform: scale(1.04); }
 
 /* A smaller button for tight spots (the install card, a search field): same look, 44px tall. */
 .sx-btn--sm { min-height: 44px; padding: 10px 16px; font-size: 14px; }
+
+/* ── GameLauncher: a game over the whole screen ───────────────────────── */
+.sx-game { position: fixed; inset: 0; z-index: 10000; background: var(--bg); }
+.sx-game iframe { display: block; width: 100%; height: 100%; border: 0; }
+.sx-game-close { position: absolute; top: 12px; right: 16px; }
