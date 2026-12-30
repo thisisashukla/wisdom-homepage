@@ -11,7 +11,7 @@ export const ASTRAS={
  t:{n:'Tvashtrastra',d:'त्वाष्ट्रास्त्र',s:'Many Arjunas',say:'They stand thick, Partha. Let them see you everywhere.',cast:'They turn on each other',dur:[7,9.5],tint:[1.0,.70,.25]},
  n:{n:'Nagastra',d:'नागास्त्र',s:'Serpents',say:'They will not stop, Partha. Bind their feet.',cast:'Their feet are bound',dur:[7,9.5],tint:[.62,.80,.50]}};
 // Which one helps most right now: arrows and wounds call for wind, a crowd for illusion, charging men and elephants for serpents.
-export function advise(foes,air,hp,last,used){const l=foes.filter(f=>f.st!=='dead'&&f.z>-62),e=l.filter(f=>f.k==='e').length,near=l.filter(f=>f.k==='s'&&f.z>-30).length;
+export function advise(foes,air,hp,last,used){const D=f=>Math.hypot(f.x,f.z),l=foes.filter(f=>f.st!=='dead'&&D(f)<62),e=l.filter(f=>f.k==='e'||f.k==='c').length,near=l.filter(f=>f.k==='s'&&D(f)<30).length;
  const w={v:air*.9+(hp<45?1.6:0)+near*.35,t:(l.length-e)*.62-(l.length<3?3:0),n:e*2.6+near*.75};for(const k in w){if(k===last)w[k]-=1.6;if(!used[k])w[k]+=1.1}return Object.keys(w).sort((a,b)=>w[b]-w[a])[0]}
 const NOISE='float h2(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}';
 export class AstraArt{

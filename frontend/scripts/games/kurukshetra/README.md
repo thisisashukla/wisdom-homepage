@@ -2,10 +2,10 @@
 
 - **Page:** `src/app/games/kurukshetra/page.tsx` at /games/kurukshetra, opened by `GameLauncher` (`components/site`).
 - **Game:** `public/game-files/kurukshetra/`, served from /game-files so /games stays free for pages. Plain ES modules, no build step. Edit and refresh.
-  - `js/director.js` who comes in each wave and how hard they press. Tune difficulty here first.
+  - `js/director.js` who comes in each wave, how hard they press, and how fast Krishna drives (`VEL`). Tune difficulty here first.
   - `js/astras.js` the three divya astras: effects, Krishna's lines, sources in the text, and how they look. `NEED`, `FULL` and `RETURN` set the cost.
   - `js/light.js` contact shading and water reflections, worked out from the depth of the finished frame. Computers only. It turns itself off if the frame rate drops.
-  - `js/main.js` rules, controls, camera, picture.
+  - `js/main.js` rules, controls, camera, picture. The crosshair is fixed and the view turns (`view`, `BASE` for the camera, `holdAim` for the lock on a man). Holding the string zooms and slows time while `S.focus` lasts.
   - `playtest.py` simulated beginner, regular and skilled players. Run it after every balance change: a beginner should win some runs, a skilled player should finish hurt.
   - `js/world.js` sky, light, haze, ground, grass. `js/hero.js` Arjuna, Krishna, chariot, horses, bow. `js/audio.js` all sound.
   - `vendor/` three.js 0.180.0 (MIT), only the files used.
@@ -27,8 +27,3 @@ github.com/makehumancommunity/makehuman and set `MAKEHUMAN_DATA` to its `makehum
 - Conches: "Snailhorn.wav" by Ohrwurm, freesound.org/s/64830, CC0, pitched and layered.
 - Fonts: Sofia Sans Extra Condensed and Tiro Devanagari Sanskrit, SIL Open Font License, subset.
 - Gita: 1.14 (white horses, conches), 1.15 (Panchajanya, Devadatta), 1.20 (Hanuman on the banner).
-
-## Phones
-- Touch is a sliding aim: a thumb anywhere holds the draw, sliding moves the aim (further than the thumb, slower while on a man), lifting shoots. The other thumb has step buttons. Quick flicks still step and duck.
-- `python3 playtest.py 4 phone` and `playtest.py 4 wide` play whole games with a simulated thumb, upright and sideways.
-- Shaders and astras are prepared behind the loading bar. If you add a new effect, add it to the hidden frame in `main.js` so its first use does not stutter.

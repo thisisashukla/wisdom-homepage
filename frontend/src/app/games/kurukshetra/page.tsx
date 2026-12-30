@@ -24,10 +24,10 @@ export const metadata: Metadata = pageMeta({
 })
 
 const HANDS = [
-  { t: 'Look', d: 'Move the mouse, or slide a thumb anywhere on the screen. The aim moves with you until you let go.' },
-  { t: 'Draw', d: 'Press and hold. A short draw is a quick arrow. A full draw goes through a shield.' },
+  { t: 'Turn', d: 'Move the mouse, or slide a thumb. Arjuna turns with you, all the way round. They come from every side.' },
+  { t: 'Draw', d: 'Press and hold. He takes aim and the field slows while your focus lasts. A full draw goes through a shield.' },
   { t: 'Let go', d: 'Release as the ring closes. After that, the arrow is on its own.' },
-  { t: 'Move', d: 'Wait for the orange ring to close, then step. Tap the arrows on a phone, or use A and D.' },
+  { t: 'Step', d: 'Wait for the orange ring to close, then step. If the arrow comes from behind, turn and face it.' },
 ]
 
 /** What each weapon does in the text (K. M. Ganguli's section numbers), and what you do with it. */
@@ -39,7 +39,7 @@ const ASTRAS = [
 
 const FAQ = [
   { q: 'Where can I play a Mahabharat game online for free?', a: 'Right here. Kurukshetra opens in your browser on this page. There is nothing to download, no account and no ads.' },
-  { q: 'Can I play on my phone?', a: 'Yes. It runs in the browser on Android phones, iPhones, tablets and computers. Hold with one thumb to draw, slide to aim, and step aside with the other. It loads about 5 MB the first time.' },
+  { q: 'Can I play on my phone?', a: 'Yes. It runs in the browser on Android phones, iPhones, tablets and computers. Slide a thumb to turn, hold to draw, and step aside with the other. It loads about 5 MB the first time.' },
   { q: 'Does Krishna fight?', a: 'No. In the Mahabharata he promises not to take up a weapon in this war, and he drives Arjuna’s chariot. In the game he holds the reins, and nothing on the field can touch him.' },
   { q: 'What comes from the Mahabharata, and what did you make up?', a: 'The white horses, the two conches and Hanuman on the banner come from chapter 1 of the Bhagavad Gita (1.14, 1.15 and 1.20). What the three astras do comes from the Drona and Karna Parvas, and so does the moment Krishna presses the chariot into the earth to save Arjuna (Karna Parva 90). The five waves, the score and Krishna’s advice on which astra to use are ours. In the text Arjuna chooses them himself.' },
   { q: 'Did Arjuna want this battle?', a: 'He put his bow down before it began. Chapter 1 of the Gita ends with him sitting in the chariot, unable to fight (1.47). The rest of the Gita is what Krishna says to him.' },
@@ -106,7 +106,7 @@ export default async function Page() {
           <div className="sx-prose rv">
             <p id="quick-answer">
               Kurukshetra is a free 3D Mahabharat game you play in the browser, with nothing to download. You stand on the chariot behind Arjuna
-              while Krishna drives, shoot with the Gandiva, step out of the way of arrows and hold the field through five waves until the sun goes
+              while Krishna drives faster with every wave. Turn to face archers, spearmen, elephants and war chariots on every side, and hold the field through five waves until the sun goes
               down. It plays on phones and computers, and the astras you call on do what they do in the Mahabharata.
             </p>
           </div>

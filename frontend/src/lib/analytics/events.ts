@@ -126,7 +126,8 @@ export const EVENTS = {
   // game_session (one id from open to close). After loading they also carry input ('touch' | 'mouse') and orientation.
   // PERFORMANCE, on Wave Completed (that wave only) and Completed (the whole battle): score, felled, shots, hits, accuracy (0 to 100),
   // perfect_shots, blocked_by_shield, cut (arrows shot out of the air), evaded (last-moment dodges), steps, ducks, strength_lost,
-  // wounds_archer, wounds_side_arrow, wounds_spearman, wounds_elephant, astras, astras_offered, felled_by_astra, ease (0 to 3, help
+  // wounds_archer, wounds_side_arrow, wounds_spearman, wounds_elephant, wounds_chariot, felled_behind (felled in the rear half of the
+  // chariot, so the player turned round), focus_sec (seconds of slowed time used), top_speed_kmh, astras, astras_offered, felled_by_astra, ease (0 to 3, help
   // given after falls), duration_sec (fighting only), fps, picture_quality (100 = full), attempt.
   /** The button that opens the game: { location }. */
   GameOpened: 'Game Opened',

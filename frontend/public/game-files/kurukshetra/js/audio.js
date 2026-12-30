@@ -11,6 +11,7 @@ pass(pan){A&&nz(900,3,.28,.4,'bandpass',2600,pan)},wood(pan=0){A&&(osc('square',
 hurt(){A&&(osc('sine',95,38,.35,.7),nz(400,1,.2,.4,'lowpass'))},
 step(){A&&nz(420,1.4,.13,.22,'bandpass',900)},slip(){A&&(nz(1800,2,.4,.22,'bandpass',500),osc('sine',660,990,.35,.06))},
 warn(pan){if(!A)return;osc('sine',640,520,.14,.09,pan)},
+horn(pan){if(!A)return;osc('sawtooth',196,185,.9,.05,pan);osc('sine',98,92,1.1,.16,pan);nz(240,1,1.2,.22,'lowpass',90,pan)},
 ready(){if(!A)return;for(const[f,t]of[[523,0],[784,.09],[1046,.2]])setTimeout(()=>osc('sine',f,f*.998,1.1,.10),t*1e3)},
 astra(k){if(!A)return;osc('sine',70,34,1.4,.7);if(k==='v'){nz(300,.8,2.6,.85,'bandpass',1500);nz(180,.6,3.2,.5,'lowpass',700)}else if(k==='t'){for(const[f,d]of[[262,0],[330,60],[392,130],[523,220],[659,330],[784,460]])setTimeout(()=>osc('triangle',f,f*1.01,2.2,.09),d)}else{nz(5200,3,1.6,.28,'bandpass',3200);nz(3800,4,2.4,.18,'bandpass',6200);osc('sawtooth',98,82,1.8,.07)}},
 conch(){play('call',.75)},war(){play('war',1)},cutWar(){if(cur&&A){cur.g.gain.setTargetAtTime(0,A.currentTime,.25);cur.s.stop(A.currentTime+1.5);cur=null}},boom(){A&&(osc('sine',82,34,.9,.75),osc('sine',120,48,.5,.4),nz(260,1,.35,.4,'lowpass'))}};
