@@ -124,7 +124,7 @@ function send(event: EventName, props: Record<string, unknown> | undefined, beac
   initMixpanel()
   try {
     if (touchVisit()) mixpanel.register(visitProps())
-    mixpanel.track(wireEventName(event), withContext(props), beacon ? { transport: 'sendBeacon' } : undefined)
+    mixpanel.track(wireEventName(event), withContext(props), beacon ? { transport: 'sendBeacon', send_immediately: true } : undefined)
   } catch {
     // noop
   }
