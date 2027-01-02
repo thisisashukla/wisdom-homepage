@@ -21,6 +21,8 @@ import type { Verse } from '@/lib/gita'
 import ChapterProgress, { ReadTick } from '@/components/reader/ChapterProgress'
 import { readModeUrl } from '@/lib/gitaUrls'
 import { ChapterListenStrip } from '@/components/listen/ListenLinks'
+import ReelsShelf from '@/components/reels/ReelsShelf'
+import { reelsFor } from '@/lib/reels'
 import SanskritText from '@/components/gita/SanskritText'
 import LinkCards from '@/components/site/LinkCards'
 // GitaAppCTA source preserved at @/components/gita/GitaAppCTA — currently swapped out
@@ -194,6 +196,7 @@ export default async function ChapterPageHi({ params }: { params: Params }) {
           पूरा अध्याय एक पृष्ठ पर पढ़ें या सुनें →
         </a>
       </p>
+      {reelsFor(ch.number).length > 0 && <ReelsShelf chapter={ch.number} lang="hi" />}
       <ChapterListenStrip chapter={ch.number} lang="hi" />
 
       {gist && (

@@ -298,6 +298,33 @@ export const EVENTS = {
   ListenEnded: 'Listen Ended',
   /** Dock and page controls: { control, session_id, item_id, to }. */
   ListenControlClicked: 'Listen Control Clicked',
+  // ── Gita reels (lib/reels.ts, components/reels): sent only from ReelsPlayer and its feedback cards ──
+  // All carry item_id (the verse, 'bg-1-3'; the chapter 'bg-ch-1' on session events), item_type 'reel' | 'reels', chapter, reel (verse
+  // number), reels_total, lang, location (which entry opened the player) and reels_session (one id from open to close).
+  // How often each entry is seen: Section Viewed with section reels_chapter_1, reels_verse_card, reels_hub.
+  /** The player opened: { resumed (not the first reel, from memory), deep_link, reels_watched_before }. */
+  ReelsOpened: 'Reels Opened',
+  /** A reel came on screen: { position (1-based, this session), via: 'open' | 'auto' | 'swipe' | 'button' | 'replay', sound_on }. */
+  ReelViewed: 'Reel Viewed',
+  /**
+   * The reader left a reel, or the screen: { percent (furthest point, 0 to 100), watched_sec (playing time), completed (80%+),
+   * left_via: 'auto' | 'swipe' | 'button' | 'close' | 'left_screen' | 'page', position, part (2+ after coming back to the screen) }.
+   */
+  ReelEnded: 'Reel Ended',
+  /** { control: 'pause' | 'play' | 'sound_on' | 'sound_off' }. Links in the player send Link Clicked (reels_read_verse, reels_next_chapter). */
+  ReelControlClicked: 'Reel Control Clicked',
+  ReelShared: 'Reel Shared',
+  /** A video would not load or play: { reason }. */
+  ReelFailed: 'Reel Failed',
+  /** The end card after the last reel: { reels_viewed, reels_watched }. */
+  ReelsCompleted: 'Reels Completed',
+  /** The player closed: { via: 'button' | 'back' | 'escape' | 'link' | 'page', reels_viewed, reels_watched, watched_sec, open_sec, sound_on }; reel = where they stopped. */
+  ReelsClosed: 'Reels Closed',
+  /** The one-tap question after a few reels, "see these for other chapters?": viewed, then { answer: 'yes' | 'no' | 'closed', asked_in: 'popup' | 'end_card' }. */
+  ReelsQuestionViewed: 'Reels Question Viewed',
+  ReelsQuestionAnswered: 'Reels Question Answered',
+  /** End-of-chapter form: viewed is Reels Completed; sent: { rating (1 to 5), liked (list), more_chapters, text, reels_watched }. */
+  ReelsFeedbackSubmitted: 'Reels Feedback Submitted',
   /** The "from your list" bar on a verse page: { trail_from, trail_index, trail_total }. */
   TrailBarViewed: 'Trail Bar Viewed',
   ChapterReadModeOpened: 'Chapter Read Mode Opened',

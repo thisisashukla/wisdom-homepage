@@ -458,12 +458,6 @@ const CHAPTER_IMAGE: Record<number, { src: string; alt: string }> = {
 export const chapterImage = (n: number): { src: string; alt: string } =>
   CHAPTER_IMAGE[n] ?? { src: '/assets/gita.webp', alt: 'Bhagavad Gita — Krishna and Arjuna' }
 
-/** Hero image for the /gita index page itself. */
-export const gitaHeroImage = (): { src: string; alt: string } => ({
-  src: '/assets/gita.webp',
-  alt: 'The Bhagavad Gita — Krishna speaking to Arjuna on the battlefield of Kurukshetra',
-})
-
 // ── Hand-crafted intros (overrides for templated copy) ──────────────────────
 
 /**

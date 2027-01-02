@@ -3,7 +3,6 @@ import {
   getAllChapters,
   getAllTopics,
   chapterImage,
-  gitaHeroImage,
   chapterUrl,
   topicUrl,
   getChapterGist,
@@ -11,6 +10,7 @@ import {
 import BlogTracker from '@/components/BlogTracker'
 import SavedVersesPanel from '@/components/gita/SavedVersesPanel'
 import ResumeCard from '@/components/reader/ResumeCardLazy'
+import ReelsHubCover from '@/components/reels/ReelsHubCover'
 import { ListenHubLink } from '@/components/listen/ListenLinks'
 import VerseJump from '@/components/search/VerseJump'
 import { PATH_LENGTH } from '@/lib/learningPath'
@@ -51,7 +51,6 @@ export default function GitaIndexPage() {
   const chapters = getAllChapters()
   const topics = getAllTopics()
   const totalProcessed = chapters.reduce((s, c) => s + c.processedVerses, 0)
-  const hero = gitaHeroImage()
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -125,12 +124,7 @@ export default function GitaIndexPage() {
             </a>
           </p>
         </div>
-        <div className="gita-hero-art">
-          <img src={hero.src} alt={hero.alt} loading="eager" />
-          <div className="gita-hero-meta">
-            “Whenever dharma declines, I manifest myself.” — Bhagavad Gita 4.7
-          </div>
-        </div>
+        <ReelsHubCover lang="en" />
       </section>
 
       <ResumeCard lang="en" location="gita_index" showSaved={false} />

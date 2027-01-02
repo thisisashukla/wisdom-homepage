@@ -30,6 +30,8 @@ import ReadingTracker from '@/components/reader/ReadingTracker'
 import TrailBar from '@/components/reader/TrailBar'
 import StoryJumps from '@/components/reader/StoryJumps'
 import VerseListen from '@/components/listen/VerseListen'
+import ReelsVerseCard from '@/components/reels/ReelsVerseCard'
+import { reelFor, reelVideoLd } from '@/lib/reels'
 import { listenSessionForVerse } from '@/lib/listenServer'
 import { VERSE_TRANSLATION_ID } from '@/components/reader/ids'
 import VerseShareBar from '@/components/gita/VerseShareBar'
@@ -159,6 +161,7 @@ export default async function VersePageHi({ params }: { params: Params }) {
   if (!verse) notFound()
   const audio = getVerseAudio(c, v)
   const ch = getChapter(c)
+  const reel = reelFor(c, v)
   const { prev, next } = getVerseNeighbors(c, v)
   const related = getRelatedVerses(c, v, verse.tags) as IndexEntry[]
   const topicBridges = getTopicBridgesForVerse(verse.tags)
@@ -319,6 +322,7 @@ export default async function VersePageHi({ params }: { params: Params }) {
       {articleLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />
       )}
+      {reel && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reelVideoLd(c, reel, 'hi')) }} />}
       {audioLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(audioLd) }} />
       )}
@@ -351,6 +355,7 @@ export default async function VersePageHi({ params }: { params: Params }) {
           <SanskritText text={verse.sanskrit} className="gita-sanskrit" />
         )}
         <VerseRomanLines roman={roman} />
+        {reel && <ReelsVerseCard chapter={c} verse={v} lang="hi" />}
         <VerseListen chapter={c} verse={v} lang="hi" session={listenSessionForVerse(c, v, 'hi')} />
 
         <p className="gv-en-quote" lang="hi" id={VERSE_TRANSLATION_ID}>{verse.hindiTranslation}</p>

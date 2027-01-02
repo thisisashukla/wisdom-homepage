@@ -3,7 +3,6 @@ import {
   getAllChapters,
   getAllTopics,
   chapterImage,
-  gitaHeroImage,
   chapterUrl,
   topicUrl,
   getChapterGist,
@@ -12,6 +11,7 @@ import {
 import BlogTracker from '@/components/BlogTracker'
 import SavedVersesPanel from '@/components/gita/SavedVersesPanel'
 import ResumeCard from '@/components/reader/ResumeCardLazy'
+import ReelsHubCover from '@/components/reels/ReelsHubCover'
 import { ListenHubLink } from '@/components/listen/ListenLinks'
 import VerseJump from '@/components/search/VerseJump'
 import { PATH_LENGTH } from '@/lib/learningPath'
@@ -57,7 +57,6 @@ export default function GitaIndexPageHi() {
   const chapters = getAllChapters()
   const topics = getAllTopics()
   const totalProcessed = chapters.reduce((s, c) => s + c.processedVerses, 0)
-  const hero = gitaHeroImage()
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -142,12 +141,7 @@ export default function GitaIndexPageHi() {
             </a>
           </p>
         </div>
-        <div className="gita-hero-art">
-          <img src={hero.src} alt={hero.alt} loading="eager" />
-          <div className="gita-hero-meta">
-            “यदा यदा हि धर्मस्य ग्लानिर्भवति भारत” — भगवद् गीता 4.7
-          </div>
-        </div>
+        <ReelsHubCover lang="hi" />
       </section>
 
       <ResumeCard lang="hi" location="hi_gita_index" showSaved={false} />
