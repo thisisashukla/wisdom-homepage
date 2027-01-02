@@ -8,7 +8,8 @@ import HeroPlanCTA from '@/components/funnel/HeroPlanCTA'
 import CreatePlanLink from '@/components/funnel/CreatePlanLink'
 import PlanPreview from '@/components/funnel/PlanPreview'
 import DevicePlans from '@/components/funnel/DevicePlans'
-import { getAllChapters, getAllVerseRefs, getVerse, getVerseAudio, chapterImage } from '@/lib/gita'
+import { getAllChapters, getAllVerseRefs, getVerse, getVerseAudio } from '@/lib/gita'
+import ChapterThumb from '@/components/gita/ChapterThumb'
 import { appStoreUrl } from '@/lib/app'
 import { GITA_FOR } from '@/lib/gitaFor'
 import { THEME_SLUGS } from '@/lib/themePlans'
@@ -375,10 +376,9 @@ export default async function HomePage() {
           </div>
           <div className="chapters-grid" data-stagger="25">
             {chapters.map((ch) => {
-              const img = chapterImage(ch.number)
               return (
                 <a key={ch.number} href={`/gita/chapter/${ch.number}`} data-mp-location={`home_chapter_grid_${ch.number}`} className="chapter-tile rv">
-                  <img className="chapter-tile-img" src={img.src} alt={img.alt} loading="lazy" />
+                  <ChapterThumb chapter={ch.number} className="chapter-tile-img" />
                   <div className="chapter-tile-body">
                     <div className="chapter-tile-num">Chapter {ch.number} · {ch.totalVerses} verses</div>
                     <div className="chapter-tile-name">{ch.enName}</div>

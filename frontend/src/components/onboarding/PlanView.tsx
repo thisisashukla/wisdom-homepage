@@ -6,15 +6,22 @@ import { EVENTS, trackEvent } from '@/lib/mixpanel'
 import { LOGO_2X } from '@/lib/onboarding/profile'
 import { findMyPlan, keepToken, savedToken } from '@/lib/planClient'
 import type { PlanDay, SavedPlan } from '@/lib/server/webPlans'
+import { beatLine, lastStoryDay, PLAN_THEN } from '@/lib/onboarding/arcCopy'
+import type { BlockKind } from '@/lib/onboarding/listenScript'
+import type { Narration } from '@/lib/onboarding/types'
+import { api } from '@/lib/funnelClient'
 import Icon from './Icon'
-import { VerseFace } from './VerseScreen'
+import Listen from './Listen'
+import { TryToday } from './parts'
+import { VerseFace, WordTiles } from './VerseScreen'
 
 /**
  * /plan: the home of a web plan, where every email leads.
  *
  * One day at a time, as in the app: the day they came for (?d=N, or the newest
- * open day) is open in full: the verse, what it says, what it says to them,
- * "Did this help?". Below it, tomorrow sealed with when it arrives, then the
+ * open day) is open in full (wisdom/app/screens/mainapp/PlanDayScreen.tsx): the
+ * verse, Listen, For you, What it says, in full, word by word, one thing to try
+ * today, "Did this land for you?". Below it, tomorrow sealed with when it arrives, then the
  * week. Days open on their morning (the server sends only open days in full),
  * so the page and the morning email always agree. After Day 7: the week is
  * complete, and the next step is a new week.
@@ -22,7 +29,6 @@ import { VerseFace } from './VerseScreen'
  * No token in the link: this browser's plan, else the signed-in account's,
  * else /start.
  */
-const BEAT_LABEL: Record<string, string> = { hook: 'Where you are', diagnose: "What's underneath", steady: 'What steadies you', act: 'What to do', story: 'A story' }
 type Feedback = 'helped' | 'not_for_me'
 type OpenDay = Extract<PlanDay, { locked?: false }>
 
@@ -39,11 +45,12 @@ async function post(body: Record<string, unknown>) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const [shift, setShift] = useState(0) // the logo scrolls away with the page, as on /start
   return (
     <div className="ob">
       <div className="ob-glow" aria-hidden="true" />
-      <div className="ob-phone">
-        <div className="ob-logo is-up" aria-hidden="true">
+      <div className="ob-phone" onScrollCapture={(e) => { const t = e.target as HTMLElement; if (t.classList?.contains('ob-scroll')) setShift(Math.min(140, t.scrollTop)) }}>
+        <div className="ob-logo is-up" style={shift ? { transform: `translateY(${-shift}px)`, opacity: Math.max(0, 1 - shift / 80) } : undefined} aria-hidden="true">
           <span className="ob-logo-halo" />
           <img src={LOGO_2X} alt="" width={48} height={48} />
         </div>
@@ -66,7 +73,7 @@ function Empty({ missing }: { missing: boolean }) {
           <p className="ob-sub ob-rise" style={{ '--d': '180ms' } as React.CSSProperties}>
             {missing
               ? 'The link may be cut short. Open the newest email from Wisdom and tap its button, or make a fresh plan.'
-              : 'A few questions, then a verse chosen for what is on your mind and a week built around it. Week 1 is free.'}
+              : 'A few questions, then a verse chosen for what is on your mind and a week built around it. It is free.'}
           </p>
         </div>
       </div>
@@ -80,36 +87,30 @@ function Empty({ missing }: { missing: boolean }) {
   )
 }
 
-/** The open day, in full. */
-function DayCard({ d, feedback, onRate }: { d: OpenDay; feedback: Feedback | undefined; onRate: (v: Feedback) => void }) {
+/** The open day, in full. Days saved before December have no Listen, no words and nothing to try: they show what they have. */
+function DayCard({ d, role, load, feedback, onRate }: { d: OpenDay; role: string; load: (() => Promise<Narration>) | null; feedback: Feedback | undefined; onRate: (v: Feedback) => void }) {
   const story = d.beat === 'story'
+  const [part, setPart] = useState<BlockKind | null>(null)
+  const forYou = d.forYou || (story ? d.story?.lesson : null)
   return (
     <section className={`ob-plan-day is-open pv-focus ob-card-in${story ? ' is-story' : ''}`} style={{ '--d': '360ms' } as React.CSSProperties} aria-label={`Day ${d.day}`}>
       <div className="ob-plan-head" role="heading" aria-level={2}>
-        <b>Day {d.day}</b>
-        <span>{BEAT_LABEL[d.beat] ?? ''}</span>
+        <b>{role}</b>
       </div>
       <div className="ob-plan-body">
-        {story ? (
-          <>
-            <p className="ob-story-title">{d.story?.title ?? d.line}</p>
-            {d.story?.summary && <p className="ob-plan-meaning">{d.story.summary}</p>}
-            {(d.forYou || d.story?.lesson) && (
-              <div className="ob-for-you"><span className="ob-eyebrow">For you</span><p>{d.forYou || d.story?.lesson}</p></div>
-            )}
-            {d.ref && <p className="ob-ref">{d.ref}</p>}
-          </>
-        ) : (
-          <>
-            <VerseFace verse={{ sanskrit: d.sanskrit, line: d.line, ref: d.ref }} />
-            {d.meaning && <><span className="ob-eyebrow">What it says</span><p className="ob-plan-meaning">{d.meaning}</p></>}
-            {d.forYou && <div className="ob-for-you"><span className="ob-eyebrow">For you</span><p>{d.forYou}</p></div>}
-          </>
-        )}
-        <div className="pv-fb" role="group" aria-label="Did this help?">
-          <span>Did this {story ? 'story' : 'verse'} help?</span>
-          <button type="button" className={feedback === 'helped' ? 'is-on' : ''} aria-pressed={feedback === 'helped'} onClick={() => onRate('helped')}>Yes, it helped</button>
-          <button type="button" className={feedback === 'not_for_me' ? 'is-on' : ''} aria-pressed={feedback === 'not_for_me'} onClick={() => onRate('not_for_me')}>Not for me</button>
+        {story ? <p className="ob-story-title">{d.story?.title ?? d.line}</p> : <VerseFace verse={{ sanskrit: d.sanskrit, line: d.line, ref: d.ref }} lit={part} />}
+        {load && <Listen load={load} dark={story} track={{ page: 'Plan', item_id: d.id, day: d.day, source: 'plan' }} onPart={setPart} />}
+        {story && d.story?.summary && <p className="ob-plan-meaning">{d.story.summary}</p>}
+        {forYou && <div className={`ob-for-you${part === 'for_you' ? ' is-lit' : ''}`}><span className="ob-eyebrow">For you</span><p>{forYou}</p></div>}
+        {!story && d.meaning && <><span className="ob-eyebrow">What it says</span><p className="ob-plan-meaning">{d.meaning}</p></>}
+        {!story && d.translation && d.translation !== d.meaning && d.translation !== d.line && <><span className="ob-eyebrow">In full</span><p className="ob-plan-meaning">{d.translation}</p></>}
+        {!story && !!d.words?.length && <><span className="ob-eyebrow">Word by word</span><WordTiles words={d.words} /></>}
+        {d.today && <TryToday text={d.today} />}
+        {story && d.ref && <p className="ob-ref">{d.ref}</p>}
+        <div className="pv-fb" role="group" aria-label="Did this land for you?">
+          <span>{feedback === 'helped' ? 'Good. Carry it with you today.' : feedback === 'not_for_me' ? 'Thank you for saying.' : 'Did this land for you?'}</span>
+          <button type="button" className={feedback === 'helped' ? 'is-on' : ''} aria-pressed={feedback === 'helped'} onClick={() => onRate('helped')}>Yes</button>
+          <button type="button" className={feedback === 'not_for_me' ? 'is-on' : ''} aria-pressed={feedback === 'not_for_me'} onClick={() => onRate('not_for_me')}>Not quite</button>
         </div>
       </div>
     </section>
@@ -142,6 +143,16 @@ export default function PlanView({
   const [read, setRead] = useState<number[]>(plan?.readDays ?? [])
   const [feedback, setFeedback] = useState<Record<string, Feedback>>(plan?.feedback ?? {})
   const [thanks, setThanks] = useState<string | null>(null)
+  // Listen needs to know who the week was made for; weeks saved before December don't say.
+  const spoken = !!plan?.days.some((d) => !d.locked && d.day === 1 && d.about)
+  const loads = useRef(new Map<number, () => Promise<Narration>>())
+  const loaders = (d: number) => {
+    const have = loads.current.get(d)
+    if (have) return have
+    const f = () => api<Narration>('/api/plan/listen', { body: { t: token, d }, timeoutMs: 65_000 })
+    loads.current.set(d, f)
+    return f
+  }
   const marked = useRef(new Set<number>())
   const source = useRef(src ?? 'web')
   const top = useRef<HTMLDivElement>(null)
@@ -184,6 +195,8 @@ export default function PlanView({
 
   if (!plan || !token) return checking ? <Shell><div /></Shell> : <Empty missing={missing} />
 
+  const closing = lastStoryDay(plan.days)
+  const role = (d: { day: number; beat: string }) => beatLine(d.beat, 'struggle', d.day === closing)
   const open = (day: number) => {
     setFocus(day)
     source.current = 'web'
@@ -220,7 +233,7 @@ export default function PlanView({
           {sub && <p className="ob-sub ob-rise" style={{ '--d': '140ms' } as React.CSSProperties}>{sub}</p>}
           {plan.weekTitle && (
             <p className="ob-week-chip ob-rise" style={{ '--d': '240ms' } as React.CSSProperties}>
-              <b>Week 1</b><i /><span>{plan.weekTitle}</span>
+              <b>Your week</b><i /><span>{plan.weekTitle}</span>
             </p>
           )}
           <ol className="pv-dots ob-rise" style={{ '--d': '300ms' } as React.CSSProperties} aria-label={`${read.length} of 7 days read`}>
@@ -235,23 +248,28 @@ export default function PlanView({
 
         {complete && (
           <div className="pv-done ob-card-in" style={{ '--d': '340ms' } as React.CSSProperties}>
-            <span className="ob-eyebrow">Week 1 is complete</span>
-            <p>{read.length >= 7 ? 'You opened all seven days.' : `You opened ${read.length} of seven days.`} What is on your mind now? A new week can be chosen for it.</p>
-            <a className="ob-cta ob-cta-link" href="/start?new=1&ref=plan_week_complete">
-              <span className="ob-cta-live" aria-hidden="true" />
-              <span className="ob-cta-label">Start a new week</span>
+            <span className="ob-eyebrow">Your week is complete</span>
+            <p>{read.length >= 7 ? 'You opened all seven days.' : `You opened ${read.length} of seven days.`} {PLAN_THEN.line}</p>
+            {spoken && (
+              <a className="ob-cta ob-cta-link" href="/start?new=1&same=1&ref=plan_week_same">
+                <span className="ob-cta-live" aria-hidden="true" />
+                <span className="ob-cta-label">Keep going with it</span>
+              </a>
+            )}
+            <a className={spoken ? 'ob-text-link' : 'ob-cta ob-cta-link'} href="/start?new=1&ref=plan_week_complete">
+              {spoken ? 'Start on what’s next' : <><span className="ob-cta-live" aria-hidden="true" /><span className="ob-cta-label">Start a new week</span></>}
             </a>
           </div>
         )}
 
-        {day && <DayCard key={day.day} d={day} feedback={feedback[String(day.day)]} onRate={(v) => rate(day.day, v)} />}
+        {day && <DayCard key={day.day} d={day} role={role(day)} load={spoken && day.id ? loaders(day.day) : null} feedback={feedback[String(day.day)]} onRate={(v) => rate(day.day, v)} />}
 
         {!complete && focus === unlocked && (
           nextLocked ? (
             <div className={`pv-next ob-card-in${nextLocked.beat === 'story' ? ' is-story' : ''}`} style={{ '--d': '460ms' } as React.CSSProperties}>
               <div className="pv-next-head">
                 <b>Day {nextLocked.day}</b>
-                <span>{BEAT_LABEL[nextLocked.beat] ?? ''}</span>
+                <span>{role(nextLocked)}</span>
                 <i />
                 <Icon name="lock" size={14} />
               </div>
@@ -260,7 +278,7 @@ export default function PlanView({
             </div>
           ) : unlocked === 7 ? (
             <div className="pv-next ob-card-in" style={{ '--d': '460ms' } as React.CSSProperties}>
-              <p className="pv-next-when">The last day of Week 1. Tomorrow morning: your seven days, together, and what comes next.</p>
+              <p className="pv-next-when">The last day of your week. Tomorrow morning: your seven days, together, and what comes next.</p>
             </div>
           ) : null
         )}
@@ -283,7 +301,7 @@ export default function PlanView({
                   >
                     <span className="pv-row-n">{isRead ? '✓' : d.day}</span>
                     <span className="pv-row-text">
-                      <span className="pv-row-label">Day {d.day} · {BEAT_LABEL[d.beat] ?? ''}</span>
+                      <span className="pv-row-label">Day {d.day} · {role(d)}</span>
                       <span className={`pv-row-line${locked ? ' is-glimpse' : ''}`}>{line}</span>
                     </span>
                     {locked ? <span className="pv-row-when">{when(d.day)}</span> : null}

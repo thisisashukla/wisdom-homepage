@@ -20,9 +20,9 @@ const CORPUS_UPDATED = new Date('2026-08-01')
 // were last fetched in May, so these tell it which pages are worth fetching again.
 // Bump the matching date whenever that group's visible content changes.
 const VERSE_COPY_UPDATED = new Date('2026-10-25') // all 701 verse JSONs rewritten (meaning, insight, modern relevance)
-const CHAPTERS_UPDATED = new Date('2026-11-12') // chapter gist + three famous verses on chapter pages
+const CHAPTERS_UPDATED = new Date('2027-01-02') // verses first; summary, famous verses, Listen, reels and video below them
 const TOPICS_UPDATED = new Date('2026-11-03') // definitions, new titles, Devanagari-only HI cards
-const GITA_HUBS_UPDATED = new Date('2026-11-12') // /, /gita, /hi/gita: verse jump, resume card, chapter gists
+const GITA_HUBS_UPDATED = new Date('2027-01-02') // /, /gita, /hi/gita: famous shlokas with meaning, shorter chapter cards
 const latest = (...d: Date[]) => new Date(Math.max(...d.map((x) => x.getTime())))
 
 // Hindi commentary (bhavarth, shabdarth, context) went live on 11 Nov 2026 on the Hindi verse pages

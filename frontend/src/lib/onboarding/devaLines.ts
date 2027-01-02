@@ -1,4 +1,4 @@
-// Copied from the Wisdom app (wisdom/app/constants/devaLines.ts, v3). Keep in sync.
+// Copied from the Wisdom app (wisdom/app/constants/devaLines.ts, 3.0.2). Keep in sync.
 // Devanagari laid out as card lines. Verses break at their dandas (and ASCII
 // pipes); a piece too long for one line becomes the fewest balanced lines that
 // each fit, words never split. Prose passages with no dandas (Upaniṣad prose,
@@ -12,7 +12,7 @@ const TIERS = [
   { width: 46, max: 8, size: 17, lineHeight: 31 },   // prose: smaller, wider lines
 ];
 
-function wrapBalanced(seg: string, width: number): string[] {
+export function wrapBalanced(seg: string, width: number): string[] {
   if (seg.length <= width) return [seg];
   const words = seg.split(" ");
   for (let n = Math.ceil(seg.length / width); ; n++) {
@@ -32,9 +32,13 @@ function wrapBalanced(seg: string, width: number): string[] {
 export function devaSegments(s?: string | null): string[] {
   if (!s) return [];
   const clean = s
-    .replace(/[॥|]\s*[०-९0-9.\-–\s]+\s*[॥|]/g, "॥")
     .replace(/\|\|/g, "॥").replace(/\|/g, "।")
+    // verse numbers before a danda or at the end, even glued to a word: "॥ २-४७ ॥", "। । 33723 । ।", "नौर्जले4710 । ।", "15ख॥"
+    .replace(/[0-9०-९][0-9०-९.\-–]*\s*(?:\(?[कखगघ]\)?)?(?=\s*[।॥]|\s*$)/g, "")
+    .replace(/(^|[।॥]\s*)[0-9०-९][0-9०-९.\-–]*\s*/g, "$1")      // and the ones that open a pāda: "। 18तस्य"
+    .replace(/[।॥](?:\s*[।॥])+/g, "॥")                         // the dandas the numbers sat between, as one
     .replace(/\s+/g, " ")
+    .replace(/ ([।॥])/g, "\u00A0$1")   // a danda never wraps onto a line of its own
     .trim();
   const segs: string[] = [];
   for (const raw of clean.replace(/([।॥]+)\s*/g, "$1\n").split("\n")) {

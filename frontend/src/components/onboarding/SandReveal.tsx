@@ -183,6 +183,7 @@ export default function SandReveal({ children, onRevealed, strokes = 2 }: { chil
           <canvas
             ref={canvas}
             className="ob-sand-canvas"
+            onMouseDown={(e) => e.preventDefault()} // a brush stroke never selects the verse's text
             onPointerDown={down}
             onPointerMove={move}
             onPointerUp={up}

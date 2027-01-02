@@ -420,6 +420,18 @@ const pageCSS = `
         .pick p:last-child { margin-bottom: 0; }
         .pick .kb { color: var(--gold); font-weight: 600; font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; margin-right: 6px; }
         .pick a { color: var(--gold-light); border-bottom: 1px solid rgba(200,136,30,0.35); }
+        .quick { margin: 32px 0 8px; }
+        .quick h2 { margin: 0 0 14px; }
+        .quick ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); overflow: hidden; }
+        .quick li + li { border-top: 1px solid var(--border); }
+        .quick a { display: block; padding: 13px 18px 14px; color: var(--text); text-decoration: none; }
+        .quick a:hover { background: rgba(200,136,30,0.07); }
+        .quick a:focus-visible { outline: 2px solid var(--gold-light); outline-offset: -2px; }
+        .quick span { display: block; }
+        .quick-for { font-size: 14px; color: var(--gold); }
+        .quick-book { font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--gold-light); }
+        .quick-why { font-size: 15px; line-height: 1.5; color: var(--text-dim); }
+        h2[id] { scroll-margin-top: 84px; }
         .method-note {
             background: rgba(200,136,30,0.06);
             border: 1px solid var(--border);
@@ -516,21 +528,198 @@ export default function BestGitaTranslationPage() {
           <span className="meta-item">Reader&apos;s Guide</span>
           <span className="meta-sep">·</span>
           <span className="meta-item">~13 min read</span>
-          <span className="meta-sep">·</span>
-          <span className="meta-item" style={{ fontStyle: 'italic' }}>Research AI-assisted, human-reviewed. Every criticism cited to a named source. Reviewed October 2026. <a href="/methodology" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.3)' }}>Methodology &rarr;</a></span>
         </div>
       </div>
     </div>
 
     <div className="content">
+        <nav className="quick" aria-label="The short answer" data-mp-section="best_gita_quick_picks">
+          <h2>The short answer</h2>
+          <ul>
+            <li>
+              <a href="#starting" data-mp-location="best_gita_pick_starting">
+                <span className="quick-for">Your first Gita</span>
+                <span className="quick-book">Eknath Easwaran</span>
+                <span className="quick-why">Clean modern English, with an introduction to each chapter</span>
+              </a>
+            </li>
+            <li>
+              <a href="#text" data-mp-location="best_gita_pick_text">
+                <span className="quick-for">Just the text</span>
+                <span className="quick-book">Bibek Debroy</span>
+                <span className="quick-why">Strictly literal English, Sanskrit facing</span>
+              </a>
+            </li>
+            <li>
+              <a href="#hindi" data-mp-location="best_gita_pick_hindi">
+                <span className="quick-for">In Hindi</span>
+                <span className="quick-book">Sadhak Sanjivani, Swami Ramsukhdas</span>
+                <span className="quick-why">Word meanings and a commentary for daily practice</span>
+              </a>
+            </li>
+            <li>
+              <a href="#devotion" data-mp-location="best_gita_pick_devotion">
+                <span className="quick-for">For devotion</span>
+                <span className="quick-book">Bhagavad-gita As It Is, Prabhupada</span>
+                <span className="quick-why">Every verse word for word, in the Gaudiya Vaishnava reading</span>
+              </a>
+            </li>
+            <li>
+              <a href="#knowledge" data-mp-location="best_gita_pick_knowledge">
+                <span className="quick-for">For Vedanta</span>
+                <span className="quick-book">Swami Gambhirananda</span>
+                <span className="quick-why">The oldest surviving commentary, Shankara’s, in English</span>
+              </a>
+            </li>
+            <li>
+              <a href="#action" data-mp-location="best_gita_pick_action">
+                <span className="quick-for">For action</span>
+                <span className="quick-book">Gita Rahasya, B.G. Tilak</span>
+                <span className="quick-why">Written in a Mandalay prison cell, 1910 to 1911</span>
+              </a>
+            </li>
+            <li>
+              <a href="#poetry" data-mp-location="best_gita_pick_poetry">
+                <span className="quick-for">For the poetry</span>
+                <span className="quick-book">Barbara Stoler Miller</span>
+                <span className="quick-why">A slim free-verse translation</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <h2 id="starting">If You Are Starting from Zero</h2>
+
+        <div className="pick">
+          <h3>Eknath Easwaran, The Bhagavad Gita</h3>
+          <div className="pick-author">Nilgiri Press, 1985 · English</div>
+          <p>
+            Across a decade of &ldquo;which Gita should I read first?&rdquo; threads on Reddit and Quora, one answer repeats more than any other. Easwaran grew up with the Gita in Kerala, taught English literature at the University of Nagpur, and later taught what is credited as the first accredited meditation course at a major American university, at Berkeley in 1968. His translation is clean modern English, and his chapter introductions do the work a live teacher would.
+          </p>
+          <p>
+            <span className="kb">Worth knowing</span> It is not a literal translation, and it prints no Sanskrit. Reviewers have also pushed back on passages where Easwaran suggests the Gita anticipates modern physics. If you outgrow it, that is by design; it is a first Gita, and a very good one.
+          </p>
+        </div>
+
+        <p>
+            If you want something even gentler, Vinoba Bhave&apos;s <em>Talks on the Gita</em> is eighteen short talks, one per chapter, delivered to fellow prisoners in Dhule jail in 1932 and since translated into more than twenty languages. It is a set of talks rather than a full commentary, and generations of Indian readers met the Gita through it. New to the text itself? Our <a href="/blogs/bhagavad-gita-for-beginners">beginner&apos;s guide</a> covers the Gita&apos;s structure before you commit to any edition.
+        </p>
+
+        <h2 id="text">If You Want the Text, Nothing Added</h2>
+
+        <div className="pick">
+          <h3>Bibek Debroy, The Bhagavad Gita</h3>
+          <div className="pick-author">Penguin India, 2005 · English, Sanskrit facing</div>
+          <p>
+            Debroy, who later translated the entire unabridged Mahabharata into ten volumes, made a deliberate choice here: strictly literal translation, notes pushed to the back, zero commentary in the text. Readers who distrust every lens praise exactly this. It is the closest thing to an unmediated Gita in modern English.
+          </p>
+          <p>
+            <span className="kb">Worth knowing</span> Literal means flat. There is no poetry here and no guidance, which is the point.
+          </p>
+        </div>
+
+        <div className="pick">
+          <h3>Winthrop Sargeant, The Bhagavad Gita</h3>
+          <div className="pick-author">SUNY Press, 1979 · Interlinear word-by-word</div>
+          <p>
+            Sargeant was a New Yorker music critic who learned Sanskrit out of love for this text, and his edition gives every verse in Devanagari with each word&apos;s grammar and meaning laid out beneath it. You can watch every translation decision being made. Sanskrit self-learners and yoga teacher trainings have used it as the standard reference for four decades.
+          </p>
+          <p>
+            <span className="kb">Worth knowing</span> It is a study tool more than a reading Gita, and the running translation at the foot of each page is serviceable.
+          </p>
+        </div>
+
+        <h2 id="hindi">If You Practice in Hindi</h2>
+
+        <div className="pick">
+          <h3>Swami Ramsukhdas, Sadhak Sanjivani</h3>
+          <div className="pick-author">Gita Press Gorakhpur, 1983 · Hindi; English in 2 volumes, ~2,160 pages</div>
+          <p>
+            Swami Ramsukhdas (1904&ndash;2005) refused to touch money, kept no ashram and no disciples in his own name, and asked that no biography of him be written. His life&apos;s Gita discourse became Sadhak Sanjivani, &ldquo;the life-giving elixir for the aspirant&rdquo;: every verse with word meanings, translation, and commentary that keeps turning the text toward one question, what does this mean for practice, today, in an ordinary household. It does not argue Advaita against Vishishtadvaita. Readers on Goodreads rate it near 4.65 and repeatedly use the same phrase for it: it leaves you free to think.
+          </p>
+          <p>
+            <span className="kb">Worth knowing</span> It is enormous, and its central themes return again and again by design; readers wanting brevity or literary polish find it demanding. It is a work of devotion, not academic scholarship, and its English translation keeps a heavily literal Indian-devotional register. Within its own terms, Hindi devotional readers widely consider it the greatest Gita commentary of the 20th century.
+          </p>
+        </div>
+
+        <p>
+            Gita Press publishes a full ladder beneath it: the pocket Gita with brief Hindi tika for daily patha, Jayadayal Goyandka&apos;s more compact and doctrinal <em>Tattvavivechani</em> for structured study, and a Hindi rendering of Shankara&apos;s bhashya for classical work. All of it is subsidized to cost almost nothing, which is why one of these sits in nearly every Hindi-speaking home.
+        </p>
+
+        <h2 id="devotion">If Devotion Is Your Path</h2>
+
+        <div className="pick">
+          <h3>A.C. Bhaktivedanta Swami Prabhupada, Bhagavad-gita As It Is</h3>
+          <div className="pick-author">Bhaktivedanta Book Trust, 1972 · English, full Sanskrit apparatus</div>
+          <p>
+            The publisher counts over 23 million copies in more than 50 languages. Every verse carries Devanagari, transliteration, word-for-word glosses, translation, and a commentary following the Gaudiya Vaishnava acharyas Vishvanatha Chakravarti and Baladeva Vidyabhushana. It is a devotional Gita with a complete Sanskrit apparatus, sold at a giveaway price.
+          </p>
+          <p>
+            <span className="kb">Worth knowing</span> The commentaries are the debated part. Hindu reviewers on forums like IndiaDivine, along with academic observers, have argued that they read specifically Gaudiya conclusions, including polemics against Advaita, into verses whose plain sense is broader. ISKCON&apos;s answer is direct: the commentaries transmit a real, centuries-old lineage faithfully, which is exactly what a traditional commentary is supposed to do. Both things can be true. Read the translation and word-glosses freely; read the commentaries knowing whose lineage voice they carry, which is how the tradition itself would want them read.
+          </p>
+        </div>
+
+        <p>
+            The classical root of the devotional reading is Ramanuja&apos;s 11th-century Gita Bhashya, available in a complete English edition by Swami Adidevananda (Sri Ramakrishna Math). Many scholars consider Ramanuja&apos;s reading closer to the Gita&apos;s plain devotional sense than any other classical commentary. For a modern scholarly take on the same current, Graham Schweig&apos;s <em>The Beloved Lord&apos;s Secret Love Song</em> translates the Gita as exactly that.
+        </p>
+
+        <h2 id="knowledge">If You Want the Knowledge Reading</h2>
+
+        <div className="pick">
+          <h3>Swami Gambhirananda, Bhagavad Gita with the Commentary of Shankaracharya</h3>
+          <div className="pick-author">Advaita Ashrama, 1984 · English</div>
+          <p>
+            The standard English access to the oldest surviving Gita commentary, translated by the 11th President of the Ramakrishna Order. Shankara&apos;s bhashya is where the entire commentarial tradition begins; every later school answers him. Reading it is a course in how Vedanta argues.
+          </p>
+          <p>
+            <span className="kb">Worth knowing</span> It is dense and assumes motivation. Scholars have also long debated whether Shankara&apos;s knowledge-alone reading subordinates the Gita&apos;s action teaching; Tilak built an entire book on that objection, and traditional Advaitins have answered him in turn. For the same teaching unfolded gently over thousands of pages, Swami Dayananda Saraswati&apos;s nine-volume Home Study Course is the modern teaching edition; Swami Chinmayananda&apos;s <em>The Holy Geeta</em> is the energetic applied version.
+          </p>
+        </div>
+
+        <h2 id="action">If You Believe the Gita Is About Action</h2>
+
+        <div className="pick">
+          <h3>Bal Gangadhar Tilak, Gita Rahasya</h3>
+          <div className="pick-author">Written in Mandalay prison, 1910&ndash;11; published 1915 · Marathi; English in 2 volumes</div>
+          <p>
+            Tilak wrote his 1,200-page argument in a Burmese prison cell: the Gita&apos;s core teaching is energetic desireless action, <a href="/blogs/nishkama-karma-bhagavad-gita" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_nishkama_karma">nishkama karma</a> yoga, and the renunciatory reading gets the text backwards. He argues through Mimamsa interpretive rules and compares Kant and Mill along the way. The book became the intellectual engine of the Gita&apos;s role in India&apos;s freedom movement. Gandhi read it in Yerwada jail, revered it, and disagreed with it; his own Gujarati Gita, <em>Anasakti Yoga</em>, reaches the opposite conclusion about violence from the same activist premise.
+          </p>
+          <p>
+            <span className="kb">Worth knowing</span> It is long, lawyerly, and openly polemical toward Shankara&apos;s school, a critique traditional Advaitins regard as unfair to a commentator writing in an entirely different debate. Read it as the strongest case for one side of a real argument.
+          </p>
+        </div>
+
+        <h2 id="poetry">If You Read for the Poetry</h2>
+
+        <div className="pick">
+          <h3>Barbara Stoler Miller, The Bhagavad-Gita: Krishna&apos;s Counsel in Time of War</h3>
+          <div className="pick-author">Columbia University Press / Bantam, 1986 · English verse</div>
+          <p>
+            The slim free-verse translation that owned American classrooms for a generation, by one of the great Sanskrit literary translators. Accurate, compact, inexpensive.
+          </p>
+          <p>
+            <span className="kb">Worth knowing</span> Her fixed English choices, &ldquo;sacred duty&rdquo; for dharma and &ldquo;discipline&rdquo; for yoga, flatten words the tradition treats as bottomless. A note on Stephen Mitchell&apos;s popular verse rendering: Mitchell is a gifted poet who, as he acknowledges, does not read Sanskrit and worked from earlier English translations. Kirkus and others have documented what gets lost. Enjoy it as poetry; do not cite it as the Gita.
+          </p>
+        </div>
+
+        <div className="pick">
+          <h3>Sant Jnaneshwar, Jnaneshwari</h3>
+          <div className="pick-author">Composed 1290 CE · Marathi ovi verse; English by R.K. Bhagwat or Swami Kripananda</div>
+          <p>
+            An early and much-loved vernacular Gita, from 13th-century Maharashtra: roughly 9,000 Marathi verses unfolding the Gita&apos;s 700, composed, the tradition holds, when Jnaneshwar was about fifteen. It is sacred scripture to millions in the Warkari tradition and world literature by any standard. Where the Sanskrit commentaries argue, the Jnaneshwari sings; it ends with the Pasayadan, a prayer for the well-being of every creature.
+          </p>
+          <p>
+            <span className="kb">Worth knowing</span> English cannot carry the ovi music, and the poem expands far beyond the Sanskrit text, so it will not tell you what a given verse literally says. That was never its job.
+          </p>
+        </div>
+
         <figure className="chapter-image">
           <img
             src="/assets/gitatranslations.webp"
             alt="Multiple editions of the Bhagavad Gita side by side, from Gita Press to Penguin Classics"
             width={1536}
             height={1024}
-            loading="eager"
-            fetchPriority="high"
+            loading="lazy"
           />
           <figcaption>The same 700 verses, hundreds of ways in.</figcaption>
         </figure>
@@ -544,7 +733,7 @@ export default function BestGitaTranslationPage() {
         </p>
 
         <div className="method-note">
-            <strong>How this guide was researched.</strong> The assessments below are compiled from publisher texts, scholarly reviews, academic literature on the commentarial tradition, and years of reader discussion on Goodreads, Quora, and Reddit. AI tooling helped gather and organize the sources; the framing and final text are human-reviewed. If you believe we have mischaracterized a work or a tradition, write to us and we will correct it. These are scriptures and sacred commentaries. We treat corrections as a duty, not a favor.
+            <strong>How this guide was researched.</strong> The assessments above are compiled from publisher texts, scholarly reviews, academic literature on the commentarial tradition, and years of reader discussion on Goodreads, Quora, and Reddit. AI tooling helped gather and organize the sources; the framing and final text are human-reviewed. If you believe we have mischaracterized a work or a tradition, write to us and we will correct it. These are scriptures and sacred commentaries. We treat corrections as a duty, not a favor.
         </div>
 
         <h2>Why There Is No Neutral Gita</h2>
@@ -576,133 +765,8 @@ export default function BestGitaTranslationPage() {
         />
 
         <p>
-            A translator has to pick one of these doors, or invent a diplomatic middle. There is no rendering of 18.66 that is innocent of interpretation. Keep that in mind as you read what follows.
+            A translator has to pick one of these doors, or invent a diplomatic middle. There is no rendering of 18.66 that is innocent of interpretation. Keep that in mind as you choose.
         </p>
-
-        <h2>If You Are Starting from Zero</h2>
-
-        <div className="pick">
-          <h3>Eknath Easwaran, The Bhagavad Gita</h3>
-          <div className="pick-author">Nilgiri Press, 1985 · English</div>
-          <p>
-            Across a decade of &ldquo;which Gita should I read first?&rdquo; threads on Reddit and Quora, one answer repeats more than any other. Easwaran grew up with the Gita in Kerala, taught English literature at the University of Nagpur, and later taught what is credited as the first accredited meditation course at a major American university, at Berkeley in 1968. His translation is clean modern English, and his chapter introductions do the work a live teacher would.
-          </p>
-          <p>
-            <span className="kb">Worth knowing</span> It is not a literal translation, and it prints no Sanskrit. Reviewers have also pushed back on passages where Easwaran suggests the Gita anticipates modern physics. If you outgrow it, that is by design; it is a first Gita, and a very good one.
-          </p>
-        </div>
-
-        <p>
-            If you want something even gentler, Vinoba Bhave&apos;s <em>Talks on the Gita</em> is eighteen short talks, one per chapter, delivered to fellow prisoners in Dhule jail in 1932 and since translated into more than twenty languages. It is a set of talks rather than a full commentary, and generations of Indian readers met the Gita through it. New to the text itself? Our <a href="/blogs/bhagavad-gita-for-beginners">beginner&apos;s guide</a> covers the Gita&apos;s structure before you commit to any edition.
-        </p>
-
-        <h2>If You Want the Text, Nothing Added</h2>
-
-        <div className="pick">
-          <h3>Bibek Debroy, The Bhagavad Gita</h3>
-          <div className="pick-author">Penguin India, 2005 · English, Sanskrit facing</div>
-          <p>
-            Debroy, who later translated the entire unabridged Mahabharata into ten volumes, made a deliberate choice here: strictly literal translation, notes pushed to the back, zero commentary in the text. Readers who distrust every lens praise exactly this. It is the closest thing to an unmediated Gita in modern English.
-          </p>
-          <p>
-            <span className="kb">Worth knowing</span> Literal means flat. There is no poetry here and no guidance, which is the point.
-          </p>
-        </div>
-
-        <div className="pick">
-          <h3>Winthrop Sargeant, The Bhagavad Gita</h3>
-          <div className="pick-author">SUNY Press, 1979 · Interlinear word-by-word</div>
-          <p>
-            Sargeant was a New Yorker music critic who learned Sanskrit out of love for this text, and his edition gives every verse in Devanagari with each word&apos;s grammar and meaning laid out beneath it. You can watch every translation decision being made. Sanskrit self-learners and yoga teacher trainings have used it as the standard reference for four decades.
-          </p>
-          <p>
-            <span className="kb">Worth knowing</span> It is a study tool more than a reading Gita, and the running translation at the foot of each page is serviceable.
-          </p>
-        </div>
-
-        <h2>If You Practice in Hindi</h2>
-
-        <div className="pick">
-          <h3>Swami Ramsukhdas, Sadhak Sanjivani</h3>
-          <div className="pick-author">Gita Press Gorakhpur, 1983 · Hindi; English in 2 volumes, ~2,160 pages</div>
-          <p>
-            Swami Ramsukhdas (1904&ndash;2005) refused to touch money, kept no ashram and no disciples in his own name, and asked that no biography of him be written. His life&apos;s Gita discourse became Sadhak Sanjivani, &ldquo;the life-giving elixir for the aspirant&rdquo;: every verse with word meanings, translation, and commentary that keeps turning the text toward one question, what does this mean for practice, today, in an ordinary household. It does not argue Advaita against Vishishtadvaita. Readers on Goodreads rate it near 4.65 and repeatedly use the same phrase for it: it leaves you free to think.
-          </p>
-          <p>
-            <span className="kb">Worth knowing</span> It is enormous, and its central themes return again and again by design; readers wanting brevity or literary polish find it demanding. It is a work of devotion, not academic scholarship, and its English translation keeps a heavily literal Indian-devotional register. Within its own terms, Hindi devotional readers widely consider it the greatest Gita commentary of the 20th century.
-          </p>
-        </div>
-
-        <p>
-            Gita Press publishes a full ladder beneath it: the pocket Gita with brief Hindi tika for daily patha, Jayadayal Goyandka&apos;s more compact and doctrinal <em>Tattvavivechani</em> for structured study, and a Hindi rendering of Shankara&apos;s bhashya for classical work. All of it is subsidized to cost almost nothing, which is why one of these sits in nearly every Hindi-speaking home.
-        </p>
-
-        <h2>If Devotion Is Your Path</h2>
-
-        <div className="pick">
-          <h3>A.C. Bhaktivedanta Swami Prabhupada, Bhagavad-gita As It Is</h3>
-          <div className="pick-author">Bhaktivedanta Book Trust, 1972 · English, full Sanskrit apparatus</div>
-          <p>
-            The publisher counts over 23 million copies in more than 50 languages. Every verse carries Devanagari, transliteration, word-for-word glosses, translation, and a commentary following the Gaudiya Vaishnava acharyas Vishvanatha Chakravarti and Baladeva Vidyabhushana. It is a devotional Gita with a complete Sanskrit apparatus, sold at a giveaway price.
-          </p>
-          <p>
-            <span className="kb">Worth knowing</span> The commentaries are the debated part. Hindu reviewers on forums like IndiaDivine, along with academic observers, have argued that they read specifically Gaudiya conclusions, including polemics against Advaita, into verses whose plain sense is broader. ISKCON&apos;s answer is direct: the commentaries transmit a real, centuries-old lineage faithfully, which is exactly what a traditional commentary is supposed to do. Both things can be true. Read the translation and word-glosses freely; read the commentaries knowing whose lineage voice they carry, which is how the tradition itself would want them read.
-          </p>
-        </div>
-
-        <p>
-            The classical root of the devotional reading is Ramanuja&apos;s 11th-century Gita Bhashya, available in a complete English edition by Swami Adidevananda (Sri Ramakrishna Math). Many scholars consider Ramanuja&apos;s reading closer to the Gita&apos;s plain devotional sense than any other classical commentary. For a modern scholarly take on the same current, Graham Schweig&apos;s <em>The Beloved Lord&apos;s Secret Love Song</em> translates the Gita as exactly that.
-        </p>
-
-        <h2>If You Want the Knowledge Reading</h2>
-
-        <div className="pick">
-          <h3>Swami Gambhirananda, Bhagavad Gita with the Commentary of Shankaracharya</h3>
-          <div className="pick-author">Advaita Ashrama, 1984 · English</div>
-          <p>
-            The standard English access to the oldest surviving Gita commentary, translated by the 11th President of the Ramakrishna Order. Shankara&apos;s bhashya is where the entire commentarial tradition begins; every later school answers him. Reading it is a course in how Vedanta argues.
-          </p>
-          <p>
-            <span className="kb">Worth knowing</span> It is dense and assumes motivation. Scholars have also long debated whether Shankara&apos;s knowledge-alone reading subordinates the Gita&apos;s action teaching; Tilak built an entire book on that objection, and traditional Advaitins have answered him in turn. For the same teaching unfolded gently over thousands of pages, Swami Dayananda Saraswati&apos;s nine-volume Home Study Course is the modern teaching edition; Swami Chinmayananda&apos;s <em>The Holy Geeta</em> is the energetic applied version.
-          </p>
-        </div>
-
-        <h2>If You Believe the Gita Is About Action</h2>
-
-        <div className="pick">
-          <h3>Bal Gangadhar Tilak, Gita Rahasya</h3>
-          <div className="pick-author">Written in Mandalay prison, 1910&ndash;11; published 1915 · Marathi; English in 2 volumes</div>
-          <p>
-            Tilak wrote his 1,200-page argument in a Burmese prison cell: the Gita&apos;s core teaching is energetic desireless action, <a href="/blogs/nishkama-karma-bhagavad-gita" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_nishkama_karma">nishkama karma</a> yoga, and the renunciatory reading gets the text backwards. He argues through Mimamsa interpretive rules and compares Kant and Mill along the way. The book became the intellectual engine of the Gita&apos;s role in India&apos;s freedom movement. Gandhi read it in Yerwada jail, revered it, and disagreed with it; his own Gujarati Gita, <em>Anasakti Yoga</em>, reaches the opposite conclusion about violence from the same activist premise.
-          </p>
-          <p>
-            <span className="kb">Worth knowing</span> It is long, lawyerly, and openly polemical toward Shankara&apos;s school, a critique traditional Advaitins regard as unfair to a commentator writing in an entirely different debate. Read it as the strongest case for one side of a real argument.
-          </p>
-        </div>
-
-        <h2>If You Read for the Poetry</h2>
-
-        <div className="pick">
-          <h3>Barbara Stoler Miller, The Bhagavad-Gita: Krishna&apos;s Counsel in Time of War</h3>
-          <div className="pick-author">Columbia University Press / Bantam, 1986 · English verse</div>
-          <p>
-            The slim free-verse translation that owned American classrooms for a generation, by one of the great Sanskrit literary translators. Accurate, compact, inexpensive.
-          </p>
-          <p>
-            <span className="kb">Worth knowing</span> Her fixed English choices, &ldquo;sacred duty&rdquo; for dharma and &ldquo;discipline&rdquo; for yoga, flatten words the tradition treats as bottomless. A note on Stephen Mitchell&apos;s popular verse rendering: Mitchell is a gifted poet who, as he acknowledges, does not read Sanskrit and worked from earlier English translations. Kirkus and others have documented what gets lost. Enjoy it as poetry; do not cite it as the Gita.
-          </p>
-        </div>
-
-        <div className="pick">
-          <h3>Sant Jnaneshwar, Jnaneshwari</h3>
-          <div className="pick-author">Composed 1290 CE · Marathi ovi verse; English by R.K. Bhagwat or Swami Kripananda</div>
-          <p>
-            An early and much-loved vernacular Gita, from 13th-century Maharashtra: roughly 9,000 Marathi verses unfolding the Gita&apos;s 700, composed, the tradition holds, when Jnaneshwar was about fifteen. It is sacred scripture to millions in the Warkari tradition and world literature by any standard. Where the Sanskrit commentaries argue, the Jnaneshwari sings; it ends with the Pasayadan, a prayer for the well-being of every creature.
-          </p>
-          <p>
-            <span className="kb">Worth knowing</span> English cannot carry the ovi music, and the poem expands far beyond the Sanskrit text, so it will not tell you what a given verse literally says. That was never its job.
-          </p>
-        </div>
 
         <h2>A Sane Way to Own Gitas</h2>
         <p>
@@ -720,6 +784,7 @@ export default function BestGitaTranslationPage() {
             Reading on your phone? Our <a href="/best-apps" data-mp-location="internal_link_best_apps" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }}>comparison of Gita and Hindu practice apps</a> notes whose translation and commentary each app carries.
         </p>
 
+        <p className="errata-note" style={{ fontSize: '14px', color: 'var(--text-dim)' }}>Research AI-assisted, human-reviewed. Every criticism cited to a named source. Reviewed October 2026. <a href="/methodology" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.3)' }}>Methodology &rarr;</a></p>
         <p className="errata-note" style={{ fontSize: '13px', fontStyle: 'italic', opacity: 0.7 }}>Revised October 2026: removed two unsupported superlatives (on Bhagavad-gita As It Is and the Jnaneshwari); copy edited.</p>
 
         <div className="highlight-box">

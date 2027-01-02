@@ -421,6 +421,12 @@ a {
   padding-top: 18px;
   border-top: 1px solid var(--border, rgba(200, 136, 30, 0.2));
 }
+.verse-audio-controls--row { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; padding-top: 16px; }
+.verse-audio-controls--row .verse-audio-caption { align-items: flex-start; margin-right: 8px; }
+.verse-audio-controls--row .verse-audio-label { font-size: 14px; letter-spacing: 0; text-transform: none; }
+.verse-audio-controls--row .verse-audio-time { font-size: 13px; color: var(--text-dim, rgba(245, 232, 204, 0.65)); letter-spacing: 0; }
+.verse-audio-controls--row > .lv { display: contents; }
+.verse-audio-controls--row > .lv > .lv-panel { flex: 1 0 100%; }
 .verse-audio-btn {
   width: 52px;
   height: 52px;

@@ -2,76 +2,78 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import Icon from './Icon'
+import Medallions from './Medallions'
+import Veiled from './Veiled'
 import { Cta } from './parts'
 import { haptic, reducedMotion } from './motion'
+import { beatLine, lastStoryDay, PLAN_OVER_CTA, PLAN_SUB, PLAN_THEN } from '@/lib/onboarding/arcCopy'
+import { devaSegments } from '@/lib/onboarding/devaLines'
+import type { FullDay, PlanOutline, PreviewDay } from '@/lib/onboarding/types'
 
 /**
- * Your first week (wisdom/app/screens/onboarding/Ob07_PlanScreen.tsx), shown
- * straight after "Curating your plan": a gold thread through seven days in
- * three movements (see it, steady it, act on it). Every day is sealed, Day 1
- * too: today's marker breathes and its card says "Ready"; each day shows how
- * its verse begins, then frosted glass draws over the rest and the lock stamps
- * down. Day 7 is the payoff: the story, on the plum card. The list scrolls
- * itself to the end; a touch hands control back. "Reveal my first verse" opens
- * Day 1 under sand (VerseScreen).
+ * Your first week (wisdom/app/screens/onboarding/Ob07_PlanScreen.tsx), straight after "Curating your plan": a gold thread
+ * through seven days, each led by what it is for (a verse that knows this feeling, what's underneath it, someone who stood
+ * where you stand, what steadies you, one thing to do, how they found their way through). Each day shows its verse's opening
+ * line in the original and where it is from; only today shows the start of its English, under glass. Stories are on plum.
+ * The list moves itself to the end, waiting on each day while its purpose is drawn; a touch hands it over. The
+ * button wakes once the whole week has been seen.
  */
-export type PreviewDay = { day: number; beat: string; phase: string; ref: string | null; line: string | null }
-
-const WEEK_SHAPE = ['hook', 'diagnose', 'steady', 'steady', 'act', 'act', 'story']
-const PHASE_OF: Record<string, string> = { hook: 'see', diagnose: 'see', steady: 'steady', act: 'act', story: 'story' }
-const PHASE_LABEL: Record<string, string> = { see: 'See it', steady: 'Steady it', act: 'Act on it', story: 'Someone lived it' }
-const BEAT_LABEL: Record<string, string> = { hook: 'Where you are', diagnose: "What's underneath", steady: 'What steadies you', act: 'What to do', story: 'A story' }
-// Today, Tomorrow, then just the day number: a day opens once the one before it is read,
-// so weekdays would promise dates the plan doesn't keep.
-const dayName = (k: number) => (k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : `Day ${k + 1}`)
-const showsNumber = (k: number) => k < 2
-const STAGGER = 180
+const SHAPE = ['hook', 'diagnose', 'story', 'steady', 'steady', 'act', 'story']
+const STAGGER = 140
 const SEAL_DELAY = 420
-const SCROLL_SPEED = 150
+const SCROLL_SPEED = 200
+const ROLE_HOLD = 960
 const LAST = 6
+// Today, Tomorrow, then the day's number: a day opens the morning after the one before, so weekdays would promise too much.
+const dayName = (k: number) => (k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : `Day ${k + 1}`)
 
-/** A held-back line (the app's Veiled): the first words read clearly, the rest under frosted glass. */
-function Veiled({ text, lead = 3 }: { text: string; lead?: number }) {
-  const words = text.split(/\s+/).filter(Boolean)
-  const n = Math.max(0, Math.min(lead, words.length - 2))
-  const shown = words.slice(0, n).join(' ')
-  const rest = words.slice(n).join(' ')
-  return (
-    <p className="ob-day-line ob-veiled">
-      {shown && <span>{shown} </span>}
-      <span className="ob-veil" aria-hidden="true">{rest}</span>
-    </p>
-  )
-}
+/** What the day is for: its words rise one by one and a gold stroke runs under them. */
+const Role = ({ text }: { text: string }) => (
+  <p className="ob-role"><i aria-hidden="true" /><span className="ob-words-in">{text.split(' ').map((w, k) => <React.Fragment key={k}><span style={{ '--k': k } as React.CSSProperties}>{w}</span>{' '}</React.Fragment>)}</span></p>
+)
 
 export default function WeekScreen({
   preview,
-  hookLine,
-  hookRef,
-  weekTitle,
-  cta,
+  outline,
+  hook,
+  emotion,
+  situation,
+  failed,
+  onRetry,
   onDone,
 }: {
   preview: PreviewDay[] | null
-  hookLine: string | null
-  hookRef: string | null
-  weekTitle: string | null
-  cta: string
-  onDone: () => void
+  outline: PlanOutline | null
+  hook: FullDay | null
+  emotion?: string
+  situation?: string
+  /** The week did not come: offer to ask again. */
+  failed: boolean
+  onRetry: () => void
+  onDone: (p: { byHand: boolean }) => void
 }) {
-  const days = WEEK_SHAPE.map((_, k) => preview?.find((d) => d.day === k + 1) ?? null)
-  const beats = WEEK_SHAPE.map((b, k) => days[k]?.beat ?? b)
-  const storyAt = beats.lastIndexOf('story')
-  const [shown, setShown] = useState<boolean[]>(() => WEEK_SHAPE.map(() => reducedMotion()))
-  const [sealed, setSealed] = useState<boolean[]>(() => WEEK_SHAPE.map(() => reducedMotion()))
-  const [thread, setThread] = useState(reducedMotion() ? 1 : 0)
+  const still = reducedMotion()
+  const days = SHAPE.map((_, k) => preview?.find((d) => d.day === k + 1) ?? null)
+  const beats = SHAPE.map((b, k) => days[k]?.beat ?? outline?.days.find((d) => d.day === k + 1)?.beat ?? b)
+  const closing = lastStoryDay(beats.map((beat, k) => ({ day: k + 1, beat })))
+  const texts = Array.from(new Set([hook?.text, ...days.map((d) => d?.text)].filter((t): t is string => !!t))).slice(0, 3)
+  // A situation with no reviewed plan is titled with its own sentence ("I'm anxious about…"), which reads badly after "Your week for".
+  const raw = (outline?.title ?? '').trim()
+  const name = /^(i|i'm|i've|my|how do i|should i)\b/i.test(raw) ? '' : raw
+  const title = name ? name.split(' ') : ['how', 'you', 'feel.']
+
+  const [shown, setShown] = useState<boolean[]>(() => SHAPE.map(() => still))
+  const [sealed, setSealed] = useState<boolean[]>(() => SHAPE.map(() => still))
+  const [thread, setThread] = useState(still ? 1 : 0)
+  const [atEnd, setAtEnd] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
   const steps = useRef<(HTMLDivElement | null)[]>([])
   const nextAt = useRef(0)
-  const queued = useRef<boolean[]>(WEEK_SHAPE.map(() => false))
+  const queued = useRef<boolean[]>(SHAPE.map(() => still))
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const auto = useRef({ on: false, raf: 0 })
+  const auto = useRef({ on: false, raf: 0, holdUntil: 0 })
   const byHand = useRef(false)
+  const ready = useRef(still)
   const later = (fn: () => void, ms: number) => { timers.current.push(setTimeout(fn, ms)) }
 
   const reveal = (k: number) => {
@@ -80,10 +82,11 @@ export default function WeekScreen({
     const now = Date.now()
     const wait = Math.max(0, nextAt.current - now) + (k === LAST ? STAGGER * 0.6 : 0)
     nextAt.current = now + wait + STAGGER
+    auto.current.holdUntil = Math.max(auto.current.holdUntil, now + wait + ROLE_HOLD)
     later(() => {
       const top = steps.current[k]?.offsetTop ?? 0
       const end = steps.current[LAST]?.offsetTop ?? 1
-      setThread(Math.min(1, top / Math.max(1, end)))
+      setThread((t) => Math.max(t, Math.min(1, top / Math.max(1, end))))
       setShown((s) => s.map((x, i) => (i === k ? true : x)))
       later(() => {
         setSealed((s) => s.map((x, i) => (i === k ? true : x)))
@@ -91,44 +94,44 @@ export default function WeekScreen({
       }, SEAL_DELAY + (k === 0 ? 0 : 180))
     }, wait)
   }
-
   const check = () => {
     const sc = scroller.current
-    if (!sc) return
+    if (!sc || !ready.current) return
     const bottom = sc.getBoundingClientRect().bottom
-    for (let k = 0; k < WEEK_SHAPE.length; k++) {
+    for (let k = 0; k < SHAPE.length; k++) {
       if (queued.current[k]) continue
       const el = steps.current[k]
-      if (!el) return
-      if (el.getBoundingClientRect().top + 64 < bottom) reveal(k)
-      else return
+      if (!el || el.getBoundingClientRect().top + 64 >= bottom) break
+      reveal(k)
     }
+    if (sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 8) setAtEnd(true)
   }
-
   const stopAuto = () => { auto.current.on = false; cancelAnimationFrame(auto.current.raf) }
   const takeOver = () => { byHand.current = true; stopAuto() }
   useEffect(() => {
-    if (reducedMotion()) return
+    if (still) { check(); return }
     const START = 800
-    later(check, START)
+    later(() => { ready.current = true; check() }, START)
     later(() => {
       const sc = scroller.current
       if (!sc || byHand.current) return
       auto.current.on = true
       let last = 0
       let y = sc.scrollTop
-      const tickFn = (t: number) => {
+      const frame = (t: number) => {
         if (!auto.current.on) return
         const dt = last ? Math.min(0.05, (t - last) / 1000) : 0
         last = t
-        const max = sc.scrollHeight - sc.clientHeight
-        y = Math.min(max, y + SCROLL_SPEED * dt)
-        sc.scrollTop = y
-        check()
-        if (y >= max && queued.current[LAST]) { auto.current.on = false; return }
-        auto.current.raf = requestAnimationFrame(tickFn)
+        if (Date.now() >= auto.current.holdUntil) {
+          const max = sc.scrollHeight - sc.clientHeight
+          y = Math.min(max, y + SCROLL_SPEED * dt)
+          sc.scrollTop = y
+          check()
+          if (y >= max && queued.current[LAST]) { auto.current.on = false; return }
+        }
+        auto.current.raf = requestAnimationFrame(frame)
       }
-      auto.current.raf = requestAnimationFrame(tickFn)
+      auto.current.raf = requestAnimationFrame(frame)
     }, START + STAGGER * 3)
     return () => { stopAuto(); timers.current.forEach(clearTimeout); timers.current = [] }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,72 +139,65 @@ export default function WeekScreen({
 
   return (
     <>
-      <div className="ob-scroll" ref={scroller} onScroll={check} onPointerDown={takeOver} onWheel={takeOver} onTouchStart={takeOver}>
+      <div className="ob-scroll" ref={scroller} onScroll={check} onPointerDown={takeOver} onWheel={takeOver} onTouchStart={takeOver} tabIndex={0} aria-label="Your week" onKeyDown={takeOver}>
         <div className="ob-hero">
-          <div className="ob-logo-slot" aria-hidden="true" />
-          <h1 className="ob-title ob-rise ob-fit" style={{ '--d': '0ms' } as React.CSSProperties}>
-            <span>Your next</span>
-            <em>seven days</em>
+          <Medallions emotion={emotion} situation={situation} />
+          <h1 className="ob-title" aria-label={`Your week for ${title.join(' ')}`}>
+            <span className="ob-words-in" aria-hidden="true">{['Your', 'week', 'for'].map((w, k) => <React.Fragment key={w}><span style={{ '--k': k } as React.CSSProperties}>{w}</span>{' '}</React.Fragment>)}</span>
+            <em className="ob-words-in" aria-hidden="true">{title.map((w, k) => <React.Fragment key={k}><span style={{ '--k': k + 3 } as React.CSSProperties}>{w}</span>{' '}</React.Fragment>)}</em>
           </h1>
-          <p className="ob-sub ob-rise" style={{ '--d': '180ms' } as React.CSSProperties}>
-            One verse each morning: see it, steady it, act on it. Day 1 is ready to open.
-          </p>
-          {weekTitle && (
-            <p className="ob-week-chip ob-rise" style={{ '--d': '320ms' } as React.CSSProperties}>
-              <b>Week 1</b><i /><span>{weekTitle}</span>
-            </p>
-          )}
+          {texts.length > 0 && <p className="ob-sources ob-rise" style={{ '--d': '660ms' } as React.CSSProperties}>{texts.map((t) => <span key={t}>{t}</span>)}</p>}
+          <p className="ob-sub ob-rise" style={{ '--d': '660ms' } as React.CSSProperties}>{PLAN_SUB}</p>
         </div>
         <div className="ob-timeline">
           <span className="ob-thread-line" style={{ transform: `scaleY(${thread})` }} aria-hidden="true" />
-          {days.map((d, k) => {
-            const phase = PHASE_OF[beats[k]] ?? 'see'
-            const opens = phase !== 'story' && (k === 0 || PHASE_OF[beats[k - 1]] !== phase)
-            const isStory = k === storyAt
+          {SHAPE.map((_, k) => {
+            const d = days[k]
             const today = k === 0
-            const text = today ? hookLine ?? d?.line ?? null : d?.line ?? null
-            const ref = today ? hookRef ?? d?.ref ?? null : d?.ref ?? null
-            const when = showsNumber(k) ? `${dayName(k)}, day ${k + 1}` : dayName(k)
-            const label = `${when}. ${BEAT_LABEL[beats[k]] ?? ''}.` + (today ? ' Ready to reveal.' : isStory ? ` ${text ?? ''}. Opens on its morning.` : ' Opens on its morning.')
+            const isStory = beats[k] === 'story'
+            const role = beatLine(beats[k], 'struggle', k + 1 === closing)
+            const deva = today ? devaSegments(hook?.sanskrit)[0] ?? null : d?.deva ?? null
+            const text = today ? hook?.line ?? null : d?.line ?? null
+            const ref = today ? hook?.ref ?? null : d?.ref ?? null
             return (
               <div key={k} className={`ob-day${shown[k] ? ' is-in' : ''}${sealed[k] ? ' is-sealed' : ''}`} ref={(el) => { steps.current[k] = el }} style={{ '--tilt': `${(k % 2 ? -1 : 1) * (isStory ? 2 : 1.5)}deg` } as React.CSSProperties}>
-                {opens && <p className="ob-phase">{PHASE_LABEL[phase]}</p>}
                 <div className="ob-day-row">
                   <span className={`ob-day-node${today ? ' is-next' : ''}${isStory ? ' is-story' : ''}`} aria-hidden="true" />
-                  <div className={`ob-day-card${today ? ' is-today' : ''}${isStory ? ' is-story' : ''}`} role="group" aria-label={label}>
+                  <div className={`ob-day-card${today ? ' is-today' : ''}${isStory ? ' is-story' : ''}`} role="group" aria-label={`${dayName(k)}. ${role}.${isStory && text ? ` ${text}.` : ''} ${today ? 'Ready to reveal.' : 'Opens on its morning.'}`}>
                     <div className="ob-day-head" aria-hidden="true">
                       <b>{dayName(k)}</b>
-                      {showsNumber(k) && <span>Day {k + 1}</span>}
                       <i />
-                      <span className="ob-stamp">{today ? <em>Ready</em> : <Icon name="lock" size={14} />}</span>
+                      <span className="ob-stamp">{today ? <em>Ready</em> : <span className="ob-lock"><Icon name="lock" size={13} /></span>}</span>
                     </div>
-                    <p className="ob-day-beat" aria-hidden="true">{isStory ? 'A story' : BEAT_LABEL[beats[k]]}</p>
-                    {text ? (
-                      isStory ? <p className="ob-day-line" aria-hidden="true">{text}</p> : <Veiled text={text} />
-                    ) : (
-                      <span className="ob-pending" />
-                    )}
-                    {ref && <p className="ob-day-ref" aria-hidden="true">{ref}</p>}
+                    <div aria-hidden="true">
+                      <Role text={role} />
+                      <div className="ob-day-rest">
+                        {isStory
+                          ? text ? <p className="ob-day-line">{text}</p> : <span className="ob-pending" />
+                          : deva ? <p className="ob-day-deva" lang="sa">{deva}</p> : !text && <span className="ob-pending" />}
+                        {today && text && <Veiled text={text} on={sealed[k]} className="ob-day-line" />}
+                        {!today && !isStory && !deva && text && <Veiled text={text} on={sealed[k]} className="ob-day-line" />}
+                        {ref && <p className="ob-day-ref">{ref}</p>}
+                      </div>
+                    </div>
                   </div>
                 </div>
                 {today && (
-                  <p className={`ob-rule-line${shown[1] ? ' is-in' : ''}`}>
-                    <Icon name="sparkle" size={14} />
-                    <span>One for each morning.</span>
-                  </p>
+                  <p className={`ob-rule-line${shown[1] ? ' is-in' : ''}`}><Icon name="sparkle" size={14} /><span>One opens each morning.</span></p>
                 )}
-                {isStory && (
-                  <p className="ob-payoff">
-                    <Icon name="lotus" weight="duotone" size={16} />
-                    <span>The story that ties your week together.</span>
-                  </p>
+                {k === LAST && (
+                  <p className="ob-payoff"><Icon name="lotus" weight="duotone" size={16} /><span><b>{PLAN_THEN.when}</b> {PLAN_THEN.line}</span></p>
                 )}
               </div>
             )
           })}
         </div>
+        {failed && (
+          <p className="ob-week-retry" role="status">Your later days haven&apos;t come through yet. <button type="button" onClick={onRetry}>Ask again</button></p>
+        )}
       </div>
-      <Cta delay={1300} onClick={() => { stopAuto(); haptic(12); onDone() }}>{cta}</Cta>
+      <p className={`ob-over-cta${atEnd ? ' is-in' : ''}`}>{PLAN_OVER_CTA}</p>
+      <Cta delay={1100} disabled={!atEnd} onClick={() => { stopAuto(); haptic(12); onDone({ byHand: byHand.current }) }}>Reveal my first verse</Cta>
     </>
   )
 }

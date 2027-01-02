@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef, useState, useCallback, useEffect } from 'react'
+import React, { useRef, useState, useCallback, useEffect, type ReactNode } from 'react'
 import type { AudioTimestamp } from '@/lib/gita'
 import { verseAudioUrl, verseUrl } from '@/lib/gitaUrls'
 import { EVENTS, trackEvent } from '@/lib/mixpanel'
@@ -21,11 +21,15 @@ interface Props {
    * blocks autoplay, pulses the play button so one tap carries on).
    */
   next?: { chapter: number; verse: number } | null
+  /** Shown between the Sanskrit and the play button (verse pages: the Roman lines and the meaning). */
+  meaning?: ReactNode
+  /** One more control in the play row (verse pages: Listen with meaning). Given, the controls sit in one row. */
+  extra?: ReactNode
 }
 
 const LISTEN_HASH = '#listen'
 
-export default function VerseAudioPlayer({ audioSrc, timestamps, text, chapter, verse, locale = 'en', next = null }: Props) {
+export default function VerseAudioPlayer({ audioSrc, timestamps, text, chapter, verse, locale = 'en', next = null, meaning, extra }: Props) {
   const hi = locale === 'hi'
   const [ended, setEnded] = useState(false)
   const [nudge, setNudge] = useState(false)
@@ -151,8 +155,9 @@ export default function VerseAudioPlayer({ audioSrc, timestamps, text, chapter, 
       />
 
       <SanskritText text={text} activeIdx={activeIdx} revealIdx={revealIdx} className="verse-audio-words" />
+      {meaning}
 
-      <div className="verse-audio-controls">
+      <div className={`verse-audio-controls${extra ? ' verse-audio-controls--row' : ''}`}>
         <button
           className={`verse-audio-btn${nudge ? ' is-nudge' : ''}`}
           onClick={toggle}
@@ -178,6 +183,7 @@ export default function VerseAudioPlayer({ audioSrc, timestamps, text, chapter, 
             {nudge ? (hi ? 'सुनना जारी रखने के लिए दबाएँ' : 'Tap to keep listening') : <>{fmt(currentTime)}{duration ? ` / ${fmt(duration)}` : ''}</>}
           </span>
         </div>
+        {extra}
       </div>
       {ended && next && (
         <a

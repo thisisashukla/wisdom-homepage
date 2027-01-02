@@ -8,69 +8,83 @@ import { EVENTS, trackEvent } from '@/lib/mixpanel'
 import { beginOnboarding, clientFor, emotionTrail, newRequestId, noteEmotionTap, rememberAnswers } from '@/lib/onboarding/trace'
 import { api, API_TIMEOUT, ApiError, identify, signInWithGoogle, takePending } from '@/lib/funnelClient'
 import { situationById } from '@/lib/app'
-import {
-  AGES, AGE_ART, FEELING_ART, LOGO_2X, NEEDS, SITUATION_FEELING, STAGE_ART, emotionById, stagesFor,
-  type AgeId, type NeedId, type StageId,
-} from '@/lib/onboarding/profile'
+import { AGES, AGE_ART, LOGO_2X, STAGE_ART, emotionById, stagesFor, type AgeId, type NeedId, type StageId } from '@/lib/onboarding/profile'
+import { SITUATION_PRESET, situationArt, situationShort, type Chip } from '@/lib/onboarding/situations'
+import { beatLine } from '@/lib/onboarding/arcCopy'
+import { aiConsent, setAiConsent } from '@/lib/onboarding/aiConsent'
+import { looksLikeCrisis, OFFLINE_SAFETY } from '@/lib/onboarding/safety'
+import { plansFor, type LibraryPlan } from '@/lib/onboarding/libraryPicks'
+import type { FullDay, HookOut, Narration, Pipeline, PlanOutline, PreviewDay, Safety, WeekOut } from '@/lib/onboarding/types'
 import { springVars, reducedMotion } from './motion'
 import { BackButton } from './parts'
 import SplashScreen from './SplashScreen'
 import ChoiceScreen from './ChoiceScreen'
 import FeelingScreen from './FeelingScreen'
 import NoteScreen from './NoteScreen'
+import ConsentSheet from './ConsentSheet'
 import SignInScreen from './SignInScreen'
 import FindingScreen, { type FindChip } from './FindingScreen'
-import VerseScreen, { type HookVerse } from './VerseScreen'
-import WeekScreen, { type PreviewDay } from './WeekScreen'
-import PlanScreen, { type FullDay } from './PlanScreen'
+import VerseScreen, { type Day1Answer } from './VerseScreen'
+import WeekScreen from './WeekScreen'
+import LibraryScreen from './LibraryScreen'
+import PlanScreen from './PlanScreen'
 import WelcomeScreen from './WelcomeScreen'
 import BackScreen from './BackScreen'
-import { findMyPlan, keepToken, type PlanSummary } from '@/lib/planClient'
+import { findMyPlan, keepToken, plansHad, rememberPlan, type PlanSummary } from '@/lib/planClient'
 
 /**
- * The Wisdom app's onboarding, on the web (every device, iPhone included). Same screens, copy, icons and motion as
- * wisdom/app/screens/onboarding on branch v3, in the same order: age, life
- * stage, feeling (in their own word), their note, "Curating your plan", the
- * week with every day sealed, then Day 1 brushed open. Value first: no
- * sign-in until Day 1 is read. Then Google sign-in opens the whole free week
- * here, saves it (web_plans) and starts the emails: Day 1 now, then one day
- * each morning around 7 (no paywall; Week 1 is free). The saved week opens on
- * any device at /plan?t=… ("Begin my week" goes there). /start?new=1 starts a
- * fresh one. Anyone not mid-onboarding is first looked up (this browser's plan,
- * else their account's): with a plan they get the fork (BackScreen: continue,
- * a new plan, a plan for the situation they came with, or a new week once the
- * week is complete) instead of the questions again. There is no listen step
- * (no narration on the web yet).
- * The phone-hours screen is out of the
- * flow, as in the app. The logo is drawn once by this shell and never moves;
- * each screen's words fade out and the next rise in.
+ * The Wisdom app's onboarding, on the web (every device, iPhone included): the same screens, copy and motion as
+ * wisdom/app/screens/onboarding at 3.0.2, the same order and the same backend calls (lib/server/startShared.ts). Age, life
+ * stage, feeling (in their own word), the situation they tap and their own words, the AI question, "Curating your plan",
+ * the week with every day sealed, then Day 1 brushed open and spoken.
+ *
+ * Where the web differs: the Day 2 reminder is an email, so the app's reminder screen is where they sign in with Google;
+ * that opens the whole free week (no paywall), saves it (web_plans) and starts the emails: Day 1 now, then one
+ * day each morning around 7. Then the reading plans unwrap, and "Begin my week" goes to /plan?t=…, on any device.
+ *
+ * /start?new=1 starts a fresh week; with &same=1 it goes on with what the last one was about. Anyone not mid-onboarding is
+ * first looked up (this browser's plan, else their account's): with a plan they get the fork (BackScreen) instead of the
+ * questions again. The phone-hours screen is out of the flow, as in the app. The logo is drawn once by this shell and never
+ * moves; after the note, their own medallions take its place.
  */
-type Step = 'back' | 'splash' | 'age' | 'stage' | 'phone' | 'feeling' | 'note' | 'signin' | 'finding' | 'verse' | 'week' | 'paywall' | 'welcome' | 'plan'
-type Answers = { age?: AgeId; stages: StageId[]; phoneHours?: number; need?: NeedId; emotion?: string; note?: string; noteSource?: 'voice' | 'text'; topic?: string; follow?: string }
+type Step = 'back' | 'splash' | 'age' | 'stage' | 'feeling' | 'note' | 'signin' | 'finding' | 'verse' | 'week' | 'library' | 'welcome' | 'plan'
+type Answers = { age?: AgeId; stages: StageId[]; need?: NeedId; emotion?: string; situation?: Chip; note?: string; noteSource?: 'voice' | 'text' }
 type Results = {
-  understanding?: Record<string, unknown> & { mirror?: string; insight?: string; weeks?: string[] }
-  hook?: HookVerse | null
-  safety?: { message?: string; lines?: { region: string; name: string; contact: string }[]; kind?: string } | null
+  hook?: FullDay | null
+  outline?: PlanOutline | null
+  safety?: Safety | null
+  day1?: string | null // Day 1, sealed: goes back with the calls for the week and for Listen
   preview?: PreviewDay[] | null
   weeks?: string[]
   sealed?: string
   days?: FullDay[] | null
   paid?: boolean
   seen?: boolean
+  answer?: Day1Answer // "Does this sound like you?"
   emailedTo?: string | null
   planToken?: string | null // the saved plan (/plan?t=…), when saving worked
   daily?: boolean // morning emails are on for it
 }
-type Saved = { v: 1; step: Step; answers: Answers; results: Results; at: number }
+type Saved = { v: 2; step: Step; answers: Answers; results: Results; at: number }
 
 const KEY = 'wisdom_start_v1'
 const BACK: Partial<Record<Step, Step>> = { age: 'splash', stage: 'age', feeling: 'stage', note: 'feeling', signin: 'verse', finding: 'note', week: 'note', verse: 'week' }
-const PLAN_CAP = 9000 // ms "Curating your plan" waits for the week before moving on anyway
+/** Screens that show their medallions where the logo was. */
+const OWN_TOP: Step[] = ['finding', 'week', 'verse']
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const MONTH = 30 * 24 * 3600 * 1000
+/** What this browser kept. Before the v2 plans a visit was saved as v1: its answers still hold, its verse and week do not. */
 const load = (): Saved | null => {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) || 'null') as Saved | null
-    return s?.v === 1 && Date.now() - s.at < 30 * 24 * 3600 * 1000 ? s : null
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null') as (Omit<Saved, 'v' | 'step'> & { v: number; step: string }) | null
+    if (!s || Date.now() - s.at > MONTH) return null
+    if (s.v === 2) return s as Saved
+    if (s.v !== 1) return null
+    const { age, stages, need, emotion, note, noteSource } = s.answers
+    const answers: Answers = { age, stages: stages ?? [], need, emotion, note, noteSource }
+    if (s.results?.paid) return { v: 2, step: 'plan', answers, results: s.results, at: s.at }
+    const step: Step = ['splash', 'back', 'age', 'stage', 'feeling'].includes(s.step) ? (s.step as Step) : emotion ? 'note' : 'feeling'
+    return { v: 2, step, answers, results: {}, at: s.at }
   } catch {
     return null
   }
@@ -87,8 +101,11 @@ export default function StartFlow() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [safetyOpen, setSafetyOpen] = useState(false)
-  const [hookReq, setHookReq] = useState<Promise<{ ok: boolean; mirror?: string | null; library?: { verses?: number; prasangs?: number } | null }> | null>(null)
-  const weekReq = useRef<Promise<void> | null>(null)
+  const [pipe, setPipe] = useState<Pipeline | null>(null)
+  const weekReq = useRef<Promise<WeekOut | null> | null>(null)
+  const [weekFailed, setWeekFailed] = useState(false)
+  const [asking, setAsking] = useState<(() => void) | null>(null) // the AI question is up; what to do once they say
+  const [library, setLibrary] = useState<LibraryPlan[] | null>(null)
   const logo = useRef<HTMLDivElement>(null)
   const [vars, setVars] = useState<Record<string, string>>({})
   useEffect(() => setVars(springVars()), [])
@@ -98,6 +115,7 @@ export default function StartFlow() {
   const [checking, setChecking] = useState(true)
   const lookup = useRef<{ legacy: Saved | null; fresh: boolean } | null>(null)
   const freshRef = useRef<boolean | null>(null)
+  const sameRef = useRef(false)
   const stepRef = useRef(step)
   stepRef.current = step
   const answersRef = useRef(answers)
@@ -113,38 +131,45 @@ export default function StartFlow() {
     const preset: Partial<Answers> = {}
     const situation = situationById(sit)
     if (situation) {
-      preset.topic = situation.topic
-      preset.follow = situation.follow
-      preset.need = SITUATION_FEELING[situation.id]
+      const guess = SITUATION_PRESET[situation.id]
+      if (guess) {
+        preset.emotion = guess.emotion
+        preset.need = emotionById(guess.emotion)?.need
+        preset.situation = guess.chip
+      }
     }
     entry.current = { ref: q.get('ref') ?? q.get('src') ?? null, situation: situation?.id ?? null }
     // Read once: the URL is tidied below, and effects can run twice (React dev).
-    if (freshRef.current === null) freshRef.current = q.get('new') === '1'
+    if (freshRef.current === null) { freshRef.current = q.get('new') === '1'; sameRef.current = q.get('same') === '1' }
     const fresh = freshRef.current
+    const same = sameRef.current
     if (fresh) {
       // "Start a new plan" (from /plan): keep age and life stage, ask the rest again. The new week replaces the old one.
       q.delete('new')
+      q.delete('same')
       window.history.replaceState(null, '', `${window.location.pathname}${q.toString() ? `?${q}` : ''}`)
     }
     const finished = !!s?.results.paid // a week already opened (older visits kept it here)
     const inProgress = !!s && !finished && s.step !== 'splash' && s.step !== 'back'
-    if (fresh && s?.answers.age) {
-      setAnswers({ age: s.answers.age, stages: s.answers.stages ?? [], ...preset })
+    if (fresh && s?.answers.age && (!same || s.answers.emotion)) {
+      // "Keep going with it": the same feeling and situation, straight to "how is it now". Their old note is not carried over.
+      const keep = same ? { need: s.answers.need, emotion: s.answers.emotion, situation: s.answers.situation } : {}
+      setAnswers({ age: s.answers.age, stages: s.answers.stages ?? [], ...keep, ...preset })
       setResults({})
-      setStep('feeling')
+      setStep(same ? 'note' : 'feeling')
       setLogoUp(true)
     } else if (fresh) {
       // Age and life stage may be on their account's plan (another device): look before asking again.
       setAnswers((a) => ({ ...a, ...preset }))
       lookup.current = { legacy: null, fresh: true }
-    } else if (s && inProgress && s.results.hook && ['verse', 'week', 'signin', 'paywall', 'welcome'].includes(s.step)) {
+    } else if (s && inProgress && s.results.hook && ['verse', 'week', 'signin', 'library', 'welcome'].includes(s.step)) {
       setAnswers(s.answers)
       setResults(s.results)
-      setStep(s.step === 'paywall' || s.step === 'welcome' ? 'plan' : s.step)
+      setStep(s.step === 'library' || s.step === 'welcome' ? 'plan' : s.step)
       setLogoUp(true)
     } else if (s && inProgress) {
       setAnswers({ ...s.answers, ...preset })
-      setStep(s.step === 'finding' || s.step === 'signin' ? 'note' : s.step === 'phone' ? 'feeling' : s.step)
+      setStep(['finding', 'signin', 'verse', 'week', 'library', 'welcome'].includes(s.step) ? 'note' : s.step)
       setLogoUp(true)
     } else {
       // Not mid-onboarding: do they already have a plan? (Splash waits for the answer.)
@@ -165,10 +190,13 @@ export default function StartFlow() {
     Promise.race([findMyPlan(), sleep(3000).then(() => null)]).then((p) => {
       if (stepRef.current !== 'splash') return // they already began
       const plan = p && p.status !== 'replaced' ? p : null
+      rememberPlan(plan?.slug)
       if (l.fresh) {
         if (plan?.age) {
-          setAnswers((a) => ({ ...a, age: plan.age as AgeId, stages: (plan.stages ?? []) as StageId[] }))
-          setStep('feeling')
+          const word = sameRef.current ? emotionById(plan.feeling) : undefined
+          const sit = word && plan.situation ? { id: plan.situation, label: situationShort(plan.situation) } : undefined
+          setAnswers((a) => ({ ...(word ? { emotion: word.id, need: word.need, situation: sit } : {}), ...a, age: plan.age as AgeId, stages: (plan.stages ?? []) as StageId[] }))
+          setStep(word ? 'note' : 'feeling')
           setLogoUp(true)
         }
       } else if (plan) {
@@ -193,7 +221,7 @@ export default function StartFlow() {
     try {
       // The fork screen is decided fresh on every visit; never resume into it.
       if (step === 'back') return
-      localStorage.setItem(KEY, JSON.stringify({ v: 1, step, answers, results, at: Date.now() } satisfies Saved))
+      localStorage.setItem(KEY, JSON.stringify({ v: 2, step, answers, results, at: Date.now() } satisfies Saved))
     } catch {}
   }, [step, answers, results])
 
@@ -211,71 +239,121 @@ export default function StartFlow() {
   }, [step])
 
   // ── The backend ──────────────────────────────────────────────────────────
-  const profile = () => {
+  /** Their answers as every call sends them. Without their yes to the AI, their words stay in this browser. */
+  const asked = () => {
     const a = answersRef.current
-    return { feeling: a.need ?? 'quiet', age: a.age ?? null, stages: a.stages, phoneHours: a.phoneHours ?? null, topic: a.topic ?? null, follow: a.follow ?? null }
+    const ai = aiConsent() === true
+    return {
+      age: a.age ?? null, stages: a.stages, feeling: a.emotion ?? null, situation: a.situation?.id ?? null, ai,
+      ...(ai && a.note ? { note: a.note, noteSource: a.noteSource } : {}),
+      excludePlans: plansHad(),
+    }
   }
-  const loadWeek = useCallback(() => {
+  const meta = (requestId: string) => clientFor(requestId, { emotion: answersRef.current.emotion, noteWithheld: !!answersRef.current.note && aiConsent() !== true })
+  const keep = useCallback((p: Partial<Results>) => {
+    resultsRef.current = { ...resultsRef.current, ...p }
+    setResults(resultsRef.current)
+  }, [])
+
+  const keepNothing = () => { resultsRef.current = {}; setResults({}) }
+
+  // Days 2 to 7, asked for the moment Day 1 is in. One request at a time; null when it failed.
+  const loadWeek = useCallback((): Promise<WeekOut | null> => {
     const r = resultsRef.current
-    if (!r.understanding || !r.hook) return Promise.resolve()
+    if (!r.day1) return Promise.resolve(null)
+    if (weekReq.current) return weekReq.current
+    const day1 = r.day1
     const requestId = newRequestId()
     const t0 = Date.now()
-    weekReq.current = api<{ weeks: string[]; preview: PreviewDay[]; sealed: string }>('/api/start/week', {
-      body: { profile: profile(), understanding: r.understanding, hookId: r.hook.id, client: clientFor(requestId, { emotion: answersRef.current.emotion }) },
-      timeoutMs: API_TIMEOUT.plan,
-    })
+    setWeekFailed(false)
+    const p: Promise<WeekOut | null> = api<WeekOut>('/api/start/week', { body: { answers: asked(), day1, client: meta(requestId) }, timeoutMs: API_TIMEOUT.plan })
       .then((w) => {
-        setResults((p) => ({ ...p, weeks: w.weeks, preview: w.preview, sealed: w.sealed }))
-        trackEvent(EVENTS.PlanBuilt, { page: 'Start', request_id: requestId, ok: !!w.preview?.length, days: w.preview?.length ?? 0, week_ms: Date.now() - t0 })
+        if (resultsRef.current.day1 === day1) keep({ weeks: w.weeks, preview: w.preview, sealed: w.sealed })
+        trackEvent(EVENTS.PlanBuilt, { page: 'Start', request_id: requestId, ok: true, days: w.preview.length, week_ms: Date.now() - t0, plan: resultsRef.current.outline?.slug ?? null })
+        return w
       })
       .catch((e) => {
+        if (resultsRef.current.day1 === day1) setWeekFailed(true)
         trackEvent(EVENTS.PlanBuilt, { page: 'Start', request_id: requestId, ok: false, days: 0, week_ms: Date.now() - t0, error: e instanceof ApiError ? e.code : 'network' })
+        return null
       })
-    return weekReq.current
-  }, [])
-  const findVerse = useCallback(() => {
-    const a = answersRef.current
+      .finally(() => { if (weekReq.current === p) weekReq.current = null })
+    weekReq.current = p
+    return p
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keep])
+
+  // Day 1, then the week behind it. The same answers again (back, then forward) keep the verse they were given.
+  const askedFor = useRef<string | null>(null)
+  const findVerse = useCallback((again = false): Pipeline => {
+    const body = asked()
+    const key = JSON.stringify(body)
+    if (!again && askedFor.current === key && resultsRef.current.hook) {
+      const r = resultsRef.current
+      const had: HookOut = { hook: r.hook!, matched: null, plan: r.outline ?? null, safety: null, chosenBy: null, reading: null, noneFits: false, day1: r.day1 ?? null }
+      const p: Pipeline = { hook: Promise.resolve(had), week: r.preview && r.sealed ? Promise.resolve({ weeks: r.weeks ?? [], preview: r.preview, sealed: r.sealed }) : loadWeek() }
+      setPipe(p)
+      return p
+    }
+    askedFor.current = null
+    weekReq.current = null
+    resultsRef.current = {}
+    setResults({})
+    const note = answersRef.current.note
     const requestId = newRequestId()
     const t0 = Date.now()
-    const p = api<{ understanding: Results['understanding']; hook: HookVerse | null; safety: Results['safety']; library: { verses?: number; prasangs?: number } | null }>(
-      '/api/start/hook',
-      { body: { profile: profile(), note: a.note || undefined, noteSource: a.noteSource, client: clientFor(requestId, { emotion: a.emotion }) }, timeoutMs: API_TIMEOUT.hook },
-    ).then(async (r) => {
-      setResults({ understanding: r.understanding ?? undefined, hook: r.hook, safety: r.safety })
-      resultsRef.current = { understanding: r.understanding ?? undefined, hook: r.hook, safety: r.safety }
-      // What the backend made of their answers (labels only), joined to its plan_runs row by request_id.
-      const u = (r.understanding ?? {}) as Record<string, unknown>
-      const flags = Array.isArray(u.flags) ? (u.flags as string[]) : []
-      trackEvent(EVENTS.VersesGenerated, {
-        page: 'Start', request_id: requestId, ok: !!r.hook, has_note: !!a.note, latency_ms: Date.now() - t0,
-        crisis: !!(r.safety as { crisis?: boolean } | null)?.crisis, safety: (r.safety as { kind?: string } | null)?.kind ?? null,
-        hook_id: r.hook?.id ?? null,
-        reading: flags.includes('hook_cache:hit') ? 'cache' : (u.source as string) ?? null,
-        note_quality: (u.note_quality as string) ?? null, risk: (u.risk as string) ?? null,
-        stance: (u.stance as string) ?? null, mechanism: (u.mechanism as string) ?? null,
-        situations: Array.isArray(u.situations) ? (u.situations as { id?: string }[]).slice(0, 3).map((x) => x?.id).filter(Boolean) : [],
+    const hook: Promise<HookOut | null> = api<HookOut>('/api/start/hook', { body: { answers: body, client: meta(requestId) }, timeoutMs: API_TIMEOUT.hook })
+      .then((r) => {
+        askedFor.current = r.hook ? key : null
+        keep({ hook: r.hook, outline: r.plan, safety: r.safety, day1: r.day1 })
+        // What the backend made of their answers (labels only), joined to its plan_runs row by request_id.
+        trackEvent(EVENTS.VersesGenerated, {
+          page: 'Start', request_id: requestId, ok: !!r.hook, matching: 'v2', has_note: !!note, latency_ms: Date.now() - t0, retry: again,
+          crisis: r.safety?.kind === 'self_harm', safety: r.safety?.kind ?? null, hook_id: r.hook?.id ?? null,
+          plan: r.plan?.slug ?? null, chosen_by: r.chosenBy, reading: r.reading, none_fits: r.noneFits, situation: body.situation,
+        })
+        if (r.safety?.message) setSafetyOpen(true)
+        // They kept their words from the AI, so the server could not see this. Someone should still answer it.
+        else if (!body.ai && looksLikeCrisis(note)) { keep({ safety: OFFLINE_SAFETY }); setSafetyOpen(true) }
+        return r
       })
-      if (r.safety?.message) setSafetyOpen(true)
-      // The week comes next, so "Curating your plan" finishes once it is in (or the cap passes).
-      if (r.hook) await Promise.race([loadWeek(), sleep(PLAN_CAP)])
-      return { ok: !!r.hook, mirror: r.understanding?.mirror ?? null, library: r.library }
-    }).catch((e) => {
-      trackEvent(EVENTS.VersesGenerated, { page: 'Start', request_id: requestId, ok: false, latency_ms: Date.now() - t0, error: e instanceof ApiError ? e.code : 'network' })
-      return { ok: false }
-    })
-    setHookReq(p)
-  }, [loadWeek])
+      .catch((e) => {
+        trackEvent(EVENTS.VersesGenerated, { page: 'Start', request_id: requestId, ok: false, matching: 'v2', latency_ms: Date.now() - t0, retry: again, error: e instanceof ApiError ? e.code : 'network' })
+        if (looksLikeCrisis(note)) { keep({ safety: OFFLINE_SAFETY }); setSafetyOpen(true) }
+        return null
+      })
+    const p: Pipeline = { hook, week: hook.then((r) => (r?.hook ? loadWeek() : null)) }
+    setPipe(p)
+    return p
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keep, loadWeek])
 
   // Arriving at "Curating" without a request (a resume, a redirect): start it. No sign-in needed yet.
   useEffect(() => {
-    if (step !== 'finding' || hookReq) return
-    findVerse()
-  }, [step, hookReq, findVerse])
+    if (step === 'finding' && !pipe) findVerse()
+    // Back on the week, or Day 1, before the later days came: ask for them again.
+    if ((step === 'week' || step === 'verse') && resultsRef.current.day1 && !resultsRef.current.preview) void loadWeek()
+  }, [step, pipe, findVerse, loadWeek])
+
+  const listenTo = useCallback(
+    () => api<Narration>('/api/start/listen', { body: { answers: asked(), day1: resultsRef.current.day1 }, timeoutMs: 65_000 }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+
+  // The reading plans unwrap after sign-in; their covers come down while Day 1 is on screen.
+  useEffect(() => {
+    if (library || !['verse', 'signin', 'library'].includes(step)) return
+    api<{ plans: LibraryPlan[] }>('/api/start/library', { timeoutMs: 9000 }).then((r) => r.plans, () => []).then((all) => {
+      setLibrary(all)
+      plansFor(all, answersRef.current.emotion, resultsRef.current.outline?.slug).slice(0, 6).forEach((p) => { if (p.image) new Image().src = p.image })
+    })
+  }, [step, library])
 
   // ── Sign-in ───────────────────────────────────────────────────────────────
-  // Signed in after Day 1: a welcome, while the week opens behind it (and goes to their inbox).
+  // Signed in after Day 1: the reading plans, then a welcome, while the week opens behind them (and goes to their inbox).
   const afterSignIn = useCallback(() => {
-    go('welcome', { signed_in: true })
+    go('library', { signed_in: true })
     void openWeek()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [go])
@@ -330,22 +408,26 @@ export default function StartFlow() {
 
   // ── Week 1 is free: the sealed week opens for its owner once Day 1 is read ──
   const unseal = async () => {
-    const r = resultsRef.current
-    if (!r.sealed) await (weekReq.current ?? loadWeek())
+    if (!resultsRef.current.sealed) await loadWeek()
     const sealed = resultsRef.current.sealed
     if (!sealed) throw new Error('no_plan')
     let tz: string | null = null
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null } catch {}
     const a = answersRef.current
     const plan = await api<{ days: FullDay[]; weeks: string[]; emailed?: boolean; email?: string | null; token?: string | null; daily?: boolean }>('/api/start/unseal', {
-      body: { sealed, tz, source: entry.current.ref, situation: entry.current.situation, feeling: a.need ?? null, hookId: resultsRef.current.hook?.id ?? null, age: a.age ?? null, stages: a.stages },
+      body: { sealed, tz, source: entry.current.ref, situation: a.situation?.id ?? entry.current.situation, feeling: a.emotion ?? a.need ?? null, hookId: resultsRef.current.hook?.id ?? null, age: a.age ?? null, stages: a.stages },
     })
     const emailedTo = plan.emailed ? plan.email ?? null : null
     const planToken = plan.token ?? null
     const daily = !!plan.daily
     if (planToken) keepToken(planToken)
-    resultsRef.current = { ...resultsRef.current, emailedTo, planToken, daily }
-    setResults((p) => ({ ...p, days: plan.days, weeks: plan.weeks, paid: true, emailedTo, planToken, daily }))
+    keep({ days: plan.days, weeks: plan.weeks, paid: true, emailedTo, planToken, daily })
+    rememberPlan(plan.days[0]?.plan)
+    // What they said of Day 1 before there was a plan to keep it on.
+    const said = resultsRef.current.answer
+    if (planToken && said) {
+      void fetch('/api/plan/mark', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: planToken, d: 1, read: true, feedback: said.answer === 'yes' ? 'helped' : 'not_for_me' }), keepalive: true }).catch(() => {})
+    }
   }
   const opening = useRef(false)
   const openWeek = useCallback(async () => {
@@ -401,14 +483,27 @@ export default function StartFlow() {
       if (src) out.push({ key: `st-${id}`, src, label: stagesFor(a.age).find((x) => x.id === id)?.label ?? id })
     })
     const word = emotionById(a.emotion)
-    if (a.need) out.push({ key: 'feel', src: FEELING_ART[word?.art ?? a.need], label: word?.label ?? NEEDS.find((n) => n.id === a.need)?.label ?? '' })
-    if (a.phoneHours) out.push({ key: 'phone', text: `${a.phoneHours}h`, label: `${a.phoneHours} hours a day on the phone` })
-    if (a.note?.trim()) out.push({ key: 'note', icon: 'quote', label: 'Your own words' })
+    if (word) out.push({ key: 'feel', src: word.art, label: word.label })
+    if (a.situation) out.push({ key: 'sit', src: situationArt(a.situation.id), label: situationShort(a.situation.id, a.situation.label) })
+    if (a.note?.trim() && aiConsent() === true) out.push({ key: 'note', icon: 'quote', label: 'Your own words' })
     return out.slice(0, 10)
   }, [answers])
 
   const back = BACK[step]
-  const weekTitle = (results.understanding?.weeks?.[0] || results.weeks?.[0] || '').trim() || null
+  const weekTitle = (results.weeks?.[0] || results.outline?.title || '').trim() || null
+  const signedIn = !!(user || auth.currentUser)
+  const word = emotionById(answers.emotion)
+  const day2 = results.preview?.find((d) => d.day === 2)
+  const plans = useMemo(() => (library ? plansFor(library, answers.emotion, results.outline?.slug) : null), [library, answers.emotion, results.outline?.slug])
+  // Nothing to unwrap: step aside, as if the screen weren't there.
+  useEffect(() => { if (step === 'library' && plans && !plans.length) go('welcome', { library: 'skipped_empty' }) }, [step, plans, go])
+
+  const presetChip = entry.current.situation ? SITUATION_PRESET[entry.current.situation]?.chip : undefined
+  // Whether Day 1 was already uncovered when this screen opened: uncovering it now must not swap the sand for a still card.
+  const verseAt = useRef(Date.now())
+  const seenRef = useRef<{ step: Step; seen: boolean }>({ step, seen: false })
+  if (seenRef.current.step !== step) seenRef.current = { step, seen: !!results.seen }
+  const seenAtOpen = seenRef.current.seen
 
   let screen: React.ReactNode = null
   switch (step) {
@@ -436,7 +531,9 @@ export default function StartFlow() {
           onNew={() => {
             trackEvent(EVENTS.PlanForkChosen, { page: 'Start', choice: existing.complete ? 'new_week' : entry.current.situation ? 'new_for_situation' : 'new_plan', day: existing.unlocked })
             beginOnboarding(true)
-            setResults({})
+            rememberPlan(existing.slug)
+            askedFor.current = null
+            keepNothing()
             go(answersRef.current.age ? 'feeling' : 'age', { new_plan: true })
           }}
         />
@@ -470,9 +567,10 @@ export default function StartFlow() {
       screen = (
         <FeelingScreen
           initialEmotion={answers.emotion} initialNeed={answers.need}
-          onPick={(e) => { noteEmotionTap(e.id); trackEvent(EVENTS.OptionSelected, { page: 'Start', question: 'feeling', option: e.id, need: e.need, tone: e.tone }) }}
+          onPick={(e, via) => { noteEmotionTap(e.id); trackEvent(EVENTS.OptionSelected, { page: 'Start', question: 'feeling', option: e.id, need: e.need, tone: e.tone, via }) }}
           onDone={(e) => {
-            setAnswers((a) => ({ ...a, need: e.need, emotion: e.id }))
+            // A new feeling word offers different situations: the one picked for the old word goes (the one they arrived with stays).
+            setAnswers((a) => ({ ...a, need: e.need, emotion: e.id, ...(a.emotion !== e.id && a.situation?.id !== presetChip?.id ? { situation: undefined } : {}) }))
             rememberAnswers({ feeling: e.need, emotion: e.id })
             const trail = emotionTrail()
             go('note', {
@@ -489,54 +587,89 @@ export default function StartFlow() {
         <NoteScreen
           need={answers.need} emotion={answers.emotion} age={answers.age} stages={answers.stages}
           initial={answers.note} initialSource={answers.noteSource}
-          onDone={(note, source) => {
-            setAnswers((a) => ({ ...a, note: note || undefined, noteSource: note ? source : undefined }))
-            answersRef.current = { ...answersRef.current, note: note || undefined, noteSource: note ? source : undefined }
-            // Never the words themselves: that there was a note, how long, spoken or typed (the text goes to the backend only).
-            const props = {
-              has_note: !!note, note_source: note ? source : 'skipped', note_chars: note.length,
-              note_length: note.length === 0 ? 'none' : note.length < 60 ? 'short' : note.length < 160 ? 'medium' : 'long',
-              ai_consent: 'not_asked',
+          situation={answers.situation?.id} preset={presetChip}
+          onSituation={(id, label, tap) => {
+            setAnswers((a) => ({ ...a, situation: id ? { id, label: label ?? '' } : undefined }))
+            if (tap) trackEvent(EVENTS.OptionSelected, { page: 'Start', question: 'situation', option: id ?? tap.was ?? 'none', selected: !!id, position: tap.position })
+          }}
+          onDone={(note, source, shown) => {
+            const begin = () => {
+              const said = { note: note || undefined, noteSource: note ? source : undefined }
+              setAnswers((a) => ({ ...a, ...said }))
+              answersRef.current = { ...answersRef.current, ...said }
+              const ai = aiConsent() === true
+              rememberAnswers({ note_given: !!note, note_source: note ? source : 'skipped' })
+              findVerse()
+              // Never the words themselves: that there was a note, how long, spoken or typed, and whether it stayed here.
+              go('finding', {
+                has_note: !!note, note_source: note ? source : 'skipped', note_chars: note.length,
+                note_length: note.length === 0 ? 'none' : note.length < 60 ? 'short' : note.length < 160 ? 'medium' : 'long',
+                ai_consent: ai ? 'allowed' : 'declined', note_withheld: !!note && !ai,
+                situations_shown: shown, situation: answersRef.current.situation?.id ?? (shown.length ? 'none' : undefined),
+              })
             }
-            rememberAnswers({ note_given: !!note, note_source: note ? source : 'skipped' })
-            findVerse()
-            go('finding', props)
+            // First their yes to the AI reading their words. "Not now" still gets a plan, from their taps alone.
+            if (aiConsent() === null) setAsking(() => begin)
+            else begin()
           }}
         />
       )
       break
     case 'signin':
-      screen = <SignInScreen busy={busy} error={error} weekTitle={weekTitle} onSignIn={() => signIn('plan')} />
+      screen = <SignInScreen beat={beatLine(day2?.beat ?? 'diagnose')} line={day2?.line ?? null} busy={busy} error={error} onSignIn={() => signIn('plan')} />
       break
     case 'finding':
-      screen = hookReq ? (
-        <FindingScreen chips={chips} hasNote={!!answers.note} request={hookReq} onRetry={findVerse} onDone={() => go('week')} />
-      ) : null
-      break
-    case 'verse':
-      screen = (
-        <VerseScreen
-          hook={results.hook ?? null}
-          insight={results.understanding?.insight ?? null}
-          stages={answers.stages} need={answers.need} usedNote={!!answers.note?.trim()}
-          seen={!!results.seen}
-          onRevealed={() => setResults((p) => ({ ...p, seen: true }))}
-          cta={user || auth.currentUser ? 'Open my week' : 'Email me my free week'}
-          onDone={() => (user || auth.currentUser ? afterSignIn() : go('signin'))}
+      screen = pipe ? (
+        <FindingScreen
+          chips={chips} emotion={answers.emotion} feelingWord={word?.label.toLowerCase()} situation={answers.situation?.id} stages={answers.stages}
+          hasNote={!!answers.note && aiConsent() === true}
+          pipe={pipe} retry={() => findVerse(true)}
+          onDone={(p) => go('week', p)}
         />
-      )
+      ) : null
       break
     case 'week':
       screen = (
         <WeekScreen
-          preview={results.preview ?? null}
-          hookLine={results.hook?.line ?? null}
-          hookRef={results.hook?.ref ?? null}
-          weekTitle={weekTitle}
-          cta="Reveal my first verse"
-          onDone={() => go('verse')}
+          preview={results.preview ?? null} outline={results.outline ?? null} hook={results.hook ?? null}
+          emotion={answers.emotion} situation={answers.situation?.id}
+          failed={weekFailed && !results.preview} onRetry={() => void loadWeek()}
+          onDone={(p) => { verseAt.current = Date.now(); go('verse', { days: results.preview?.length ?? 0, scrolled_by_hand: p.byHand }) }}
         />
       )
+      break
+    case 'verse':
+      screen = (
+        <VerseScreen
+          hook={results.hook ?? null} preview={results.preview ?? null}
+          emotion={answers.emotion} situation={answers.situation} stages={answers.stages} need={answers.need} note={answers.note}
+          seen={seenAtOpen} answer={results.answer}
+          listen={results.day1 ? listenTo : null}
+          nextLabel={signedIn ? 'Open my week' : 'Email me my week'}
+          skipLabel={signedIn ? 'Skip to my week' : 'Skip to my week by email'}
+          onRevealed={() => {
+            keep({ seen: true })
+            trackEvent(EVENTS.VerseRevealed, { page: 'Start', day: 1, item_id: results.hook?.id ?? null, sec_to_reveal: Math.round((Date.now() - verseAt.current) / 1000) })
+          }}
+          onAnswer={(a) => {
+            keep({ answer: a })
+            trackEvent(EVENTS.PlanDayFeedback, { page: 'Start', day: 1, feedback: a.answer === 'yes' ? 'helped' : 'not_for_me', reason: a.reason ?? null, item_id: results.hook?.id ?? null, source: 'onboarding_recognition' })
+          }}
+          onDone={(p) => {
+            const props = { listened: p.listened, recognition: resultsRef.current.answer?.reason ?? resultsRef.current.answer?.answer ?? 'none' }
+            if (signedIn) { trackEvent(EVENTS.OnboardingStepCompleted, { page: 'Start', step: 'verse', next: 'library', ...props }); afterSignIn() } else go('signin', props)
+          }}
+        />
+      )
+      break
+    case 'library':
+      screen = plans?.length ? (
+        <LibraryScreen
+          plans={plans}
+          onUnlock={(p) => trackEvent(EVENTS.LibraryUnlocked, { page: 'Start', via: p.via, sec_to_unlock: p.sec, tally_done: p.tallyDone, plans: plans.length, first_plans: plans.slice(0, 3).map((x) => x.slug) })}
+          onDone={() => go('welcome')}
+        />
+      ) : null
       break
     case 'welcome':
       screen = (
@@ -561,7 +694,7 @@ export default function StartFlow() {
         <PlanScreen
           days={results.days ?? null}
           preview={results.preview ?? null}
-          hook={results.hook ? { sanskrit: results.hook.sanskrit, line: results.hook.line, ref: results.hook.ref } : null}
+          hook={results.hook ? { sanskrit: results.hook.sanskrit, line: results.hook.line ?? '', ref: results.hook.ref } : null}
           weekTitle={weekTitle}
           open={!!results.paid}
           loading={busy}
@@ -569,7 +702,7 @@ export default function StartFlow() {
           emailedTo={results.emailedTo ?? null}
           planToken={results.planToken ?? null}
           daily={!!results.daily}
-          onRetry={() => (user || auth.currentUser ? openWeek() : go('signin'))}
+          onRetry={() => (signedIn ? openWeek() : go('signin'))}
         />
       )
       break
@@ -586,15 +719,28 @@ export default function StartFlow() {
           if (t.classList?.contains('ob-scroll')) setLogoShift(Math.min(140, t.scrollTop))
         }}
       >
-        <div ref={logo} className={`ob-logo${logoUp ? ' is-up' : ''}`} style={logoShift ? { transform: `translateY(${-logoShift}px)`, opacity: Math.max(0, 1 - logoShift / 80) } : undefined} aria-hidden="true">
+        <div ref={logo} className={`ob-logo${logoUp && !(OWN_TOP.includes(step) && word) ? ' is-up' : ''}`} style={logoShift ? { transform: `translateY(${-logoShift}px)`, opacity: Math.max(0, 1 - logoShift / 80) } : undefined} aria-hidden="true">
           <span className="ob-logo-halo" />
           <img src={LOGO_2X} alt="" width={48} height={48} />
         </div>
-        {back && step !== 'finding' && step !== 'plan' && <BackButton onClick={() => go(back, { back: true })} />}
+        {back && step !== 'plan' && <BackButton onClick={() => go(back, { back: true })} />}
         <main key={step} className={`ob-screen ob-s-${step}${leaving ? ' is-leaving' : ''}`} aria-live="polite">
           {screen}
         </main>
       </div>
+      {asking && (
+        <ConsentSheet
+          onAnswer={(ok) => {
+            setAiConsent(ok)
+            trackEvent(EVENTS.AiConsentAnswered, { page: 'Start', result: ok ? 'allowed' : 'declined' })
+            rememberAnswers({ ai_consent: ok ? 'allowed' : 'declined' })
+            const next = asking
+            setAsking(null)
+            next()
+          }}
+          onClose={() => { trackEvent(EVENTS.AiConsentAnswered, { page: 'Start', result: 'dismissed' }); setAsking(null) }}
+        />
+      )}
       {safetyOpen && safety?.message && (
         <div className="ob-sheet-veil" onClick={() => setSafetyOpen(false)}>
           <div className="ob-sheet" role="alertdialog" aria-modal="true" aria-label="Support" onClick={(e) => e.stopPropagation()}>

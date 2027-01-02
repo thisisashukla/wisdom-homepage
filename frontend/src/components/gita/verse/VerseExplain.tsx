@@ -43,7 +43,7 @@ export default function VerseExplain({ blocks, openCount, moreLabel, credit, sec
   const open = openCount === undefined ? list : list.slice(0, openCount)
   const rest = openCount === undefined ? [] : list.slice(openCount)
   return (
-    <section className="vp-explain" aria-label={label} data-mp-section={section}>
+    <section className="vp-explain" aria-label={label} data-mp-section={section} data-offer-read="">
       {open.map((b) => <Block key={b.id} b={b} />)}
       {rest.length > 0 && (
         <details className="vp-fold vp-more" data-mp-section={`${section}_more`}>

@@ -3,28 +3,16 @@
 import React, { useState } from 'react'
 import Icon from './Icon'
 import { VerseFace } from './VerseScreen'
-import { Cta } from './parts'
-import type { PreviewDay } from './WeekScreen'
+import { Cta, TryToday } from './parts'
+import { beatLine, lastStoryDay } from '@/lib/onboarding/arcCopy'
+import type { FullDay, PreviewDay } from '@/lib/onboarding/types'
 
 /**
- * The week, after Day 1. Week 1 is free: all seven days open, each one
+ * The week, after Day 1, when it could not be saved to /plan. It is free: all seven days open, each one
  * tapped open to its Sanskrit, what it says and what it says to them. While
  * the week is opening (or if that fails), Day 1 is open and the rest show as
  * on the week screen.
  */
-export type FullDay = {
-  day: number
-  beat: string
-  phase: string
-  ref: string | null
-  sanskrit: string | null
-  line: string | null
-  meaning: string | null
-  forYou: string | null
-  story: { title: string | null; summary: string | null; lesson: string | null } | null
-}
-const BEAT_LABEL: Record<string, string> = { hook: 'Where you are', diagnose: "What's underneath", steady: 'What steadies you', act: 'What to do', story: 'A story' }
-
 export default function PlanScreen({
   days,
   preview,
@@ -52,6 +40,7 @@ export default function PlanScreen({
 }) {
   const [open, setOpen] = useState<number>(1)
   const list: (FullDay | (PreviewDay & { locked: true }))[] = paid && days ? days : (preview ?? []).map((d) => ({ ...d, locked: true as const }))
+  const closing = lastStoryDay(list)
   return (
     <>
       <div className="ob-scroll">
@@ -62,11 +51,11 @@ export default function PlanScreen({
             <em>days</em>
           </h1>
           <p className="ob-sub ob-rise" style={{ '--d': '180ms' } as React.CSSProperties}>
-            {paid ? (daily ? 'Week 1 is yours, free. One a day is enough: a new day comes to your inbox each morning.' : 'Week 1 is yours, free. One a day is enough: open each on its morning.') : loading ? 'Opening your week…' : 'Day 1 is open. The rest of your week is a moment away.'}
+            {paid ? (daily ? 'Your week is yours, free. One a day is enough: a new day comes to your inbox each morning.' : 'Your week is yours, free. One a day is enough: open each on its morning.') : loading ? 'Opening your week…' : 'Day 1 is open. The rest of your week is a moment away.'}
           </p>
           {weekTitle && (
             <p className="ob-week-chip ob-rise" style={{ '--d': '320ms' } as React.CSSProperties}>
-              <b>Week 1</b><i /><span>{weekTitle}</span>
+              <b>Your week</b><i /><span>{weekTitle}</span>
             </p>
           )}
         </div>
@@ -81,7 +70,7 @@ export default function PlanScreen({
               <div key={d.day} className={`ob-plan-day ob-card-in${isStory ? ' is-story' : ''}${locked ? ' is-locked' : ''}${isOpen ? ' is-open' : ''}`} style={{ '--d': `${400 + i * 90}ms` } as React.CSSProperties}>
                 <button type="button" className="ob-plan-head" onClick={() => !locked && setOpen(isOpen ? 0 : d.day)} aria-expanded={isOpen} disabled={locked}>
                   <b>Day {d.day}</b>
-                  <span>{BEAT_LABEL[d.beat] ?? ''}</span>
+                  <span>{beatLine(d.beat, 'struggle', d.day === closing)}</span>
                   <i />
                   {locked ? <Icon name="lock" size={14} /> : <span className="ob-plan-caret" aria-hidden="true">{isOpen ? '−' : '+'}</span>}
                 </button>
@@ -102,6 +91,7 @@ export default function PlanScreen({
                         {face && <VerseFace verse={face} />}
                         {full?.meaning && <><span className="ob-eyebrow">What it says</span><p className="ob-plan-meaning">{full.meaning}</p></>}
                         {full?.forYou && <div className="ob-for-you"><span className="ob-eyebrow">For you</span><p>{full.forYou}</p></div>}
+                        {full?.today && <TryToday text={full.today} />}
                       </>
                     )}
                   </div>

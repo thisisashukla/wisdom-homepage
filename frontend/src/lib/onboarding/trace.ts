@@ -71,13 +71,14 @@ export function rememberAnswers(props: Record<string, unknown>) {
 }
 
 /** The `client` block for /api/start/* (passed to the backend as `client`, see lib/server/startShared.ts). */
-export function clientFor(requestId: string, extra: { context?: string; emotion?: string } = {}) {
+export function clientFor(requestId: string, extra: { context?: string; emotion?: string; noteWithheld?: boolean } = {}) {
   return {
     requestId,
     onboardingId: current ?? undefined,
     distinctId: distinctId() ?? undefined,
     context: extra.context ?? 'onboarding',
     emotion: extra.emotion,
+    noteWithheld: extra.noteWithheld || undefined,
     emotionTrail: trail,
     dev: isDevTraffic(),
   }

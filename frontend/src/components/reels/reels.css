@@ -1,6 +1,6 @@
-/* Gita reels. House tokens only (styles/tokens.css). Prefixes: rs- shelf, rc- verse card, rh- hub cover, rp- player. */
+/* Gita reels. House tokens only (styles/tokens.css). Prefixes: rs- shelf, rc- verse card and hub row, rp- player. */
 
-.rs:lang(hi), .rc-wrap:lang(hi), .rh-wrap:lang(hi), .rp:lang(hi) { font-family: var(--font-deva-ui); }
+.rs:lang(hi), .rc-wrap:lang(hi), .rp:lang(hi) { font-family: var(--font-deva-ui); }
 
 /* ── play mark on covers ──────────────────────────────────────────────────── */
 .rs-play { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gold); color: var(--maroon-deep); transition: transform var(--t-quick) var(--ease-out); }
@@ -32,34 +32,17 @@
 .rc-body > span { font-size: 15.5px; line-height: 1.5; }
 .rc-body small { font-size: 13.5px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 
-/* ── hub cover ────────────────────────────────────────────────────────────── */
-.rh-wrap { font-family: var(--font-ui); }
-.rh { display: block; position: relative; width: 100%; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-lg); overflow: hidden; background: radial-gradient(90% 70% at 50% 30%, var(--maroon-mid), var(--maroon-deep) 75%); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.rh-fan { position: relative; display: block; height: clamp(300px, 78vw, 420px); }
-.rh-fan img { position: absolute; left: 50%; top: 26px; width: clamp(190px, 50vw, 262px); height: auto; aspect-ratio: 9 / 16; border-radius: var(--r-md); border: 1px solid var(--border-strong); box-shadow: 0 18px 50px rgba(18, 5, 5, 0.6); transition: transform var(--t-std) var(--ease); }
-.rh-fan img:nth-child(1) { transform: translateX(-50%) translateX(-44%) rotate(-7deg) scale(0.86); }
-.rh-fan img:nth-child(2) { transform: translateX(-50%) translateX(44%) rotate(7deg) scale(0.86); }
-.rh-fan img:nth-child(3) { transform: translateX(-50%); }
-.rh-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: -96px; padding: 96px 22px 24px; background: linear-gradient(180deg, rgba(26, 6, 6, 0) 0%, rgba(26, 6, 6, 0.92) 42%, var(--maroon-deep) 60%); }
-.rh-body strong { font-family: var(--font-display); font-weight: 600; font-size: clamp(23px, 5vw, 29px); line-height: 1.2; color: var(--gold-light); }
-.rh-wrap:lang(hi) .rh-body strong { font-family: var(--font-awadhi); font-weight: 500; line-height: 1.4; }
-.rh-body > span { font-size: 15.5px; line-height: 1.55; color: var(--text); max-width: 44ch; }
-.rh-body .rh-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 8px; padding: 0 22px 0 16px; border-radius: var(--r-pill); background: var(--gold); color: var(--maroon-deep); font-weight: 700; }
-.rh-btn svg { width: 20px; height: 20px; fill: currentColor; }
-
 @media (hover: hover) {
   .rs-row button:hover .rs-play, .rc:hover .rs-play { transform: scale(1.1); }
   .rc:hover { border-color: var(--gold); }
-  .rh:hover .rh-fan img:nth-child(1) { transform: translateX(-50%) translateX(-54%) rotate(-9deg) scale(0.88); }
-  .rh:hover .rh-fan img:nth-child(2) { transform: translateX(-50%) translateX(54%) rotate(9deg) scale(0.88); }
 }
-.rs-row button:focus-visible, .rs-again:focus-visible, .rc:focus-visible, .rh:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+.rs-row button:focus-visible, .rs-again:focus-visible, .rc:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
 
 /* ── player ───────────────────────────────────────────────────────────────── */
 .rp { position: fixed; inset: 0; z-index: 10000; height: 100vh; height: 100dvh; background: var(--bg); color: var(--text); font-family: var(--font-ui); outline: none; overflow: hidden; }
 .rp-feed { height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; }
 .rp-feed::-webkit-scrollbar { display: none; }
-.rp-slide { position: relative; display: grid; place-items: center; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.rp-slide { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
 .rp-media { position: relative; height: 100%; max-width: 100%; aspect-ratio: 9 / 16; background: center / contain no-repeat; }
 .rp-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 
@@ -144,6 +127,6 @@
   .rc-img { width: 92px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rs-play, .rh-fan img, .rp-flame { transition: none; }
+  .rs-play, .rp-flame { transition: none; }
   .rp-q, .rp.is-waiting .rp-bar { animation: none; }
 }

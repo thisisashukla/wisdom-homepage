@@ -935,7 +935,7 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
     title: 'Sanskrit Shlok for Instagram Bio: 38 Lines for Boys and Girls',
     description: 'Make your Sanskrit Instagram bio in seconds: pick a mood, add your name, copy. Or choose from 38 short shloks for boys and girls, each with meaning and source.',
     h1: 'Sanskrit Shlok for Instagram Bio',
-    promise: 'Make a bio that sounds like you, or pick from short lines that fit. Each one carries its meaning and where it comes from.',
+    promise: 'Short lines that fit in 150 characters, each with its meaning and where it comes from. Copy one, or make it your own.',
     breadcrumb: [
       { label: 'Wisdom', href: '/' },
       { label: 'Blog', href: '/blogs' },
@@ -1034,7 +1034,7 @@ export const QUOTE_PAGES: QuotePageConfig[] = [
     showFakes: false,
     dailyLine: { heading: 'One Krishna line every morning', sub: 'A single verse and what it means, there when you wake up.' },
     faq: [
-      { q: 'How do I make a Sanskrit bio for Instagram?', a: 'Use the bio maker at the top of this page. Pick a mood, choose Devanagari or Roman letters, keep or drop the meaning and source, add your name or city, then tap Copy bio and paste it under Edit profile in Instagram. It shows the character count so you stay inside 150.' },
+      { q: 'How do I make a Sanskrit bio for Instagram?', a: 'Use the bio maker on this page. Pick a mood, choose Devanagari or Roman letters, keep or drop the meaning and source, add your name or city, then tap Copy bio and paste it under Edit profile in Instagram. It shows the character count so you stay inside 150.' },
       { q: 'Can I use a Sanskrit shlok in my Instagram bio?', a: 'Yes. Instagram bios allow 150 characters and show Devanagari. Every line on this page fits, and a short phrase like योगः कर्मसु कौशलम् from Gita 2.50 leaves room for your name or a link.' },
       { q: 'What is a good Sanskrit line for a bio?', a: 'Short, complete lines work best: सत्यमेव जयते (Mundaka Upanishad 3.1.6, truth alone wins), अहं ब्रह्मास्मि (Brihadaranyaka Upanishad 1.4.10, I am Brahman), or योगः कर्मसु कौशलम् from Gita 2.50 (yoga is skill in action).' },
       { q: 'What is a good Sanskrit bio for a boy?', a: 'स्वयमेव मृगेन्द्रता, from Hitopadesha 2.19, is short and strong: nobody crowns the lion, he is king by his own courage. For something steadier, use योगः कर्मसु कौशलम् from Gita 2.50, yoga is skill in action.' },

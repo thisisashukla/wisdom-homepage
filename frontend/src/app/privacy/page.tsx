@@ -26,7 +26,7 @@ export default function PrivacyPage() {
         <div className="legal-wrap">
           <div className="legal-eyebrow">Legal</div>
           <h1 className="legal-h1">Privacy Policy</h1>
-          <p className="legal-meta">Last updated: 13 November 2026 &nbsp;·&nbsp; Wisdom app (iPhone) &amp; wisdomquotes.in</p>
+          <p className="legal-meta">Last updated: 2 January 2027 &nbsp;·&nbsp; Wisdom app (iPhone) &amp; wisdomquotes.in</p>
 
           <div className="legal-body">
 
@@ -113,8 +113,8 @@ export default function PrivacyPage() {
 
             <h2>3. On this website</h2>
             <ul>
-              <li><strong>Analytics:</strong> Mixpanel stores page views, taps, and the answers you choose on <em>/start</em> (age range, stage of life, feeling words, and whether you wrote a note and how long it was, never the words), under a random browser ID, for analytics only.</li>
-              <li><strong>Your week by email (wisdomquotes.in/start):</strong> what you choose and write on <em>/start</em> is sent to our server and to our AI partners, as in section 2, to build your Day 1 and your week. We keep your answers, your note and a plan record in our database, as in sections 1 and 2, under the same onboarding ID as in Mixpanel. If you then sign in with Google (through Firebase Authentication) to get the week by email, we keep your email, name, the kind of device, and the feeling and situation you picked, and we email your week through Resend.</li>
+              <li><strong>Analytics:</strong> Mixpanel stores page views, taps, and the answers you choose on <em>/start</em> (age range, stage of life, feeling words, the situation you tap, whether you allowed AI, and whether you wrote a note and how long it was, never the words), under a random browser ID, for analytics only.</li>
+              <li><strong>Your week by email (wisdomquotes.in/start):</strong> what you choose on <em>/start</em> is sent to our server to build your Day 1 and your week. Before your plan is made, the page asks whether our AI partners may read it. If you tap <em>Allow</em>, your answers and your note are sent to them, as in section 2. If you tap <em>Not now, skip my note</em>, your note stays in your browser and your plan is made from what you tapped. We keep your answers, your note if you allowed AI, and a plan record in our database, as in sections 1 and 2, under the same onboarding ID as in Mixpanel. If you then sign in with Google (through Firebase Authentication) to get the week by email, we keep your email, name, the kind of device, and the feeling and situation you picked, and we email your week through Resend.</li>
             </ul>
 
             <h2>4. Who handles your data</h2>

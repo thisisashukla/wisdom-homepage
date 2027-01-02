@@ -4,18 +4,18 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from './Icon'
 import { Cta, Hero } from './parts'
 import { haptic, reducedMotion } from './motion'
+import SituationTiles from './SituationTiles'
+import { api } from '@/lib/funnelClient'
 import { noteExamplesFor } from '@/lib/onboarding/noteExamples'
-import { noteHeading, type AgeId, type NeedId, type StageId } from '@/lib/onboarding/profile'
+import { emotionById, noteHeading, type AgeId, type NeedId, type StageId } from '@/lib/onboarding/profile'
+import type { Chip } from '@/lib/onboarding/situations'
 
 /**
- * In their own words, optional (wisdom/app/screens/onboarding/Ob04_NoteScreen.tsx).
- * Example notes drift in from the right as paper cards and keep gliding,
- * looping; a touch pauses them. Below, a large mic: it breathes at rest;
- * tapped, it deepens, rings ripple out and a waveform follows while their
- * words appear where the examples were (Web Speech API where the browser has
- * it). "Type it instead" grows a text box into that space. The heading is an
- * instruction in their own word ("Hurt" → "Tell us what hurt you."). Continue
- * ("Curate my plan") is live from the start.
+ * What it is about (wisdom/app/screens/onboarding/Ob04_NoteScreen.tsx). Four situations written for their feeling word, as
+ * tiles: the one they tap decides the plan. Under them one bar for their own words, typed or spoken, which personalise it.
+ * "Curate my plan" wakes once there is something to go on. With no situations (offline, or none for the word) the screen
+ * is the words alone: example notes drifting past, a large mic, "Type it instead". The heading is an instruction in their
+ * own word ("Hurt" → "Tell us what hurt you.") and the room keeps the light of the feeling.
  */
 const MAX = 1000
 const BARS = 29
@@ -37,6 +37,9 @@ export default function NoteScreen({
   stages,
   initial,
   initialSource,
+  situation,
+  preset,
+  onSituation,
   onDone,
 }: {
   need?: NeedId
@@ -45,8 +48,34 @@ export default function NoteScreen({
   stages: StageId[]
   initial?: string
   initialSource?: 'voice' | 'text'
-  onDone: (note: string, source?: 'voice' | 'text') => void
+  /** The situation picked so far. */
+  situation?: string
+  /** The one they arrived with (/start?s=…): offered first, whatever their feeling brings. */
+  preset?: Chip
+  onSituation: (id: string | undefined, label?: string, tap?: { position: number; was?: string }) => void
+  onDone: (note: string, source: 'voice' | 'text' | undefined, shown: string[]) => void
 }) {
+  const tone = emotionById(emotion)?.tone ?? 'heavy'
+  const [chips, setChips] = useState<Chip[]>([])
+  const [loading, setLoading] = useState(true)
+  const stageKey = stages.join('|')
+  useEffect(() => {
+    let alive = true
+    api<{ chips: Chip[] }>('/api/start/chips', { body: { answers: { age, stages, feeling: emotion } }, timeoutMs: 8000 })
+      .then((r) => r.chips, () => [])
+      .then((got) => {
+        if (!alive) return
+        const all = preset ? [preset, ...got.filter((c) => c.id !== preset.id)].slice(0, 4) : got
+        setChips(all)
+        setLoading(false)
+        // A situation picked for another feeling is not offered here: it goes.
+        const kept = all.find((c) => c.id === situation)
+        if (situation) onSituation(kept?.id, kept?.label)
+      })
+    return () => { alive = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [age, stageKey, emotion])
+  const chipMode = loading || chips.length > 0
   const heading = noteHeading(emotion, need)
   const examples = useMemo(() => noteExamplesFor(need, age, stages, emotion), [need, age, stages, emotion])
   const [note, setNote] = useState(initial ?? '')
@@ -74,7 +103,7 @@ export default function NoteScreen({
   const resume = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
     const el = rail.current
-    if (!el || typing || recording || reducedMotion()) return
+    if (!el || typing || recording || chipMode || reducedMotion()) return
     let raf = 0
     let last = 0
     let pos = el.scrollLeft
@@ -90,7 +119,7 @@ export default function NoteScreen({
     }
     const begin = setTimeout(() => { raf = requestAnimationFrame(step) }, 1440)
     return () => { clearTimeout(begin); cancelAnimationFrame(raf) }
-  }, [typing, recording])
+  }, [typing, recording, chipMode])
   const hold = () => { held.current = true; if (resume.current) clearTimeout(resume.current) }
   const letGo = () => {
     if (resume.current) clearTimeout(resume.current)
@@ -173,6 +202,7 @@ export default function NoteScreen({
   }
   const clearNote = () => { haptic(); setNote(''); setSource(undefined) }
 
+  const canGo = !!situation || !!(typing ? draft : shown).trim()
   const status =
     voice === 'denied' ? 'The microphone is off for this site. Type it instead, or allow it in your browser settings.'
     : voice === 'unavailable' ? "Voice isn't available in this browser yet. Type it instead."
@@ -182,9 +212,39 @@ export default function NoteScreen({
 
   return (
     <>
-      <Hero title={heading.lead} accent={heading.accent} sub={<>Tap the mic and talk, or type it.<br />Your verses are chosen from what you say.</>} />
-      <div className={`ob-stage${typing ? ' is-typing' : ''}`}>
-        <div className="ob-slot">
+      <div className={`ob-wash is-${tone} is-on is-still`} aria-hidden="true" />
+      <Hero title={heading.lead} accent={heading.accent} sub={chipMode ? undefined : <>Tap the mic and talk, or type it.<br />Your words shape the week ahead.</>} />
+      <div className={`ob-stage${typing ? ' is-typing' : ''}${chipMode ? ' is-chips' : ''}`}>
+        {chipMode && (
+          <div className="ob-chip-zone">
+            <SituationTiles
+              chips={chips} picked={situation} loading={loading} tone={tone}
+              onPick={(id) => onSituation(id, chips.find((c) => c.id === id)?.label, { position: chips.findIndex((c) => c.id === (id ?? situation)) + 1, was: situation })}
+            />
+            <div className={`ob-composer ob-rise${recording ? ' is-live' : ''}`} style={{ '--d': '960ms', '--dy': '12px' } as React.CSSProperties}>
+              {recording ? (
+                <div className="ob-composer-main" aria-live="polite">
+                  <span className="ob-dot" />
+                  {shown ? <span className="ob-composer-note is-tail">{shown}</span> : (
+                    <span className="ob-composer-wave" aria-hidden="true">{levels.slice(4, 25).map((l, i) => <i key={i} style={{ transform: `scaleY(${l})` }} />)}</span>
+                  )}
+                  <span className="ob-composer-time">{clock(seconds)}</span>
+                </div>
+              ) : (
+                <button type="button" className="ob-composer-main" onClick={openTyping} aria-label={note ? `Your words: ${note}. Edit` : undefined}>
+                  <Icon name={note ? 'edit' : 'keyboard'} size={note ? 16 : 20} />
+                  {note ? <span className="ob-composer-note">“{note}”</span> : <span>{situation ? 'Add more in your own words' : 'Or say it your way'}</span>}
+                </button>
+              )}
+              {note && !recording && <button type="button" className="ob-composer-clear" onClick={clearNote} aria-label="Clear your words"><Icon name="close" size={16} /></button>}
+              <button type="button" className={`ob-composer-mic${recording ? ' is-live' : ''}`} onClick={onMic} aria-label={recording ? 'Stop recording' : 'Speak in your own words'}>
+                <Icon name={recording ? 'stop' : 'mic'} weight="fill" size={22} />
+              </button>
+            </div>
+            {voice === 'denied' && <p className="ob-composer-status" role="status">{status}</p>}
+          </div>
+        )}
+        {!chipMode && <div className="ob-slot">
           {recording ? (
             <div className="ob-mine" aria-live="polite">
               <div className="ob-eyebrow-row">
@@ -209,9 +269,9 @@ export default function NoteScreen({
               ))}
             </div>
           )}
-        </div>
+        </div>}
 
-        <div className="ob-voice">
+        {!chipMode && <div className="ob-voice">
           <div className={`ob-wave${recording ? ' is-live' : ''}`} aria-hidden="true">
             {levels.map((l, i) => <span key={i} style={{ transform: `scaleY(${l})` }} />)}
           </div>
@@ -242,7 +302,7 @@ export default function NoteScreen({
               </button>
             )}
           </div>
-        </div>
+        </div>}
 
         {typing && (
           <div className="ob-type">
@@ -266,14 +326,16 @@ export default function NoteScreen({
       </div>
       <Cta
         delay={960}
+        disabled={!canGo}
         onClick={() => {
+          if (!canGo) return
           if (recording) rec.current?.stop()
           haptic(12)
           const final = (typing ? draft : shown).trim()
-          onDone(final, final ? (typing ? 'text' : source ?? (recording ? 'voice' : 'text')) : undefined)
+          onDone(final, final ? (typing ? 'text' : source ?? (recording ? 'voice' : 'text')) : undefined, chips.map((c) => c.id))
         }}
       >
-        Find my verses
+        Curate my plan
       </Cta>
     </>
   )

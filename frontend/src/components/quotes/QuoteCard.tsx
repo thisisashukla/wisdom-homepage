@@ -138,6 +138,7 @@ export default function QuoteCard({
               shareText={viewCopyText(view, 'whatsapp')}
               whatsappFallback={viewShareUrl(view, 'whatsapp')}
               copyLabel={bio ? t.copyBio : undefined}
+              nextStep={bio ? 'not_on_copy' : true} // on a bio page, a copy brings up the bio maker (lib/offers.ts)
               image={{
                 url: (format) => cardImageUrl(view.id, { format, lang: locale, v: view.v, download: true }),
                 fileName: (format) => `${view.file}-${format}.png`,

@@ -1,6 +1,6 @@
 'use client'
 
-/** Verse page, inside the shloka card: this verse's reel. Opens the player here and carries on to the next verses. */
+/** Verse page, low down: this verse's reel (an offer may bring it up beside the meaning; this card then steps aside). Opens the player here and carries on to the next verses. */
 import { reelCover, reelFor } from '@/lib/reels'
 import type { Locale } from '@/lib/locale'
 import { reelsCopy } from './copy'
@@ -13,7 +13,7 @@ export default function ReelsVerseCard({ chapter, verse, lang }: { chapter: numb
   const { open, player, warm } = useReels(chapter, lang)
   if (!reel) return null
   return (
-    <div className="rc-wrap" lang={lang} data-mp-section="reels_verse_card" onPointerEnter={warm} onTouchStart={warm}>
+    <div className="rc-wrap of-home-reels" lang={lang} data-mp-section="reels_verse_card" onPointerEnter={warm} onTouchStart={warm}>
       <button type="button" className="rc" onClick={() => open(verse, 'verse_card')}>
         <span className="rc-img">
           <img src={reelCover(chapter, verse, lang)} alt="" width={360} height={640} decoding="async" />

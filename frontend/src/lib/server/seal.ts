@@ -28,6 +28,8 @@ function key(): Buffer {
  * is what opens it.
  */
 export const WEEK_AAD = 'wisdom-start-week-1'
+/** Day 1 on its way back to us, for the rest of the week and for Listen (/api/start/week, /api/start/listen). */
+export const DAY1_AAD = 'wisdom-start-day-1'
 
 export function seal(data: unknown, uid: string): string {
   const iv = crypto.randomBytes(12)

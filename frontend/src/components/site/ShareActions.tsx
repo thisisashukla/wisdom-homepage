@@ -16,6 +16,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { EVENTS, trackEvent } from '@/lib/mixpanel'
 import type { Locale } from '@/lib/locale'
+import { LINE_COPIED_EVENT } from '@/lib/offers'
 import { claimFirstAction, ensureToast, hideToast, showToast, writeClipboard, type SheetAction } from '@/components/quotes/session'
 import { Icon } from '@/components/quotes/Icons'
 import NextStepSheet, { loadNextStepSheet } from '@/components/quotes/SafeNextStepSheet'
@@ -43,8 +44,8 @@ export type ShareActionsProps = {
   audioSrc?: string | null
   /** Copy button label override (e.g. "Copy line" on bio pages). */
   copyLabel?: string
-  /** Opens NextStepSheet after the session's first action (default true). */
-  nextStep?: boolean
+  /** Opens NextStepSheet after the session's first action (default true). 'not_on_copy': after a share or save only. */
+  nextStep?: boolean | 'not_on_copy'
   /** Passed to NextStepSheet for attribution. */
   pageKey?: string
   startSituation?: string
@@ -150,7 +151,7 @@ export default function ShareActions({
   const base = { item_id: item.id, item_type: item.type, ...props }
 
   const confirm = (action: SheetAction, msg?: string, delay = 0) => {
-    if (nextStep && claimFirstAction()) {
+    if (nextStep && !(nextStep === 'not_on_copy' && action === 'copied') && claimFirstAction()) {
       hideToast()
       // After a download, let the browser finish handing the file off before the sheet mounts.
       if (delay) setTimeout(() => setSheet(action), delay)
@@ -167,6 +168,7 @@ export default function ShareActions({
     setCopiedTick(true)
     setTimeout(() => setCopiedTick(false), 1800)
     trackEvent(EVENTS.QuoteCopied, { ...base, method: 'copy' })
+    window.dispatchEvent(new CustomEvent(LINE_COPIED_EVENT, { detail: { id: item.id } }))
     confirm('copied', t.copied)
   }
 

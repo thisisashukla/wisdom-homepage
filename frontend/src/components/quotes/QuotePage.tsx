@@ -41,7 +41,9 @@ import NextStep from './NextStep'
 import LineBar from './LineBar'
 import FakeQuotes from './FakeQuotes'
 import KeepScope from './KeepScope'
-import BioMaker from './BioMaker'
+import BioMakerScope, { BioMakerHere } from './BioMakerScope'
+import Offers from '@/components/offers/Offers'
+import OfferSlot, { slotAfter } from '@/components/offers/OfferSlot'
 import HubTop from './HubTop'
 import { hubLinesFrom } from './hubLines'
 import { MoreBody, hasMore } from './QuoteMore'
@@ -57,12 +59,14 @@ const T = {
     fakes: 'Lines Krishna never said',
     faq: 'Questions people ask',
     related: 'Read next',
+    makeOwn: 'Make your own bio',
   },
   hi: {
     eyebrow: (n: number, when: string) => `${n} श्लोक, हर एक मूल संस्कृत के साथ। ${when} में अपडेट।`,
     fakes: 'जो बातें कृष्ण ने कभी नहीं कहीं',
     faq: 'लोग अक्सर पूछते हैं',
     related: 'आगे पढ़ें',
+    makeOwn: 'अपना बायो बनाएँ',
   },
 }
 
@@ -219,7 +223,7 @@ export default function QuotePage({ config }: { config: QuotePageConfig }) {
   }
 
   const renderCard = (p: Placed, sec: SectionView) => (
-    <div key={p.domId} className="qp-item" data-moment={sec.moment}>
+    <div key={p.domId} className="qp-item" data-moment={sec.moment} data-offer-item="">
       <QuoteCard
         quote={view(p.quote)}
         locale={locale}
@@ -242,7 +246,7 @@ export default function QuotePage({ config }: { config: QuotePageConfig }) {
     return band ? ('band' as const) : ('default' as const)
   }
 
-  return (
+  const page = (
     <KeepScope hub={config.path}>
       <main className="qp-page" lang={locale} data-qp-root="" data-page={config.key}>
         <JsonLd data={itemList} />
@@ -255,21 +259,17 @@ export default function QuotePage({ config }: { config: QuotePageConfig }) {
           sub={config.promise}
           scriptToggle
           lang={locale}
-          below={<MomentChips chips={chips} locale={locale} />}
+          below={
+            <>
+              <MomentChips chips={chips} locale={locale} />
+              {config.bioMaker && (
+                <a className="qp-make" href="#bio-maker" data-mp-location="bio_maker_jump">
+                  {t.makeOwn}
+                </a>
+              )}
+            </>
+          }
         />
-
-        {config.bioMaker && (
-          <Section id="bio-maker" width="narrow" spacing="tight" track="Bio Maker">
-            <BioMaker
-              heading={config.bioMaker.heading}
-              sub={config.bioMaker.sub}
-              moods={config.bioMaker.moods}
-              lines={getBioLines(locale)}
-              locale={locale}
-              pageKey={config.key}
-            />
-          </Section>
-        )}
 
         {sections.map((sec, si) => (
           <Fragment key={sec.key}>
@@ -298,7 +298,10 @@ export default function QuotePage({ config }: { config: QuotePageConfig }) {
                       />
                     </div>
                   ) : (
-                    renderCard(it, sec)
+                    <Fragment key={it.domId}>
+                      {renderCard(it, sec)}
+                      {config.bioMaker && slotAfter(it.position - 1, position) && <OfferSlot />}
+                    </Fragment>
                   ),
                 )}
               </div>
@@ -306,6 +309,12 @@ export default function QuotePage({ config }: { config: QuotePageConfig }) {
             {si === 0 && <HubTop hub={config.path} locale={locale} lines={hubLines} todayCount={todayCount} />}
           </Fragment>
         ))}
+
+        {config.bioMaker && (
+          <Section id="bio-maker" tone={tone()} width="narrow" spacing="tight" track="Bio Maker">
+            <BioMakerHere />
+          </Section>
+        )}
 
         {fakes.length > 0 && (
           <FakeQuotes
@@ -347,8 +356,15 @@ export default function QuotePage({ config }: { config: QuotePageConfig }) {
         )}
 
         {showHook && <LineBar locale={locale} />}
+        {config.bioMaker && <Offers surface="quotes" lang={locale} data={{ bio_maker: true }} />}
       </main>
     </KeepScope>
+  )
+  if (!config.bioMaker) return page
+  return (
+    <BioMakerScope heading={config.bioMaker.heading} sub={config.bioMaker.sub} moods={config.bioMaker.moods} lines={getBioLines(locale)} locale={locale} pageKey={config.key}>
+      {page}
+    </BioMakerScope>
   )
 }
 

@@ -1,0 +1,41 @@
+/* Chapter pages (components/gita/chapter). House tokens. Prefix: ch-. */
+.ch-crumb { margin-bottom: 14px; }
+.ch-eyebrow { margin: 0 0 6px; font-size: 14px; line-height: 1.4; color: var(--gold); }
+.gita-h1.ch-h1 { margin: 0 0 10px; }
+.ch-lede { margin: 0; max-width: 60ch; font-size: 16.5px; line-height: 1.6; color: var(--text-dim); text-wrap: pretty; }
+
+.ch-ways { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.ch-way { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 7px 14px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); font-size: 15px; font-weight: 600; line-height: 1.25; transition: border-color var(--t-quick) var(--ease-out); }
+.gita-shell a.ch-way { color: var(--gold-light); }
+.ch-way:hover { border-color: var(--gold-light); }
+.ch-way svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ch-way small { display: block; font-size: 13px; font-weight: 500; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.ch-way:focus-visible, .ch-known a:focus-visible, .ch-first:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+
+.ch-known { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 10px 0 0; font-size: 14.5px; color: var(--text-dim); }
+.ch-known span { margin-right: 4px; }
+.ch-known a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; font-variant-numeric: tabular-nums; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border-strong); }
+.gita-shell .ch-known a { color: var(--gold-light); text-decoration: underline; text-decoration-color: var(--border-strong); }
+
+.gita-h2.ch-h2 { margin: 22px 0 14px; }
+.ch-first { display: block; padding: 18px 20px 16px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--bg-leaf); text-align: center; transition: border-color var(--t-quick) var(--ease-out); }
+.ch-first:hover { border-color: var(--gold-light); }
+.ch-first-ref { display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--gold); }
+.ch-first-sa { display: block; margin: 8px 0 12px; font-family: var(--font-deva-ui); font-size: 18.5px; line-height: 1.8; color: var(--gold-pale); }
+.ch-first-mean { display: block; max-width: 56ch; margin: 0 auto; font-size: 16px; line-height: 1.6; color: var(--text); text-wrap: pretty; }
+.ch-first-go { display: inline-block; margin-top: 12px; font-size: 15px; font-weight: 600; color: var(--gold-light); }
+.gita-verse-list.ch-list { margin-top: 10px; }
+
+.ch-more { margin-top: 48px; }
+.gita-chapter-hero.ch-art { margin: 0 0 18px; }
+.ch-gist { margin: 0 0 26px; max-width: 62ch; font-size: 17px; line-height: 1.75; color: var(--text); text-wrap: pretty; }
+.ch-note { margin: 18px 0 0; max-width: 62ch; font-size: 14px; line-height: 1.65; color: var(--text-dim); }
+.gita-shell .ch-note a { color: var(--gold-light); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (min-width: 641px) { .ch-art { max-width: 480px; } }
+@media (max-width: 640px) {
+  .gita-main:has(.ch-top) { padding-top: 20px; }
+  .gita-h1.ch-h1 { font-size: 29px; line-height: 1.25; }
+  .ch-first { padding: 16px 14px 14px; }
+}
+@media (min-width: 641px) { .ch-way { flex: 0 1 auto; padding: 7px 22px; } }

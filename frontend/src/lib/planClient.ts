@@ -19,6 +19,10 @@ export type PlanSummary = {
   name: string | null
   age: string | null
   stages: string[]
+  /** The prebuilt plan it came from, and what it was built on; null for weeks saved before January 2027. */
+  slug: string | null
+  feeling: string | null
+  situation: string | null
 }
 
 export function savedToken(): string | null {
@@ -44,4 +48,19 @@ export async function findMyPlan(): Promise<PlanSummary | null> {
   } catch {
     return null
   }
+}
+
+/** Every prebuilt plan this browser has been given, so a new week is never one they have read (the app's rule). */
+const HAD_KEY = 'wisdom_plans_had'
+export function plansHad(): string[] {
+  try {
+    const x = JSON.parse(localStorage.getItem(HAD_KEY) || '[]')
+    return Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []
+  } catch {
+    return []
+  }
+}
+export function rememberPlan(slug: string | null | undefined) {
+  if (!slug) return
+  try { localStorage.setItem(HAD_KEY, JSON.stringify([...plansHad().filter((s) => s !== slug), slug].slice(-60))) } catch {}
 }

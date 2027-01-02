@@ -43,6 +43,9 @@ import VerseNextCard from '@/components/gita/verse/VerseNextCard'
 import VerseEssays from '@/components/gita/verse/VerseEssays'
 import VerseVideo from '@/components/gita/verse/VerseVideo'
 import VerseRelated, { type ThemeLink } from '@/components/gita/verse/VerseRelated'
+import OfferSlot from '@/components/offers/OfferSlot'
+import Offers from '@/components/offers/Offers'
+import { verseOffers } from '@/lib/offersServer'
 import VerseStickyNav from '@/components/gita/verse/VerseStickyNav'
 
 type Params = { chapter: string; verse: string }
@@ -291,6 +294,16 @@ export default async function VersePage({ params }: { params: Params }) {
     isPartOf: { '@type': 'Book', name: 'Bhagavad Gita', url: 'https://wisdomquotes.in/gita' },
   } : null
 
+  // The card: Sanskrit, how it is said, what it means, then one play row.
+  const meaning = (
+    <>
+      <VerseRomanLines roman={roman} />
+      <p className="gv-en-quote" lang="en" id={VERSE_TRANSLATION_ID}>{verse.englishTranslation}</p>
+    </>
+  )
+  const session = listenSessionForVerse(c, v, 'en')
+  const listen = session && <VerseListen chapter={c} verse={v} lang="en" session={session} />
+
   return (
     <main className="gita-main">
       <BlogTracker pageName={`gita_verse_${c}_${v}`} />
@@ -323,25 +336,29 @@ export default async function VersePage({ params }: { params: Params }) {
       </header>
 
       <article className="gita-verse-card gv-hero-card gv-rise" style={{ '--d': '0.16s' } as CSSProperties}>
-        <div className="gv-diamonds" aria-hidden="true"><i /><i /><i /></div>
         {audio ? (
-          <VerseAudioPlayer audioSrc={audio.audio} timestamps={audio.timestamps} text={verse.sanskrit} chapter={c} verse={v} next={next ? { chapter: next.chapter, verse: next.verse } : null} />
+          <VerseAudioPlayer
+            audioSrc={audio.audio}
+            timestamps={audio.timestamps}
+            text={verse.sanskrit}
+            chapter={c}
+            verse={v}
+            next={next ? { chapter: next.chapter, verse: next.verse } : null}
+            meaning={meaning}
+            extra={listen}
+          />
         ) : (
-          <SanskritText text={verse.sanskrit} className="gita-sanskrit" />
+          <>
+            <SanskritText text={verse.sanskrit} className="gita-sanskrit" />
+            {meaning}
+            {listen}
+          </>
         )}
-        <VerseRomanLines roman={roman} />
-        {reel && <ReelsVerseCard chapter={c} verse={v} lang="en" />}
-        <VerseListen chapter={c} verse={v} lang="en" session={listenSessionForVerse(c, v, 'en')} />
-
-        <p className="gv-en-quote" lang="en" id={VERSE_TRANSLATION_ID}>{verse.englishTranslation}</p>
-        {verse.speaker && <div className="gv-en-speaker">{verse.speaker}</div>}
 
         <a className="vp-langlink" href={verseUrl(c, v, 'hi')} hrefLang="hi" lang="hi" data-mp-location={`verse_${c}_${v}_to_hindi`}>
           हिन्दी में पढ़ें
         </a>
       </article>
-
-      <StoryJumps chapter={c} verse={v} lang="en" />
 
       <VerseExplain
         section={`verse_${c}_${v}_explain`}
@@ -354,7 +371,7 @@ export default async function VersePage({ params }: { params: Params }) {
         credit={<>Translation edited by Ankur Shukla. Commentary drafted with AI and reviewed by a person. <a href="/methodology">How we work</a></>}
       />
 
-      <VerseVideo chapter={c} verse={v} lang="en" />
+      <OfferSlot />
 
       <VerseWordByWord
         words={words}
@@ -363,6 +380,8 @@ export default async function VersePage({ params }: { params: Params }) {
         plain={roman.plainAll}
         section={`verse_${c}_${v}_wbw`}
       />
+
+      <StoryJumps chapter={c} verse={v} lang="en" />
 
       <div className="vp-share">
         <VerseShareBar
@@ -373,6 +392,8 @@ export default async function VersePage({ params }: { params: Params }) {
           line={verse.quoteVariants?.find((q) => q.format === 'card')?.text || verse.essence || verse.englishTranslation}
         />
       </div>
+
+      <OfferSlot />
 
       <VerseBridge
         chapter={c}
@@ -389,6 +410,9 @@ export default async function VersePage({ params }: { params: Params }) {
         next={next ? { chapter: next.chapter, verse: next.verse, teaser: next.essence || next.snippet } : null}
       />
 
+      {reel && <ReelsVerseCard chapter={c} verse={v} lang="en" />}
+      <VerseVideo chapter={c} verse={v} lang="en" />
+
       <VerseEssays chapter={c} verse={v} lang="en" links={blogLinks} />
 
       <VerseRelated
@@ -399,6 +423,8 @@ export default async function VersePage({ params }: { params: Params }) {
         themes={themes}
         exclude={next ? { chapter: next.chapter, verse: next.verse } : null}
       />
+
+      <Offers surface="verse" lang="en" data={verseOffers(c, v, 'en')} verse={{ chapter: c, verse: v }} />
 
       <VerseStickyNav
         lang="en"

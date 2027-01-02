@@ -2,33 +2,41 @@
 
 import React from 'react'
 import Icon from './Icon'
-import { GoogleMark, Hero } from './parts'
+import Veiled from './Veiled'
+import { GoogleMark } from './parts'
+import { LOGO_2X } from '@/lib/onboarding/profile'
 
 /**
- * After Day 1 (the app's Ob22b "Keep what you've begun", with Google in place
- * of Apple): they have had their verse; signing in opens the whole free week
- * here, and each day comes to their inbox on its morning.
+ * Tomorrow, by what it is for (the app's "Remind me on Day 2", wisdom/app/screens/onboarding/Ob08_NotifyScreen.tsx). On the
+ * web the reminder is an email: the top of a phone tomorrow morning, where Day 2 arrives with its first words and then
+ * veils over. Signing in with Google is what sends it, and opens the whole week here.
  */
-const KEPT = [
-  { icon: 'journal', text: 'One verse in your inbox each morning, for seven days' },
-  { icon: 'map', text: 'Your week opens here too, right away' },
-  { icon: 'phone', text: 'Week 1 is free. No card needed.' },
-]
-
-export default function SignInScreen({ onSignIn, busy, error, weekTitle }: { onSignIn: () => void; busy: boolean; error: string | null; weekTitle?: string | null }) {
+export default function SignInScreen({ beat, line, onSignIn, busy, error }: { beat: string; line: string | null; onSignIn: () => void; busy: boolean; error: string | null }) {
+  const date = new Date(Date.now() + 86_400_000).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+  const head = beat.charAt(0).toLowerCase() + beat.slice(1)
   return (
     <>
-      <Hero title="Get your week" accent="by email" sub={weekTitle ? <>Week 1, <i>{weekTitle.toLowerCase()}</i>: a week of verses chosen for you, free.</> : 'A week of verses chosen for you, free. Sign in and we send you one each morning.'} />
-      <div className="ob-kept ob-rise" style={{ '--d': '320ms', '--dy': '12px' } as React.CSSProperties}>
-        {KEPT.map((k) => (
-          <div key={k.text} className="ob-kept-row">
-            <span className="ob-kept-icon"><Icon name={k.icon} weight="duotone" size={16} /></span>
-            <span>{k.text}</span>
-          </div>
-        ))}
+      <div className="ob-hero">
+        <div className="ob-logo-slot" aria-hidden="true" />
+        <h1 className="ob-title ob-rise ob-fit" style={{ '--d': '0ms', '--len': head.length } as React.CSSProperties}><span>Tomorrow,</span><em>{head}</em></h1>
+        <p className="ob-sub ob-rise" style={{ '--d': '180ms' } as React.CSSProperties}>One email each morning, around 7, until your week is done. It&apos;s free.</p>
       </div>
-      <div className="ob-flex" />
-      <div className="ob-foot ob-rise" style={{ '--d': '480ms', '--dy': '12px' } as React.CSSProperties}>
+      <div className="ob-morning">
+        <div className="ob-morning-phone ob-rise" style={{ '--d': '320ms', '--dy': '40px' } as React.CSSProperties} role="img" aria-label={`Tomorrow at 7: an email from Wisdom. Day 2, ${beat}.`}>
+          <span className="ob-morning-island" />
+          <span className="ob-morning-date">{date}</span>
+          <span className="ob-morning-clock">7:00</span>
+          <div className="ob-morning-note">
+            <img src={LOGO_2X} alt="" width={36} height={36} />
+            <div>
+              <p><span>Wisdom  ·  Day 2</span><small>now</small></p>
+              <b>{beat}</b>
+              {line ? <Veiled text={line} className="ob-morning-line" /> : <p className="ob-morning-line">Your next verse is ready.</p>}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="ob-foot ob-rise" style={{ '--d': '1200ms', '--dy': '12px' } as React.CSSProperties}>
         <button type="button" className="ob-google" onClick={onSignIn} disabled={busy}>
           <GoogleMark />
           <span>{busy ? 'One moment' : 'Email me with Google'}</span>

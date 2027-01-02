@@ -428,6 +428,12 @@ export const hindiVerseLine = (v: Verse, hc: HindiCommentary | null | undefined,
   return splitSpeaker(v.sanskrit).text.split(/[।॥]/)[0]?.trim() ?? ''
 }
 
+/** One Hindi line for a verse by reference (next-verse cards, related verses). */
+export const hindiTeaser = async (chapter: number, verse: number, max = 90): Promise<string> => {
+  const v = await getVerse(chapter, verse)
+  return v ? hindiVerseLine(v, await getHindiCommentary(chapter, verse), max) : ''
+}
+
 // ── Chapter imagery ──────────────────────────────────────────────────────────
 
 /**

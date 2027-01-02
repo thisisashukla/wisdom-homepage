@@ -287,59 +287,12 @@ export default function TwentyFamousSanskritShlokasPage() {
             <span className="meta-item">20 Shlokas &middot; 5 Themes</span>
             <span className="meta-sep">&middot;</span>
             <span className="meta-item">~18 min read</span>
-            <span className="meta-sep">&middot;</span>
-            <span className="meta-item" style={{ fontStyle: 'italic' }}>Wisdom translation, edited by Ankur Shukla. Commentary AI-drafted, human-reviewed. Reviewed October 2026. <a href="/methodology" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.3)' }}>Methodology &rarr;</a></span>
           </div>
         </div>
       </div>
 
       <div className="content">
-        <figure className="chapter-image">
-          <img
-            src="/assets/chapter7.webp"
-            alt="A collection of famous Sanskrit shlokas from the Vedas, Upanishads, and Bhagavad Gita"
-            width="1200"
-            height="675"
-            loading="eager"
-            fetchPriority="high"
-          />
-          <figcaption>Twenty shlokas, five themes: twenty verses worth knowing by heart</figcaption>
-        </figure>
-
-        <p className="lead">
-          A Sanskrit shloka is a small, precise thing. Thirty-two syllables. Four quarter-lines. And often, inside that compression, an idea large enough to organise a life. The verses in this article have travelled across three thousand years because they say more per syllable than almost any language has ever managed. Memorising a handful of them is one of the most durable gifts you can give yourself.
-        </p>
-        <p>
-          What follows is not a random collection. These twenty shlokas are the ones an educated Indian, or anyone drawn to the Sanskrit tradition, ought to know by heart. Four opening prayers. Five verses from the Bhagavad Gita. Four Upanishadic statements on wisdom and truth. Three on devotion and the guru. Four on peace and blessing. For each verse you will get the Devanagari, the IAST transliteration, an English translation, the Hindi meaning, and one or two lines on where the verse comes from and how it is used.
-        </p>
-
-        <div className="highlight-box">
-          <h3>How to read this article</h3>
-          <p>
-            You do not have to memorise all twenty at once. Pick one shloka per week, chant it aloud twice a day, and by the end of five months you will know all twenty by heart. The verse you recite is the one that comes back when you need it &mdash; before a difficult meeting, at the bedside of a sick parent, on the morning of an exam, or in the small hours when the mind will not settle.
-          </p>
-        </div>
-
-        <h2>What Makes a Shloka a Shloka</h2>
-        <p>
-          The word <em>shloka</em> (श्लोक) originally meant &ldquo;fame&rdquo; or &ldquo;praise&rdquo; in Vedic Sanskrit. In classical usage it came to mean the standard verse form of Sanskrit epic and philosophical poetry. Its most common metre is the <em>anushtubh</em>: thirty-two syllables arranged in four quarters (called <em>padas</em>) of eight syllables each. The Ramayana, the Mahabharata, and the Bhagavad Gita are almost entirely composed in this metre.
-        </p>
-        <p>
-          The anushtubh has rules about where long and short syllables can fall, but the rules are flexible enough that ordinary speech can be shaped into it. That flexibility is why the metre became the workhorse of Sanskrit literature. It carries philosophy, story, prayer, satire, and law with equal grace. Not every famous Sanskrit verse is a shloka in the strict metrical sense &mdash; some of the Vedic verses in this article are in the older Gayatri metre or the Trishtubh &mdash; but in ordinary speech people call any short Sanskrit verse a shloka, and that is the sense used here.
-        </p>
-        <p>
-          What matters practically is that these verses were designed for oral transmission. The rhythm makes them easy to memorise, and the memorisation is not incidental to their power. A shloka you have chanted for years comes back on its own when the situation calls for it, which is why the tradition asks you to chant aloud as well as read.
-        </p>
-
         <h2>The 20 Shlokas</h2>
-        <p>
-          The verses are grouped in five thematic sections. Within each group the arrangement moves roughly from the most universally known to the more specialised. Read one, chant it out loud, sit with its meaning, then move to the next.
-        </p>
-        <p>
-          Which Gita verses do people search for most? See{' '}
-          <a href="/most-searched-gita-verses-2026" data-mp-location="blog_20shlokas_searched_2026">the Gita verses people searched most in 2026</a>.
-        </p>
-
         <h3>Part I: Opening Prayers (Mangalacharan)</h3>
         <p>
           Every new beginning in the Sanskrit tradition &mdash; a book, a class, a ritual, a trip &mdash; opens with a <em>mangalacharan</em>, an auspicious invocation. These four are the ones you will hear most often in ordinary Hindu life.
@@ -727,6 +680,47 @@ export default function TwentyFamousSanskritShlokasPage() {
 
         
 
+        <figure className="chapter-image">
+          <img
+            src="/assets/chapter7.webp"
+            alt="A collection of famous Sanskrit shlokas from the Vedas, Upanishads, and Bhagavad Gita"
+            width="1200"
+            height="675"
+            loading="lazy"
+          />
+          <figcaption>Twenty shlokas, five themes: twenty verses worth knowing by heart</figcaption>
+        </figure>
+
+        <p>
+          Which Gita verses do people search for most? See{' '}
+          <a href="/most-searched-gita-verses-2026" data-mp-location="blog_20shlokas_searched_2026">the Gita verses people searched most in 2026</a>.
+        </p>
+
+        <h2>What Makes a Shloka a Shloka</h2>
+        <p>
+          The word <em>shloka</em> (श्लोक) originally meant &ldquo;fame&rdquo; or &ldquo;praise&rdquo; in Vedic Sanskrit. In classical usage it came to mean the standard verse form of Sanskrit epic and philosophical poetry. Its most common metre is the <em>anushtubh</em>: thirty-two syllables arranged in four quarters (called <em>padas</em>) of eight syllables each. The Ramayana, the Mahabharata, and the Bhagavad Gita are almost entirely composed in this metre.
+        </p>
+        <p>
+          The anushtubh has rules about where long and short syllables can fall, but the rules are flexible enough that ordinary speech can be shaped into it. That flexibility is why the metre became the workhorse of Sanskrit literature. It carries philosophy, story, prayer, satire, and law with equal grace. Not every famous Sanskrit verse is a shloka in the strict metrical sense &mdash; some of the Vedic verses in this article are in the older Gayatri metre or the Trishtubh &mdash; but in ordinary speech people call any short Sanskrit verse a shloka, and that is the sense used here.
+        </p>
+        <p>
+          What matters practically is that these verses were designed for oral transmission. The rhythm makes them easy to memorise, and the memorisation is not incidental to their power. A shloka you have chanted for years comes back on its own when the situation calls for it, which is why the tradition asks you to chant aloud as well as read.
+        </p>
+
+        <p className="lead">
+          A Sanskrit shloka is a small, precise thing. Thirty-two syllables. Four quarter-lines. And often, inside that compression, an idea large enough to organise a life. The verses in this article have travelled across three thousand years because they say more per syllable than almost any language has ever managed. Memorising a handful of them is one of the most durable gifts you can give yourself.
+        </p>
+        <p>
+          What follows is not a random collection. These twenty shlokas are the ones an educated Indian, or anyone drawn to the Sanskrit tradition, ought to know by heart. Four opening prayers. Five verses from the Bhagavad Gita. Four Upanishadic statements on wisdom and truth. Three on devotion and the guru. Four on peace and blessing. For each verse you will get the Devanagari, the IAST transliteration, an English translation, the Hindi meaning, and one or two lines on where the verse comes from and how it is used.
+        </p>
+
+        <div className="highlight-box">
+          <h3>How to read this article</h3>
+          <p>
+            You do not have to memorise all twenty at once. Pick one shloka per week, chant it aloud twice a day, and by the end of five months you will know all twenty by heart. The verse you recite is the one that comes back when you need it &mdash; before a difficult meeting, at the bedside of a sick parent, on the morning of an exam, or in the small hours when the mind will not settle.
+          </p>
+        </div>
+
         <h2>How to Memorize Sanskrit Shlokas</h2>
         <p>
           Shlokas were composed to be memorised and chanted aloud. The traditional method differs from the way most modern students try to learn them, and it works like this.
@@ -763,6 +757,7 @@ export default function TwentyFamousSanskritShlokasPage() {
           you can copy or save as an image, or{' '}
           <a href="/blogs/sanskrit-shlok-for-instagram-bio" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_insta_bio">Sanskrit shlokas short enough for an Instagram bio</a>.
         </p>
+        <p className="errata-note" style={{ fontSize: '14px', color: 'var(--text-dim)' }}>Wisdom translation, edited by Ankur Shukla. Commentary AI-drafted, human-reviewed. Reviewed October 2026. <a href="/methodology" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.3)' }}>Methodology &rarr;</a></p>
       <p className="errata-note" style={{ fontSize: '13px', fontStyle: 'italic', opacity: 0.7 }}>Revised October 2026: corrected the description of Om Purnamadah&apos;s form and the meal-time use of Gita 15.15 (chapter 15 is chanted before meals), and removed overclaims about where and by whom these verses are quoted; copy edited.</p>
       </div>
 

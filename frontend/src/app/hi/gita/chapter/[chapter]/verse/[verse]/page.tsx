@@ -18,6 +18,7 @@ import {
   findTopicForConcept,
   getHindiCommentary,
   hindiTagName,
+  hindiTeaser,
   jointGroup,
   jointRefsHi,
   speakerHi,
@@ -46,6 +47,9 @@ import VerseNextCard from '@/components/gita/verse/VerseNextCard'
 import VerseEssays from '@/components/gita/verse/VerseEssays'
 import VerseVideo from '@/components/gita/verse/VerseVideo'
 import VerseRelated, { type ThemeLink } from '@/components/gita/verse/VerseRelated'
+import OfferSlot from '@/components/offers/OfferSlot'
+import Offers from '@/components/offers/Offers'
+import { verseOffers } from '@/lib/offersServer'
 import VerseStickyNav from '@/components/gita/verse/VerseStickyNav'
 
 type Params = { chapter: string; verse: string }
@@ -164,6 +168,8 @@ export default async function VersePageHi({ params }: { params: Params }) {
   const reel = reelFor(c, v)
   const { prev, next } = getVerseNeighbors(c, v)
   const related = getRelatedVerses(c, v, verse.tags) as IndexEntry[]
+  const teaser = async (r: { chapter: number; verse: number } | null | undefined) => (r ? hindiTeaser(r.chapter, r.verse) : '')
+  const [prevLine, nextLine, relatedLines] = await Promise.all([teaser(prev), teaser(next), Promise.all(related.map(teaser))])
   const topicBridges = getTopicBridgesForVerse(verse.tags)
   const blogLinks = getBlogLinksForVerse(c, v)
   const hc = await getHindiCommentary(c, v)
@@ -313,6 +319,17 @@ export default async function VersePageHi({ params }: { params: Params }) {
     ? 'Wisdom अनुवाद, संपादन: अंकुर शुक्ला। यह हिंदी टिप्पणी पारंपरिक भाष्यों के आधार पर AI की मदद से तैयार की गई है, और इसकी समीक्षा अभी बाकी है।'
     : 'Wisdom अनुवाद, संपादन: अंकुर शुक्ला। टिप्पणी AI से तैयार, फिर व्यक्ति द्वारा जाँची गई।'
 
+  // The card: Sanskrit, how it is said, what it means, then one play row.
+  const meaning = (
+    <>
+      <VerseRomanLines roman={roman} />
+      <p className="gv-en-quote" lang="hi" id={VERSE_TRANSLATION_ID}>{verse.hindiTranslation}</p>
+      {joint.length > 1 && <p className="gv-joint-note" lang="hi">श्लोक {jointRefsHi(c, joint)} का अर्थ साथ में</p>}
+    </>
+  )
+  const session = listenSessionForVerse(c, v, 'hi')
+  const listen = session && <VerseListen chapter={c} verse={v} lang="hi" session={session} />
+
   return (
     <main className="gita-main">
       <BlogTracker pageName={`gita_verse_hi_${c}_${v}`} />
@@ -348,28 +365,29 @@ export default async function VersePageHi({ params }: { params: Params }) {
       </header>
 
       <article className="gita-verse-card gv-hero-card gv-rise" style={{ '--d': '0.16s' } as CSSProperties}>
-        <div className="gv-diamonds" aria-hidden="true"><i /><i /><i /></div>
         {audio ? (
-          <VerseAudioPlayer audioSrc={audio.audio} timestamps={audio.timestamps} text={verse.sanskrit} chapter={c} verse={v} locale="hi" next={next ? { chapter: next.chapter, verse: next.verse } : null} />
+          <VerseAudioPlayer
+            audioSrc={audio.audio}
+            timestamps={audio.timestamps}
+            text={verse.sanskrit}
+            chapter={c}
+            verse={v} locale="hi"
+            next={next ? { chapter: next.chapter, verse: next.verse } : null}
+            meaning={meaning}
+            extra={listen}
+          />
         ) : (
-          <SanskritText text={verse.sanskrit} className="gita-sanskrit" />
+          <>
+            <SanskritText text={verse.sanskrit} className="gita-sanskrit" />
+            {meaning}
+            {listen}
+          </>
         )}
-        <VerseRomanLines roman={roman} />
-        {reel && <ReelsVerseCard chapter={c} verse={v} lang="hi" />}
-        <VerseListen chapter={c} verse={v} lang="hi" session={listenSessionForVerse(c, v, 'hi')} />
-
-        <p className="gv-en-quote" lang="hi" id={VERSE_TRANSLATION_ID}>{verse.hindiTranslation}</p>
-        {joint.length > 1 && (
-          <p className="gv-joint-note" lang="hi">श्लोक {jointRefsHi(c, joint)} का अर्थ साथ में</p>
-        )}
-        {speakerName && <div className="gv-en-speaker" lang="hi">{speakerName}</div>}
 
         <a className="vp-langlink" href={verseUrl(c, v, 'en')} hrefLang="en" lang="en" data-mp-location={`verse_hi_${c}_${v}_to_english`}>
           Read in English
         </a>
       </article>
-
-      <StoryJumps chapter={c} verse={v} lang="hi" />
 
       <VerseExplain
         section={`verse_hi_${c}_${v}_explain`}
@@ -380,7 +398,7 @@ export default async function VersePageHi({ params }: { params: Params }) {
         credit={<>{credit} <a href="/methodology">कैसे बनता है</a></>}
       />
 
-      <VerseVideo chapter={c} verse={v} lang="hi" />
+      <OfferSlot />
 
       <VerseWordByWord
         words={words}
@@ -389,6 +407,8 @@ export default async function VersePageHi({ params }: { params: Params }) {
         plain={roman.plainAll}
         section={`verse_hi_${c}_${v}_wbw`}
       />
+
+      <StoryJumps chapter={c} verse={v} lang="hi" />
 
       <div className="vp-share">
         <VerseShareBar
@@ -400,6 +420,8 @@ export default async function VersePageHi({ params }: { params: Params }) {
         />
       </div>
 
+      <OfferSlot />
+
       <VerseBridge chapter={c} verse={v} lang="hi" />
 
       <VerseNextCard
@@ -407,8 +429,11 @@ export default async function VersePageHi({ params }: { params: Params }) {
         verse={v}
         lang="hi"
         chapterName={ch?.hiName}
-        next={next ? { chapter: next.chapter, verse: next.verse, teaser: next.essence || next.snippet } : null}
+        next={next ? { chapter: next.chapter, verse: next.verse, teaser: nextLine } : null}
       />
+
+      {reel && <ReelsVerseCard chapter={c} verse={v} lang="hi" />}
+      <VerseVideo chapter={c} verse={v} lang="hi" />
 
       <VerseEssays chapter={c} verse={v} lang="hi" links={blogLinks} />
 
@@ -416,16 +441,18 @@ export default async function VersePageHi({ params }: { params: Params }) {
         chapter={c}
         verse={v}
         lang="hi"
-        verses={related.map((r) => ({ chapter: r.chapter, verse: r.verse, teaser: r.essence || r.snippet }))}
+        verses={related.map((r, i) => ({ chapter: r.chapter, verse: r.verse, teaser: relatedLines[i] }))}
         themes={themes}
         exclude={next ? { chapter: next.chapter, verse: next.verse } : null}
       />
 
+      <Offers surface="verse" lang="hi" data={verseOffers(c, v, 'hi')} verse={{ chapter: c, verse: v }} />
+
       <VerseStickyNav
         lang="hi"
         current={{ chapter: c, verse: v }}
-        prev={prev ? { chapter: prev.chapter, verse: prev.verse, teaser: prev.essence || prev.snippet } : null}
-        next={next ? { chapter: next.chapter, verse: next.verse, teaser: next.essence || next.snippet } : null}
+        prev={prev ? { chapter: prev.chapter, verse: prev.verse, teaser: prevLine } : null}
+        next={next ? { chapter: next.chapter, verse: next.verse, teaser: nextLine } : null}
       />
     </main>
   )

@@ -10,7 +10,8 @@
  *   1. 15 seconds on the page with the tab visible (hidden time does not count);
  *   2. any <audio> element on the page starts playing (VerseAudioPlayer included), or a
  *      reader player dispatches VERSE_AUDIO_EVENT for this verse;
- *   3. the reader scrolls and the bottom of the element with id="verse-translation" is
+ *   3. the reader scrolls after SCROLL_MIN_SECONDS here (the translation is on the first screen, so a scroll
+ *      alone says little) and the bottom of the element with id="verse-translation" is
  *      on screen or above it. The page must render that id on the translation block.
  * The first time a verse is marked read, Verse Read is sent (item_id "bg-2-47").
  */
@@ -21,6 +22,7 @@ import { recordRead, type ReadTrigger } from './recordRead'
 import { VERSE_TRANSLATION_ID } from './ids'
 
 const DWELL_SECONDS = 15
+const SCROLL_MIN_SECONDS = 4
 
 type Props = { chapter: number; verse: number; lang: ReadingLang }
 
@@ -45,6 +47,7 @@ export default function ReadingTracker({ chapter, verse, lang }: Props) {
       if (document.visibilityState !== 'visible') return
       seconds += 1
       if (seconds >= DWELL_SECONDS) finish('dwell')
+      else if (seconds === SCROLL_MIN_SECONDS) check()
     }, 1000)
     cleanups.push(() => window.clearInterval(timer))
 
@@ -68,7 +71,7 @@ export default function ReadingTracker({ chapter, verse, lang }: Props) {
     const check = () => {
       raf = 0
       const el = document.getElementById(VERSE_TRANSLATION_ID)
-      if (!el || window.scrollY < 40) return
+      if (!el || window.scrollY < 40 || seconds < SCROLL_MIN_SECONDS) return
       if (el.getBoundingClientRect().bottom <= window.innerHeight) finish('scroll')
     }
     const onScroll = () => {

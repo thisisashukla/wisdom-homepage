@@ -1,0 +1,34 @@
+/* Offers (components/offers). House tokens only. One card look for every kind; empty slots take no space. */
+.of-slot { list-style: none; }
+.of-slot:empty { display: none; }
+/* Between sections of a verse page; in lists the list's own gap does this. */
+.gita-main > .of-slot:not(:empty) { margin-top: 28px; }
+.gita-grid > .of-slot { grid-column: 1 / -1; }
+
+/* Once offered beside the verse, its quiet home further down steps aside (always below the slot, so nothing on screen moves). */
+.gita-main:has(.of--reels) .of-home-reels, .gita-main:has(.of--video) .of-home-video { display: none; }
+
+.of { position: relative; padding: 16px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: radial-gradient(120% 140% at 0% 0%, rgba(245, 201, 106, 0.09), rgba(0, 0, 0, 0) 62%), var(--bg-leaf); color: var(--text); font-family: var(--font-ui); text-align: left; animation: of-in var(--t-std) var(--ease) backwards; }
+.of:lang(hi) { font-family: var(--font-deva-ui); }
+.of-in { display: flex; align-items: center; gap: 16px; }
+.of-img { flex: none; width: 92px; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: var(--r-sm); }
+.of-body { min-width: 0; }
+.of-title { margin: 0; padding-right: 36px; font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.3; color: var(--gold-light); text-wrap: balance; }
+.of:lang(hi) .of-title { font-family: var(--font-awadhi); font-weight: 500; line-height: 1.45; }
+.of-line { margin: 6px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--text); text-wrap: pretty; }
+.of .of-btn { margin-top: 14px; }
+.of .of-btn svg { width: 18px; height: 18px; margin-left: -4px; fill: currentColor; }
+/* .gita-shell a { color: inherit } would win over the button's own ink. */
+.of a.sx-btn--primary { color: var(--maroon-deep); }
+.of-x { position: absolute; top: 4px; right: 4px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-dim); cursor: pointer; }
+.of-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.of-x:hover { color: var(--gold-light); }
+.of-x:focus-visible { outline: 2px solid var(--gold-light); outline-offset: -4px; }
+.of-video .sx-video { margin: 12px 0 0; }
+/* The bio maker brings its own frame. */
+.of--bio_maker:has(.bm) { padding: 0; border: 0; background: none; }
+.of--bio_maker:has(.bm) > .of-x { display: none; }
+
+@keyframes of-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .of { animation-name: of-fade; } }
+@keyframes of-fade { from { opacity: 0; } to { opacity: 1; } }

@@ -49,7 +49,7 @@ export default function WelcomeScreen({
         >
           {weekTitle && (
             <p className="ob-week-chip ob-rise" style={{ '--d': '320ms' } as React.CSSProperties}>
-              <b>Week 1</b><i /><span>{weekTitle}</span>
+              <b>Your week</b><i /><span>{weekTitle}</span>
             </p>
           )}
         </Hero>

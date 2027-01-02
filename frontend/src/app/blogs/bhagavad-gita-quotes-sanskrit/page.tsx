@@ -287,51 +287,12 @@ export default function BhagavadGitaQuotesSanskritPage() {
             <span className="meta-item">30 Verses · 6 Themes</span>
             <span className="meta-sep">·</span>
             <span className="meta-item">~18 min read</span>
-            <span className="meta-sep">·</span>
-            <span className="meta-item" style={{ fontStyle: 'italic' }}>Sanskrit text follows Gita Press &amp; ISKCON canon. English translations edited by Ankur Shukla. Hindi meaning drafted with AI, human-reviewed. Reviewed October 2026. <a href="/methodology" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.3)' }}>Methodology →</a></span>
           </div>
         </div>
       </div>
 
       <div className="content">
-        <figure className="chapter-image">
-          <img
-            src="/assets/chapter2.webp"
-            alt="Krishna instructing Arjuna in the original Sanskrit verses of the Bhagavad Gita"
-            width="1200"
-            height="675"
-            loading="eager"
-            fetchPriority="high"
-          />
-          <figcaption>The verses in Sanskrit first, the language of the text</figcaption>
-        </figure>
-
-        <p className="lead">
-          Almost every Bhagavad Gita quote you have read online has been stripped of its Sanskrit. Someone extracted the English meaning, wrote it on a sunset background, and let the original disappear. What disappeared with it was the meter, the sound and the exact word Krishna is portrayed as choosing. Below are thirty well-known verses in the original Devanagari, with IAST transliteration for pronunciation, a careful Hindi meaning, and an English translation that stays close to the text.
-        </p>
-        <p>
-          The Sanskrit matters for three reasons. First, sound. The Gita is composed almost entirely in the <em>anuṣṭubh</em> meter &mdash; two lines of sixteen syllables each. Chanted, it moves like breath. Second, precision. Words like <em>dharma</em>, <em>karma</em>, <em>ātman</em>, and <em>yoga</em> carry ranges of meaning no single English word can hold. Reading them in Sanskrit keeps that range. Third, roots. Sanskrit is transparent in a way modern languages rarely are &mdash; <em>karmaṇi</em> lets you feel the root <em>kṛ</em> (to do) inside the noun. That transparency is part of the teaching.
-        </p>
-
-        <div className="highlight-box">
-          <h3>What you will find in this piece</h3>
-          <p>
-            Thirty famous verses, arranged in six themes of five verses each: duty and action, the eternal Self, devotion, the divine, peace and the mind, and fear and grief. Every verse in Devanagari, IAST, Hindi meaning, and English translation. A short argument at the end for which single verse could stand for the whole Gita. And a practical guide to memorizing them without turning it into a chore.
-          </p>
-        </div>
-
-        <h2>How These Verses Are Presented</h2>
-        <p>
-          Each verse below is given in four forms. First, <strong>Devanagari</strong> &mdash; the original script, with the two <em>pādas</em> (half-verses) separated by a single daṇḍa (।) and closed by a double daṇḍa (॥). Second, <strong>IAST transliteration</strong> &mdash; the International Alphabet of Sanskrit Transliteration, which lets a reader without Devanagari fluency pronounce the verse accurately. IAST uses diacritics: ā is a long &lsquo;a,&rsquo; ṇ is a retroflex &lsquo;n,&rsquo; ś is a palatal &lsquo;sh.&rsquo;
-        </p>
-        <p>
-          Third, an <strong>English translation</strong> that stays close to the Sanskrit rather than paraphrasing for style. Fourth, a <strong>Hindi meaning</strong> (हिन्दी अर्थ) in Devanagari &mdash; because for many Indian readers, Hindi is the bridge language that carries the emotional weight the English translation cannot. Where I have leaned on a particular commentator &mdash; usually Shankaracharya, Ramanuja, or the Gita Press edition &mdash; the choice is noted in the &ldquo;why it matters&rdquo; commentary. The verses themselves follow the canonical text used by Gita Press and ISKCON, which agrees with almost every printed edition available in India.
-        </p>
-
         <h2>The Verses</h2>
-        <p>
-          Six themes, five verses each. The order inside each theme is roughly the order in which the verses appear in the Gita, so the argument develops as you read. If you have twenty minutes today, read one theme carefully. If you have five, chant the Devanagari of one verse and let it sit.
-        </p>
 
         <h3>On Duty and Action (कर्म)</h3>
         <p>
@@ -909,6 +870,33 @@ export default function BhagavadGitaQuotesSanskritPage() {
           </div>
         </div>
 
+        <figure className="chapter-image">
+          <img
+            src="/assets/chapter2.webp"
+            alt="Krishna instructing Arjuna in the original Sanskrit verses of the Bhagavad Gita"
+            width="1200"
+            height="675"
+            loading="lazy"
+          />
+          <figcaption>The verses in Sanskrit first, the language of the text</figcaption>
+        </figure>
+
+        <h2>Why Read Them in Sanskrit</h2>
+        <p className="lead">
+          Almost every Bhagavad Gita quote you have read online has been stripped of its Sanskrit. Someone extracted the English meaning, wrote it on a sunset background, and let the original disappear. What disappeared with it was the meter, the sound and the exact word Krishna is portrayed as choosing. Here are thirty well-known verses in the original Devanagari, with IAST transliteration for pronunciation, a careful Hindi meaning, and an English translation that stays close to the text.
+        </p>
+        <p>
+          The Sanskrit matters for three reasons. First, sound. The Gita is composed almost entirely in the <em>anuṣṭubh</em> meter &mdash; two lines of sixteen syllables each. Chanted, it moves like breath. Second, precision. Words like <em>dharma</em>, <em>karma</em>, <em>ātman</em>, and <em>yoga</em> carry ranges of meaning no single English word can hold. Reading them in Sanskrit keeps that range. Third, roots. Sanskrit is transparent in a way modern languages rarely are &mdash; <em>karmaṇi</em> lets you feel the root <em>kṛ</em> (to do) inside the noun. That transparency is part of the teaching.
+        </p>
+
+        <h2>How These Verses Are Presented</h2>
+        <p>
+          Each verse above is given in four forms. First, <strong>Devanagari</strong> &mdash; the original script, with the two <em>pādas</em> (half-verses) separated by a single daṇḍa (।) and closed by a double daṇḍa (॥). Second, <strong>IAST transliteration</strong> &mdash; the International Alphabet of Sanskrit Transliteration, which lets a reader without Devanagari fluency pronounce the verse accurately. IAST uses diacritics: ā is a long &lsquo;a,&rsquo; ṇ is a retroflex &lsquo;n,&rsquo; ś is a palatal &lsquo;sh.&rsquo;
+        </p>
+        <p>
+          Third, an <strong>English translation</strong> that stays close to the Sanskrit rather than paraphrasing for style. Fourth, a <strong>Hindi meaning</strong> (हिन्दी अर्थ) in Devanagari &mdash; because for many Indian readers, Hindi is the bridge language that carries the emotional weight the English translation cannot. Where I have leaned on a particular commentator &mdash; usually Shankaracharya, Ramanuja, or the Gita Press edition &mdash; the choice is noted in the &ldquo;why it matters&rdquo; commentary. The verses themselves follow the canonical text used by Gita Press and ISKCON, which agrees with almost every printed edition available in India.
+        </p>
+
         <h2>The One Verse That Contains All the Others</h2>
         <p>
           If you had to pick one verse to stand for the whole Gita, two candidates come up again and again. Each has a real claim, and which one you pick says something about what you came to the Gita for.
@@ -959,7 +947,7 @@ export default function BhagavadGitaQuotesSanskritPage() {
           <a href="/blogs/krishna-quotes" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_krishna_quotes_hub">Krishna quotes from the Bhagavad Gita</a>{' '}
           and{' '}
           <a href="/blogs/bhagavad-gita-quotes" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_gita_quotes">Bhagavad Gita quotes by theme</a>.
-        </p> <p className="errata-note" style={{ fontSize: '13px', fontStyle: 'italic', opacity: 0.7 }}>Revised October 2026: corrected the wording of 3.35, the 9.26 tagline, the description of 18.66 as Krishna&apos;s parting sentence (it is his last instruction), the attribution for 11.55 (Shankara calls it the essence of the Gita), and the count of ātman in 6.5; removed unsourced claims about funerals, cremations, the bīja-shloka label and the meter&apos;s beat; copy edited.</p>
+        </p> <p className="errata-note" style={{ fontSize: '14px', color: 'var(--text-dim)' }}>Sanskrit text follows Gita Press &amp; ISKCON canon. English translations edited by Ankur Shukla. Hindi meaning drafted with AI, human-reviewed. Reviewed October 2026. <a href="/methodology" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.3)' }}>Methodology →</a></p> <p className="errata-note" style={{ fontSize: '13px', fontStyle: 'italic', opacity: 0.7 }}>Revised October 2026: corrected the wording of 3.35, the 9.26 tagline, the description of 18.66 as Krishna&apos;s parting sentence (it is his last instruction), the attribution for 11.55 (Shankara calls it the essence of the Gita), and the count of ātman in 6.5; removed unsourced claims about funerals, cremations, the bīja-shloka label and the meter&apos;s beat; copy edited.</p>
       </div>
 
 

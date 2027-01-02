@@ -8,16 +8,20 @@ export const BACKEND_URL = (
 
 /**
  * How long a route waits for the backend. /recommend/hook was measured at 7-15s for a new note and
- * /recommend/plan at 14-16s, plus a few seconds on a cold start. Each route's maxDuration sits above
+ * /recommend/plan at 14-16s, plus a few seconds on a cold start. The v2 limits are the app's own
+ * (wisdom/app/services/PlanV2Api.ts): /api/v2/day1 answers in 3-5s, /api/v2/day in 0.5-1s, a new narration in 8-15s. Each route's maxDuration sits above
  * its limit here, so the route answers 502 itself instead of Vercel killing it with a 504.
  */
-export const BACKEND_TIMEOUT = { default: 25_000, hook: 45_000, plan: 55_000 } as const
+export const BACKEND_TIMEOUT = { default: 25_000, hook: 45_000, plan: 55_000, chips: 6_000, day1: 30_000, day: 15_000, library: 8_000, narration: 55_000 } as const
+
+/** A v1 path ("/recommend/hook") or a full one ("/api/v2/day1"). */
+const urlOf = (path: string) => `${BACKEND_URL}${path.startsWith('/api/') ? path : `/api/v1${path}`}`
 
 export async function backendPost<T>(path: string, body: unknown, timeoutMs: number = BACKEND_TIMEOUT.default): Promise<T> {
   const controller = new AbortController()
   const t = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const res = await fetch(`${BACKEND_URL}/api/v1${path}`, {
+    const res = await fetch(urlOf(path), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

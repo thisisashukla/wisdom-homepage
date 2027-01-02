@@ -306,6 +306,9 @@ a.sx-card--img:hover .sx-card-thumb img { transform: scale(1.04); }
 /* VideoShelf: one player, the episodes listed under it */
 .sx-vshelf { margin: 32px 0 36px; }
 .sx-vshelf .sx-video { margin: 0 0 14px; }
+.sx-vshelf-fold > summary { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-size: 15px; color: var(--gold-light); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border-strong); cursor: pointer; list-style: none; }
+.sx-vshelf-fold > summary::-webkit-details-marker { display: none; }
+.sx-vshelf-fold > summary:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
 .sx-vshelf-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .sx-vshelf-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; text-align: left; cursor: pointer; font: inherit; color: var(--text);
   background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; transition: border-color var(--t-quick) var(--ease-out); }

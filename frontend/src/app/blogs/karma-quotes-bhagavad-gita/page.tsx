@@ -113,15 +113,10 @@ const pageCSS = `
   h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 600; margin: 1.5rem 0 1rem 0; color: var(--text); }
   p { margin-bottom: 1.5rem; color: var(--text-dim); }
 
-  .verse-toc {
-    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
-    padding: 20px 24px; margin: 20px 0 32px;
-  }
-  .verse-toc-title { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 12px; }
-  .verse-toc ol { padding-left: 20px; margin: 0; }
-  .verse-toc li { margin-bottom: 6px; color: var(--text-dim); font-size: 14.5px; }
-  .verse-toc a { color: var(--text); border-bottom: 1px dotted var(--gold-dim); }
-  .verse-toc a:hover { color: var(--gold-light); }
+  .verse-toc { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0 0 20px; }
+  .verse-toc-title { font-size: 15px; color: var(--text-dim); }
+  .verse-toc ol { display: flex; flex-wrap: wrap; gap: 0 2px; list-style: none; padding: 0; margin: 0; }
+  .verse-toc a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--gold-light); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border-strong); }
 
   .faq-section { max-width: var(--max); margin: 2rem auto 0; padding: 0 2rem; }
   .faq-item { margin: 1.5rem 0; padding: 1.25rem 1.4rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; }
@@ -345,40 +340,24 @@ export default function KarmaQuotesPage() {
             <span className="meta-item">Chapters 2, 3, 4 &amp; 5</span>
             <span className="meta-sep">·</span>
             <span className="meta-item">~6 min read</span>
-            <span className="meta-sep">·</span>
-            <span className="meta-item" style={{ fontStyle: 'italic' }}>
-              Wisdom translation, edited by Ankur Shukla. Commentary AI-drafted, human-reviewed. Reviewed October 2026.{' '}
-              <a href="/methodology" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.3)' }}>Methodology →</a>
-            </span>
           </div>
         </div>
       </div>
 
       <div className="content">
-        <p className="lead">
-          Karma quotes from the Bhagavad Gita usually get pulled out of context. This page keeps them in context — each shloka below has the Sanskrit original, IAST transliteration, English meaning and a one-line essence. If you want the deeper interpretation of what karma actually means in the Gita, read{' '}
-          <a href="/blogs/bhagavad-gita-karma-meaning" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_karma_meaning">
-            Karma in the Bhagavad Gita: The Real Meaning
-          </a>{' '}
-          or the topic page for{' '}
-          <a href="/gita/topic/karma-phala" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_karma_phala_topic">
-            karma phala (fruit of action)
-          </a>.
-        </p>
-
         <div className="verse-toc" data-mp-section="verse_toc">
-          <div className="verse-toc-title">The 10 verses</div>
+          <div className="verse-toc-title">Jump to a verse</div>
           <ol>
-            <li><a href="#bg-2-47" data-mp-location="toc_2_47">BG 2.47 — karmaṇyevādhikāraste (right to action, not fruits)</a></li>
-            <li><a href="#bg-2-48" data-mp-location="toc_2_48">BG 2.48 — yogasthaḥ kuru karmāṇi (evenness of mind)</a></li>
-            <li><a href="#bg-2-50" data-mp-location="toc_2_50">BG 2.50 — yogaḥ karmasu kauśalam (skill in action)</a></li>
-            <li><a href="#bg-3-9" data-mp-location="toc_3_9">BG 3.9 — yajñārthātkarmaṇo (action as offering)</a></li>
-            <li><a href="#bg-3-19" data-mp-location="toc_3_19">BG 3.19 — tasmādasaktaḥ satataṃ (always unattached)</a></li>
-            <li><a href="#bg-3-35" data-mp-location="toc_3_35">BG 3.35 — śreyānsvadharmo (do your own duty)</a></li>
-            <li><a href="#bg-4-18" data-mp-location="toc_4_18">BG 4.18 — karmaṇyakarma yaḥ paśyet (inaction in action)</a></li>
-            <li><a href="#bg-4-20" data-mp-location="toc_4_20">BG 4.20 — tyaktvā karmaphalāsaṅgaṃ (free from result-clinging)</a></li>
-            <li><a href="#bg-4-37" data-mp-location="toc_4_37">BG 4.37 — jñānāgniḥ sarvakarmāṇi (knowledge burns karma)</a></li>
-            <li><a href="#bg-5-10" data-mp-location="toc_5_10">BG 5.10 — brahmaṇyādhāya karmāṇi (offering actions to Brahman)</a></li>
+            <li><a href="#bg-2-47" data-mp-location="toc_2_47">2.47</a></li>
+            <li><a href="#bg-2-48" data-mp-location="toc_2_48">2.48</a></li>
+            <li><a href="#bg-2-50" data-mp-location="toc_2_50">2.50</a></li>
+            <li><a href="#bg-3-9" data-mp-location="toc_3_9">3.9</a></li>
+            <li><a href="#bg-3-19" data-mp-location="toc_3_19">3.19</a></li>
+            <li><a href="#bg-3-35" data-mp-location="toc_3_35">3.35</a></li>
+            <li><a href="#bg-4-18" data-mp-location="toc_4_18">4.18</a></li>
+            <li><a href="#bg-4-20" data-mp-location="toc_4_20">4.20</a></li>
+            <li><a href="#bg-4-37" data-mp-location="toc_4_37">4.37</a></li>
+            <li><a href="#bg-5-10" data-mp-location="toc_5_10">5.10</a></li>
           </ol>
         </div>
 
@@ -563,6 +542,18 @@ export default function KarmaQuotesPage() {
         <p>
           <a href="/gita/chapter/5/verse/10" data-mp-location="quote_full_5_10" style={{ color: 'var(--gold-light)' }}>Read the full verse page for 5.10 →</a>
         </p>
+        <p>
+          Karma quotes from the Bhagavad Gita usually get pulled out of context. This page keeps them in context: each shloka has the Sanskrit original, IAST transliteration, English meaning and a one-line essence. If you want the deeper interpretation of what karma actually means in the Gita, read{' '}
+          <a href="/blogs/bhagavad-gita-karma-meaning" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_karma_meaning">
+            Karma in the Bhagavad Gita: The Real Meaning
+          </a>{' '}
+          or the topic page for{' '}
+          <a href="/gita/topic/karma-phala" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.35)' }} data-mp-location="internal_link_karma_phala_topic">
+            karma phala (fruit of action)
+          </a>.
+        </p>
+
+        <p className="errata-note" style={{ fontSize: '14px', color: 'var(--text-dim)' }}>Wisdom translation, edited by Ankur Shukla. Commentary AI-drafted, human-reviewed. Reviewed October 2026.{' '} <a href="/methodology" style={{ color: 'var(--gold-light)', borderBottom: '1px solid rgba(200,136,30,0.3)' }}>Methodology →</a></p>
         <p className="errata-note" style={{ fontSize: '13px', fontStyle: 'italic', opacity: 0.7 }}>Revised October 2026: noted that 3.35 is repeated in 18.47 and aligned the 3.35 wording with the rest of the site; copy edited.</p>
       </div>
 

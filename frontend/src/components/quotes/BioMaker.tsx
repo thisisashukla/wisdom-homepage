@@ -7,7 +7,7 @@
  * server, so the preview reads fine before JS. The first copy of the session opens NextStepSheet.
  */
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { EVENTS, trackEvent } from '@/lib/mixpanel'
 import type { BioLine, BioMood, Locale } from '@/lib/quotes-shared'
 import { claimFirstAction, showToast, writeClipboard, type SheetAction } from './session'
@@ -31,6 +31,8 @@ export type BioMakerProps = {
   lines: BioLine[]
   locale: Locale
   pageKey?: string
+  /** Opens on this line (a quote id), when the maker has it. */
+  startId?: string | null
 }
 
 const T = {
@@ -99,8 +101,9 @@ const handleFrom = (about: string, fallback: string): string => {
   return slug.length >= 2 ? slug : fallback
 }
 
-export default function BioMaker({ heading, sub, moods, lines, locale, pageKey }: BioMakerProps) {
+export default function BioMaker({ heading, sub, moods, lines, locale, pageKey, startId }: BioMakerProps) {
   const t = T[locale]
+  const uid = useId()
   const pools = useMemo(
     () =>
       Object.fromEntries(
@@ -114,8 +117,9 @@ export default function BioMaker({ heading, sub, moods, lines, locale, pageKey }
     [moods, lines],
   )
   const usable = moods.filter((m) => pools[m.id]?.length)
-  const [moodId, setMoodId] = useState(usable[0]?.id ?? '')
-  const [index, setIndex] = useState(0)
+  const startMood = startId ? usable.find((m) => pools[m.id].some((l) => l.id === startId)) : undefined
+  const [moodId, setMoodId] = useState((startMood ?? usable[0])?.id ?? '')
+  const [index, setIndex] = useState(startMood ? pools[startMood.id].findIndex((l) => l.id === startId) : 0)
   const [o, setO] = useState<Options>({ script: 'deva', meaning: false, source: true, accent: '', about: '' })
   const [copied, setCopied] = useState(false)
   const [sheet, setSheet] = useState<SheetAction | null>(null)
@@ -309,11 +313,11 @@ export default function BioMaker({ heading, sub, moods, lines, locale, pageKey }
             </button>
           </div>
 
-          <label className="bm-label" htmlFor="bm-about">
+          <label className="bm-label" htmlFor={`${uid}-about`}>
             {t.about}
           </label>
           <input
-            id="bm-about"
+            id={`${uid}-about`}
             className="bm-input"
             type="text"
             maxLength={60}
@@ -321,9 +325,9 @@ export default function BioMaker({ heading, sub, moods, lines, locale, pageKey }
             placeholder={t.placeholder}
             value={o.about}
             onChange={(e) => change({ about: e.target.value })}
-            aria-describedby="bm-about-hint"
+            aria-describedby={`${uid}-hint`}
           />
-          <p id="bm-about-hint" className="bm-hint">
+          <p id={`${uid}-hint`} className="bm-hint">
             {t.aboutHint}
           </p>
         </div>

@@ -61,14 +61,6 @@ export const STAGE_ART: Partial<Record<StageId, string>> = {
   caring_parents: `${A}/stage/stage-caring_parents.webp`,
   retired: `${A}/stage/stage-retired.webp`,
 }
-export const FEELING_ART: Record<NeedId, string> = {
-  quiet: `${A}/feelings/restless.webp`,
-  nerve: `${A}/feelings/stuck.webp`,
-  replay: `${A}/feelings/uneasy.webp`,
-  stick: `${A}/feelings/determined.webp`,
-  faith: `${A}/feelings/searching.webp`,
-  gita: `${A}/feelings/curious.webp`,
-}
 export const LOGO = `${A}/logo.webp`
 export const LOGO_2X = `${A}/logo-2x.webp`
 export const LOGO_SPLASH = `${A}/logo-splash.webp`
@@ -92,51 +84,60 @@ const FEELING_LINE: Record<NeedId, string> = {
   faith: 'and searching deeper',
   gita: 'and drawn to the Gita',
 }
-export function verseHeadline(stages: StageId[] = [], need?: NeedId | null, usedNote = false) {
+// The feeling word they chose, as line 2 ("and feeling anxious"). A word that doesn't follow "feeling" has its own line.
+const EMOTION_LINE: Record<string, string> = {
+  overthinking: 'and overthinking it all',
+  stuck: 'and feeling stuck',
+  curious: 'and curious about the Gita',
+}
+const FEELING_TITLE: Record<string, string> = {
+  overthinking: 'Overthinking it all,',
+  curious: 'Curious about the Gita,',
+}
+/**
+ * The header over the first verse, as their two answers: the feeling, then the situation they tapped (gold italic).
+ * With no situation, or one that only says the feeling again: their life stage, then the feeling.
+ */
+export function verseHeadline(stages: StageId[] = [], need?: NeedId | null, emotion?: { id: string; label: string } | null, situation?: string | null) {
+  const sit = situation?.trim().replace(/[.,]$/, '')
+  if (emotion && sit && sit.toLowerCase() !== emotion.label.toLowerCase()) {
+    return { title: FEELING_TITLE[emotion.id] ?? `Feeling ${emotion.label.toLowerCase()},`, accent: sit.charAt(0).toLowerCase() + sit.slice(1) }
+  }
   const stage = STAGE_ORDER.find((s) => stages.includes(s))
   return {
     title: stage ? STAGE_LINE[stage]! : 'Right where you are,',
-    accent: FEELING_LINE[need ?? 'quiet'],
-    sub: usedNote ? 'Here is a verse for what you shared.' : 'Here is a verse for where you are.',
+    accent: emotion ? EMOTION_LINE[emotion.id] ?? `and feeling ${emotion.label.toLowerCase()}` : FEELING_LINE[need ?? 'quiet'],
   }
-}
-
-// Homepage situations (?s=) → the app's feeling, so the feeling is preselected.
-export const SITUATION_FEELING: Record<string, NeedId> = {
-  overthinking: 'quiet', cant_sleep: 'quiet', anxious: 'quiet',
-  didnt_work_out: 'nerve', everyone_ahead: 'nerve', might_lose_job: 'nerve', fraud: 'nerve', decision: 'nerve',
-  boss: 'replay', partner: 'replay', in_laws: 'replay', guilt: 'replay', money_tight: 'replay', cant_say_no: 'replay', midlife: 'replay',
-  someone_lost: 'faith', far_from_home: 'faith',
 }
 
 // Screen 2 · "How are you feeling today?": the words people use, heavy then light
 // (wisdom/app/constants/onboardingEmotions.ts). Each routes to one of the six needs,
-// which is what the backend and the rest of the flow use. `art` is the need whose
-// portrait the word wears (the light words borrow Determined's and Curious's).
+// the note examples' fallback; the word itself is what the v2 backend reads. `art` is the word's own portrait.
+const E = (id: string) => `${A}/emotions/${id}.webp`
 export type EmotionTone = 'heavy' | 'light'
-export type Emotion = { id: string; label: string; need: NeedId; tone: EmotionTone; art: NeedId; line: string; ask: { lead: string; accent: string } }
+export type Emotion = { id: string; label: string; need: NeedId; tone: EmotionTone; art: string; line: string; ask: { lead: string; accent: string } }
 export const EMOTIONS: Emotion[] = [
-  { id: 'anxious', label: 'Anxious', need: 'quiet', tone: 'heavy', art: 'quiet', line: "My mind won't settle.", ask: { lead: "Tell us what's", accent: 'making you anxious.' } },
-  { id: 'overthinking', label: 'Overthinking', need: 'quiet', tone: 'heavy', art: 'quiet', line: "I can't switch my mind off.", ask: { lead: 'Tell us what you', accent: 'keep thinking about.' } },
-  { id: 'restless', label: 'Restless', need: 'quiet', tone: 'heavy', art: 'quiet', line: "I can't sit still with myself.", ask: { lead: "Tell us what's", accent: 'keeping your mind busy.' } },
-  { id: 'stuck', label: 'Stuck', need: 'nerve', tone: 'heavy', art: 'nerve', line: 'I keep going over something.', ask: { lead: 'Tell us what you', accent: 'keep going over.' } },
-  { id: 'guilty', label: 'Guilty', need: 'nerve', tone: 'heavy', art: 'nerve', line: 'I keep going back to what I did.', ask: { lead: 'Tell us what', accent: 'you keep going back to.' } },
-  { id: 'hurt', label: 'Hurt', need: 'replay', tone: 'heavy', art: 'replay', line: 'Something someone did stays with me.', ask: { lead: 'Tell us what', accent: 'hurt you.' } },
-  { id: 'angry', label: 'Angry', need: 'replay', tone: 'heavy', art: 'replay', line: "Something isn't fair, and it stays with me.", ask: { lead: "Tell us what's", accent: 'making you angry.' } },
-  { id: 'uneasy', label: 'Uneasy', need: 'replay', tone: 'heavy', art: 'replay', line: "Something doesn't sit right.", ask: { lead: 'Tell us what', accent: "doesn't sit right." } },
-  { id: 'lonely', label: 'Lonely', need: 'faith', tone: 'heavy', art: 'faith', line: 'I feel on my own with this.', ask: { lead: 'Tell us when you', accent: 'feel most alone.' } },
-  { id: 'lost', label: 'Lost', need: 'faith', tone: 'heavy', art: 'faith', line: "I don't know which way to go.", ask: { lead: 'Tell us where', accent: 'you feel lost.' } },
-  { id: 'empty', label: 'Empty', need: 'faith', tone: 'heavy', art: 'faith', line: 'Something feels missing.', ask: { lead: 'Tell us what', accent: 'feels missing.' } },
-  { id: 'hopeful', label: 'Hopeful', need: 'stick', tone: 'light', art: 'stick', line: 'Things are turning. I want to keep it going.', ask: { lead: 'Tell us what', accent: "you're hopeful about." } },
-  { id: 'determined', label: 'Determined', need: 'stick', tone: 'light', art: 'stick', line: "I'm ready to stick with it.", ask: { lead: "Tell us what you're", accent: 'ready to stick with.' } },
-  { id: 'inspired', label: 'Inspired', need: 'stick', tone: 'light', art: 'stick', line: 'I want to do something with this feeling.', ask: { lead: "Tell us what's", accent: 'inspiring you.' } },
-  { id: 'proud', label: 'Proud', need: 'stick', tone: 'light', art: 'stick', line: 'I did something that matters to me.', ask: { lead: 'Tell us what', accent: "you're proud of." } },
-  { id: 'happy', label: 'Happy', need: 'gita', tone: 'light', art: 'gita', line: 'Life feels good right now.', ask: { lead: "Tell us what's", accent: 'making you happy.' } },
-  { id: 'relieved', label: 'Relieved', need: 'faith', tone: 'light', art: 'gita', line: 'Something heavy has finally lifted.', ask: { lead: 'Tell us what', accent: 'has lifted.' } },
-  { id: 'grateful', label: 'Grateful', need: 'faith', tone: 'light', art: 'stick', line: 'I want to hold on to this feeling.', ask: { lead: 'Tell us what', accent: "you're grateful for." } },
-  { id: 'peaceful', label: 'Peaceful', need: 'gita', tone: 'light', art: 'gita', line: "I'm at ease, and I want to stay here.", ask: { lead: "Tell us what's", accent: 'bringing you peace.' } },
-  { id: 'devoted', label: 'Devoted', need: 'faith', tone: 'light', art: 'stick', line: 'I want to feel close to God.', ask: { lead: 'Tell us what', accent: 'brings you closer to God.' } },
-  { id: 'curious', label: 'Curious', need: 'gita', tone: 'light', art: 'gita', line: 'I want to read the Gita.', ask: { lead: 'Tell us what brings', accent: 'you to the Gita.' } },
+  { id: 'anxious', label: 'Anxious', need: 'quiet', tone: 'heavy', art: E('anxious'), line: 'What if it all goes wrong?', ask: { lead: "Tell us what's", accent: 'making you anxious.' } },
+  { id: 'overthinking', label: 'Overthinking', need: 'quiet', tone: 'heavy', art: E('overthinking'), line: "I can't switch my mind off.", ask: { lead: 'Tell us what you', accent: 'keep thinking about.' } },
+  { id: 'restless', label: 'Restless', need: 'quiet', tone: 'heavy', art: E('restless'), line: "I can't sit still with myself.", ask: { lead: "Tell us what's", accent: 'keeping your mind busy.' } },
+  { id: 'stuck', label: 'Stuck', need: 'nerve', tone: 'heavy', art: E('stuck'), line: "I can't seem to move forward.", ask: { lead: 'Tell us what you', accent: 'keep going over.' } },
+  { id: 'guilty', label: 'Guilty', need: 'nerve', tone: 'heavy', art: E('guilty'), line: 'I keep going back to what I did.', ask: { lead: 'Tell us what', accent: 'you keep going back to.' } },
+  { id: 'hurt', label: 'Hurt', need: 'replay', tone: 'heavy', art: E('hurt'), line: 'What someone did still stings.', ask: { lead: 'Tell us what', accent: 'hurt you.' } },
+  { id: 'angry', label: 'Angry', need: 'replay', tone: 'heavy', art: E('angry'), line: "It isn't fair, and it burns.", ask: { lead: "Tell us what's", accent: 'making you angry.' } },
+  { id: 'uneasy', label: 'Uneasy', need: 'replay', tone: 'heavy', art: E('uneasy'), line: "Something doesn't sit right.", ask: { lead: 'Tell us what', accent: "doesn't sit right." } },
+  { id: 'lonely', label: 'Lonely', need: 'faith', tone: 'heavy', art: E('lonely'), line: "No one's really there for me.", ask: { lead: 'Tell us when you', accent: 'feel most alone.' } },
+  { id: 'lost', label: 'Lost', need: 'faith', tone: 'heavy', art: E('lost'), line: "I don't know which way to go.", ask: { lead: 'Tell us where', accent: 'you feel lost.' } },
+  { id: 'empty', label: 'Empty', need: 'faith', tone: 'heavy', art: E('empty'), line: 'Something feels missing.', ask: { lead: 'Tell us what', accent: 'feels missing.' } },
+  { id: 'hopeful', label: 'Hopeful', need: 'stick', tone: 'light', art: E('hopeful'), line: 'Things are starting to turn around.', ask: { lead: 'Tell us what', accent: "you're hopeful about." } },
+  { id: 'determined', label: 'Determined', need: 'stick', tone: 'light', art: E('determined'), line: "I'm ready to put in the work.", ask: { lead: "Tell us what you're", accent: 'ready to stick with.' } },
+  { id: 'inspired', label: 'Inspired', need: 'stick', tone: 'light', art: E('inspired'), line: 'Something has lit a spark in me.', ask: { lead: "Tell us what's", accent: 'inspiring you.' } },
+  { id: 'proud', label: 'Proud', need: 'stick', tone: 'light', art: E('proud'), line: 'I did something that matters to me.', ask: { lead: 'Tell us what', accent: "you're proud of." } },
+  { id: 'happy', label: 'Happy', need: 'gita', tone: 'light', art: E('happy'), line: 'Life feels good right now.', ask: { lead: "Tell us what's", accent: 'making you happy.' } },
+  { id: 'relieved', label: 'Relieved', need: 'faith', tone: 'light', art: E('relieved'), line: 'Something heavy has finally lifted.', ask: { lead: 'Tell us what', accent: 'has lifted.' } },
+  { id: 'grateful', label: 'Grateful', need: 'faith', tone: 'light', art: E('grateful'), line: "I see how much I've been given.", ask: { lead: 'Tell us what', accent: "you're grateful for." } },
+  { id: 'peaceful', label: 'Peaceful', need: 'gita', tone: 'light', art: E('peaceful'), line: "I'm at ease, and I want to stay here.", ask: { lead: "Tell us what's", accent: 'bringing you peace.' } },
+  { id: 'devoted', label: 'Devoted', need: 'faith', tone: 'light', art: E('devoted'), line: 'I want to feel close to Krishna.', ask: { lead: 'Tell us what', accent: 'draws you to Krishna.' } },
+  { id: 'curious', label: 'Curious', need: 'gita', tone: 'light', art: E('curious'), line: 'I want to know what the Gita says.', ask: { lead: 'Tell us what brings', accent: 'you to the Gita.' } },
 ]
 export const emotionById = (id?: string | null) => EMOTIONS.find((e) => e.id === id)
 /** The word to show for a saved need when no word was saved (answers from before words existed). */

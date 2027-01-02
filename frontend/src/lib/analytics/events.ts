@@ -204,6 +204,12 @@ export const EVENTS = {
   // Both, with Verses Generated, carry request_id and onboarding_id to join Supabase plan_runs.
   OptionSelected: 'Option Selected',
   PlanBuilt: 'Plan Built',
+  /** May our AI partners read what they wrote: { result: 'allowed' | 'declined' | 'dismissed' }. */
+  AiConsentAnswered: 'AI Consent Answered',
+  /** Day 1 brushed open on /start: { day, item_id, sec_to_reveal }. */
+  VerseRevealed: 'Verse Revealed',
+  /** The reading plans unwrapped after sign-in on /start: { via, sec_to_unlock, tally_done, plans, first_plans }. */
+  LibraryUnlocked: 'Library Unlocked',
   DailyLimitReached: 'Daily Limit Reached',
   DevicePlanSwitch: 'Device Plan Switch',
   PlanPreviewTab: 'Plan Preview Tab',
@@ -298,10 +304,17 @@ export const EVENTS = {
   ListenEnded: 'Listen Ended',
   /** Dock and page controls: { control, session_id, item_id, to }. */
   ListenControlClicked: 'Listen Control Clicked',
+  // ── Offers (lib/offers.ts): something surfaced because of what the reader did. Sent only from components/offers/Offers ──
+  // All carry offer ('reels' | 'listen' | 'video' | 'bio_maker'), signal ('browsing' | 'still_browsing' | 'read_meaning' | 'heard' |
+  // 'streak' | 'copied'), surface ('gita_hub' | 'chapter' | 'verse' | 'quotes'), taste (used this kind before), slot (1-based place on
+  // the page), at (verse number beside it), engaged_sec (when it was placed). What the tap opens sends its own events, with location offer_<surface>...
+  OfferViewed: 'Offer Viewed',
+  OfferClicked: 'Offer Clicked',
+  OfferClosed: 'Offer Closed',
   // ── Gita reels (lib/reels.ts, components/reels): sent only from ReelsPlayer and its feedback cards ──
   // All carry item_id (the verse, 'bg-1-3'; the chapter 'bg-ch-1' on session events), item_type 'reel' | 'reels', chapter, reel (verse
   // number), reels_total, lang, location (which entry opened the player) and reels_session (one id from open to close).
-  // How often each entry is seen: Section Viewed with section reels_chapter_1, reels_verse_card, reels_hub.
+  // How often each entry is seen: Section Viewed with section reels_chapter_1 (the shelf low on the chapter page); Offer Viewed with offer 'reels' for the rest.
   /** The player opened: { resumed (not the first reel, from memory), deep_link, reels_watched_before }. */
   ReelsOpened: 'Reels Opened',
   /** A reel came on screen: { position (1-based, this session), via: 'open' | 'auto' | 'swipe' | 'button' | 'replay', sound_on }. */

@@ -1,3 +1,4 @@
+import { beatLine, lastStoryDay, PLAN_THEN } from '@/lib/onboarding/arcCopy'
 import type { FullDay } from '@/lib/server/startShared'
 
 /**
@@ -32,7 +33,8 @@ const CARD = '#FFFDF7'
 const CHIP = '#FBEBC8'
 const PLUM = '#3A1F2E'
 
-export const BEAT_LABEL: Record<string, string> = { hook: 'Where you are', diagnose: "What's underneath", steady: 'What steadies you', act: 'What to do', story: 'A story' }
+/** What a day is for, in the app's words (lib/onboarding/arcCopy.ts). `all`: its week, to know which story closes it. */
+const roleOf = (d: FullDay, all: FullDay[]) => beatLine(d.beat, 'struggle', d.day === lastStoryDay(all))
 
 const esc = (s: string | null | undefined) =>
   (s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -77,32 +79,32 @@ ${body}
 }
 
 /** The day's verse as the email shows it: Sanskrit, the line, the reference (or the story's title). The rest is on the page. */
-function verseCard(d: FullDay) {
+function verseCard(d: FullDay, all: FullDay[]) {
   if (d.beat === 'story') {
     return `<tr><td style="background:${PLUM};border-radius:16px;padding:26px 24px;text-align:center">
-  ${label(`Day ${d.day} · A story`, '#F4B740')}
+  ${label(`Day ${d.day} · ${esc(roleOf(d, all))}`, '#F4B740')}
   <div style="font:italic 700 22px/31px ${SERIF};color:#FFF8ED;margin-top:14px">${esc(d.story?.title ?? d.line)}</div>
   ${d.ref ? `<div style="font:13px/20px ${SERIF};color:#CDB8C4;margin-top:12px">${esc(d.ref)}</div>` : ''}
 </td></tr>`
   }
   return `<tr><td style="background:${CARD};border:1px solid ${LINE};border-radius:16px;padding:26px 24px;text-align:center">
-  ${label(`Day ${d.day} · ${BEAT_LABEL[d.beat] ?? ''}`, GOLD)}
+  ${label(`Day ${d.day} · ${esc(roleOf(d, all))}`, GOLD)}
   ${d.sanskrit ? `<div lang="sa" style="font:18px/32px ${DEVA};color:${GOLD};margin-top:16px;white-space:pre-line">${esc(d.sanskrit)}</div>` : ''}
   <div style="font:700 22px/31px ${SERIF};color:${INK};margin-top:14px">${esc(d.line)}</div>
   ${d.ref ? `<div style="font:13px/20px ${SERIF};color:${MUTED};margin-top:8px">${esc(d.ref)}</div>` : ''}
 </td></tr>`
 }
 
-function verseText(d: FullDay) {
-  if (d.beat === 'story') return [`DAY ${d.day} · A STORY`, d.story?.title ?? d.line ?? '', d.ref ?? ''].filter(Boolean).join('\n')
-  return [`DAY ${d.day} · ${(BEAT_LABEL[d.beat] ?? '').toUpperCase()}`, d.sanskrit ?? '', d.line ?? '', d.ref ?? ''].filter(Boolean).join('\n')
+function verseText(d: FullDay, all: FullDay[]) {
+  if (d.beat === 'story') return [`DAY ${d.day} · ${roleOf(d, all).toUpperCase()}`, d.story?.title ?? d.line ?? '', d.ref ?? ''].filter(Boolean).join('\n')
+  return [`DAY ${d.day} · ${roleOf(d, all).toUpperCase()}`, d.sanskrit ?? '', d.line ?? '', d.ref ?? ''].filter(Boolean).join('\n')
 }
 
 /** A sealed day: its label and a glimpse, and when it comes. */
-function sealedRow(d: FullDay, when: string) {
+function sealedRow(d: FullDay, all: FullDay[], when: string) {
   const story = d.beat === 'story'
   return `<tr><td style="padding:16px 18px;border:1px dashed ${LINE};border-radius:14px">
-  <div style="font:700 12px/18px ${SERIF};letter-spacing:1.5px;text-transform:uppercase;color:${story ? GOLD : MUTED}">Day ${d.day} · ${esc(BEAT_LABEL[d.beat] ?? '')}</div>
+  <div style="font:700 12px/18px ${SERIF};letter-spacing:1.5px;text-transform:uppercase;color:${story ? GOLD : MUTED}">Day ${d.day} · ${esc(roleOf(d, all))}</div>
   <div style="font:italic 16px/24px ${SERIF};color:${MUTED};margin-top:4px">${esc(glimpse(lineOf(d)))}</div>
   <div style="font:13px/20px ${SERIF};color:${MUTED};margin-top:6px">${when}</div>
 </td></tr>`
@@ -126,25 +128,25 @@ export function welcomeEmail(days: FullDay[], weekTitle: string | null, name: st
 <tr><td style="padding:8px 4px 28px;text-align:center">
   <div style="font:700 28px/36px ${SERIF};color:${INK}">${first ? `Welcome, ${esc(first)}` : 'Welcome to Wisdom'}</div>
   <div style="font:17px/26px ${SERIF};color:${MUTED};margin-top:10px">${daily ? 'Your week has begun. Here is the verse you opened today, to keep.' : 'You have read Day 1. Six more days are waiting, chosen for where you are right now.'}</div>
-  <div style="display:inline-block;margin-top:18px;padding:7px 16px;border-radius:999px;background:${CHIP};font:600 14px/20px ${SERIF};color:${INK}"><span style="color:${GOLD};font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:11px">Week 1</span>&nbsp;&nbsp;${title}</div>
+  <div style="display:inline-block;margin-top:18px;padding:7px 16px;border-radius:999px;background:${CHIP};font:600 14px/20px ${SERIF};color:${INK}"><span style="color:${GOLD};font-weight:700;letter-spacing:1.5px;text-transform:uppercase;font-size:11px">Your week</span>&nbsp;&nbsp;${title}</div>
 </td></tr>
-<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${verseCard(today)}</table></td></tr>
+<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${verseCard(today, days)}</table></td></tr>
 <tr><td style="padding:24px 4px 0;text-align:center">
   ${button(open, daily ? 'Open my plan' : 'Open your week')}
   <div style="font:14px/22px ${SERIF};color:${MUTED};margin-top:12px">${daily ? 'What it says, what it says to you, and your week are on your plan page. It opens on any phone or computer.' : 'Your week is saved in the browser where you made it.'}</div>
 </td></tr>
-${daily && next ? `<tr><td style="padding:28px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${sealedRow(next, 'Arrives here tomorrow morning, around 7.')}</table></td></tr>` : ''}`
+${daily && next ? `<tr><td style="padding:28px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${sealedRow(next, days, 'Arrives here tomorrow morning, around 7.')}</table></td></tr>` : ''}`
 
   const html = shell(daily ? 'Your week has begun. Day 2 arrives tomorrow morning.' : 'Your seven days are ready.', body, footText(token))
   const text = [
     first ? `Welcome, ${first}` : 'Welcome to Wisdom',
     daily ? 'Your week has begun. Here is the verse you opened today, to keep.' : 'You have read Day 1. Six more days are waiting.',
-    weekTitle ? `Week 1: ${weekTitle}` : '',
+    weekTitle ? `Your week: ${weekTitle}` : '',
     '',
-    verseText(today),
+    verseText(today, days),
     '',
     `Open my plan: ${open}`,
-    daily && next ? `\nDay 2 · ${BEAT_LABEL[next.beat] ?? ''}: arrives here tomorrow morning, around 7.` : '',
+    daily && next ? `\nDay 2 · ${roleOf(next, days)}: arrives here tomorrow morning, around 7.` : '',
     token ? `\nStop these emails: ${unsubPage(token)}` : '',
   ].join('\n').replace(/\n{3,}/g, '\n\n')
   const subject = first ? `Welcome, ${first}. Your week has begun` : 'Welcome to Wisdom. Your week has begun'
@@ -165,26 +167,26 @@ export function dayEmail(day: number, days: FullDay[], weekTitle: string | null,
   <div style="font:700 13px/20px ${SERIF};letter-spacing:2px;text-transform:uppercase;color:${GOLD}">Day ${day} of 7${weekTitle ? ` · ${esc(weekTitle)}` : ''}</div>
   <div style="font:17px/26px ${SERIF};color:${MUTED};margin-top:10px">${first ? `Good morning, ${esc(first)}. ` : 'Good morning. '}${story ? 'Today is a story.' : 'Today’s verse:'}</div>
 </td></tr>
-<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${verseCard(d)}</table></td></tr>
+<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${verseCard(d, days)}</table></td></tr>
 <tr><td style="padding:24px 4px 0;text-align:center">
   ${button(href, story ? 'Read today’s story' : 'Read what it says to you')}
   <div style="font:14px/22px ${SERIF};color:${MUTED};margin-top:12px">${story ? 'The story and what it says to you are on your plan page.' : 'What it means, and what it says to where you are right now, are on your plan page.'}</div>
 </td></tr>
 <tr><td style="padding:28px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${
     next
-      ? sealedRow(next, 'Arrives here tomorrow morning, around 7.')
-      : `<tr><td style="padding:16px 18px;border:1px dashed ${LINE};border-radius:14px;font:15px/22px ${SERIF};color:${MUTED};text-align:center">This is the last day of Week 1. Tomorrow morning: your seven days, together.</td></tr>`
+      ? sealedRow(next, days, 'Arrives here tomorrow morning, around 7.')
+      : `<tr><td style="padding:16px 18px;border:1px dashed ${LINE};border-radius:14px;font:15px/22px ${SERIF};color:${MUTED};text-align:center">This is the last day of your week. Tomorrow morning: your seven days, together.</td></tr>`
   }</table></td></tr>`
 
   const html = shell(story ? `A story: ${clip(lineOf(d), 80)}` : clip(lineOf(d), 90), body, footText(token))
   const text = [
     `Day ${day} of 7${weekTitle ? ` · ${weekTitle}` : ''}`,
     '',
-    verseText(d),
+    verseText(d, days),
     '',
     `${story ? 'Read today’s story' : 'Read what it says to you'}: ${href}`,
     '',
-    next ? `Tomorrow, Day ${day + 1} · ${BEAT_LABEL[next.beat] ?? ''}: ${glimpse(lineOf(next))}` : 'This is the last day of Week 1.',
+    next ? `Tomorrow, Day ${day + 1} · ${roleOf(next, days)}: ${glimpse(lineOf(next))}` : 'This is the last day of your week.',
     '',
     `Stop these emails: ${unsubPage(token)}`,
   ].join('\n')
@@ -206,6 +208,8 @@ export function completeEmail(days: FullDay[], weekTitle: string | null, name: s
     })
     .join('')
   const next = `${SITE}/start?new=1&ref=email_week_complete`
+  // Weeks from December on know what they were about, so the same thing can be taken further.
+  const same = days.find((d) => d.day === 1)?.about ? `${SITE}/start?new=1&same=1&ref=email_week_same` : null
 
   const body = `
 <tr><td style="padding:8px 4px 24px;text-align:center">
@@ -214,19 +218,20 @@ export function completeEmail(days: FullDay[], weekTitle: string | null, name: s
 </td></tr>
 <tr><td style="padding:0 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>
 <tr><td style="padding:28px 4px 0;text-align:center">
-  ${button(next, 'Start a new week')}
-  <div style="font:14px/22px ${SERIF};color:${MUTED};margin-top:12px">A few questions about where you are now, and a new week is chosen for it.</div>
+  ${same ? `<div style="font:17px/26px ${SERIF};color:${INK};margin-bottom:16px">${PLAN_THEN.line}</div>${button(same, 'Keep going with it')}
+  <div style="margin-top:14px"><a href="${next}" style="font:15px/22px ${SERIF};color:${GOLD}">Start on what’s next</a></div>` : `${button(next, 'Start a new week')}
+  <div style="font:14px/22px ${SERIF};color:${MUTED};margin-top:12px">A few questions about where you are now, and a new week is chosen for it.</div>`}
   <div style="margin-top:14px"><a href="${planUrl(token, undefined, '&src=email_complete')}" style="font:15px/22px ${SERIF};color:${GOLD}">Revisit your seven days</a></div>
 </td></tr>`
 
   const html = shell('Seven mornings, together. And what comes next.', body, `This was the last email for this plan. <a href="${unsubPage(token)}" style="color:${MUTED}">Stop emails</a>`)
   const text = [
     first ? `${first}, your week is complete` : 'Your week is complete',
-    weekTitle ? `Week 1: ${weekTitle}` : '',
+    weekTitle ? `Your week: ${weekTitle}` : '',
     '',
     ...sorted.map((d) => `Day ${d.day}: ${d.beat === 'story' ? 'A story: ' : ''}${lineOf(d)}`),
     '',
-    `Start a new week: ${next}`,
+    ...(same ? [PLAN_THEN.line, `Keep going with it: ${same}`, `Start on what’s next: ${next}`] : [`Start a new week: ${next}`]),
     `Revisit your seven days: ${planUrl(token)}`,
   ].join('\n')
   return { subject: first ? `${first}, your week is complete` : 'Your week is complete', html, text }
